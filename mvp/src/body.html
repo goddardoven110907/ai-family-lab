@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和 AI 说话 · 家庭 AI 实验室</title>
+<style>
+/*__STYLE__*/
+</style>
+</head>
+<body data-mode="family">
+<div class="page">
+  <header class="topbar">
+    <div class="brand"><span class="mark">FAMILY LAB</span><span class="brandname">和 AI 说话 · 家庭 AI 实验室</span></div>
+    <div class="mode-bar" role="group" aria-label="入口选择">
+      <button class="mode-btn" data-act="mode" data-mode="family">全家一起</button>
+      <button class="mode-btn" data-act="mode" data-mode="child">孩子</button>
+      <button class="mode-btn" data-act="mode" data-mode="adult">成人</button>
+      <button class="mode-btn" data-act="mode" data-mode="elder">长辈</button>
+    </div>
+  </header>
+
+  <div id="readDock" class="readfab no-print">
+    <button id="readFab" class="btn primary readbtn" data-act="speak-page" aria-label="朗读这一页的要点">🔊 朗读本页</button>
+    <button id="readFabToggle" class="btn ghost readtoggle" data-act="toggle-fab" aria-label="收起朗读按钮">×</button>
+  </div>
+  <div id="readFallback" class="readfallback no-print hidden" role="status" aria-live="polite"></div>
+
+  <main>
+    <section id="view-home" class="view"></section>
+    <section id="view-step" class="view hidden"></section>
+    <section id="view-result" class="view hidden"></section>
+    <section id="view-print" class="view hidden"></section>
+  </main>
+
+  <footer class="foot note">和 AI 说话 · 家庭 AI 实验室 · 不赶时间，想停就停 · 预置演示数据 · 不收集个人信息 · 进度只存在这台设备上</footer>
+</div>
+<script>window.LAB_VIDEOS = /*__VIDEOS__*/null;</script>
+<script>window.LAB_DATA = /*__DATA__*/null;</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
