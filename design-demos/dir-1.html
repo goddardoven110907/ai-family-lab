@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和 AI 说话 · 家庭 AI 实验室 · 方向 1 纸片剧场</title>
+<style>
+  :root{
+    --paper:#FFF8E9; --ink:#1B1A17; --red:#F1502D; --yellow:#FFD23F; --blue:#2E63FF; --green:#0B7D5C; --pink:#FF8FA3;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--paper); color:var(--ink); font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;}
+  body{
+    min-height:100vh; overflow-x:hidden;
+    background-image:radial-gradient(rgba(27,26,23,.13) 1px, transparent 1px);
+    background-size:24px 24px;
+  }
+  .page{max-width:1440px; margin:0 auto; padding:26px 56px 34px; position:relative;}
+  /* header */
+  header{display:flex; justify-content:space-between; align-items:center; gap:20px;}
+  .brand{display:flex; align-items:center; gap:12px; font-weight:900; font-size:22px; letter-spacing:.5px;}
+  .brand-mark{width:42px; height:42px; background:var(--red); border-radius:50% 46% 52% 48%; position:relative; transform:rotate(-8deg); box-shadow:4px 4px 0 var(--ink);}
+  .brand-mark::after{content:""; position:absolute; width:12px; height:12px; border-radius:50%; background:var(--paper); top:11px; left:10px; box-shadow:14px 0 0 var(--paper);}
+  nav{display:flex; gap:8px; flex-wrap:wrap;}
+  .mode-btn{min-height:44px; padding:0 18px; border:2px solid var(--ink); border-radius:999px; background:#fff; font:inherit; font-weight:700; font-size:15px; cursor:pointer; box-shadow:3px 3px 0 var(--ink);}
+  .mode-btn.active{background:var(--yellow);}
+  .mode-btn:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink);}
+  /* hero */
+  .hero{display:grid; grid-template-columns:1.13fr .87fr; gap:44px; align-items:center; padding:38px 0 22px; position:relative;}
+  .kicker{display:inline-flex; align-items:center; gap:10px; background:var(--blue); color:#fff; font-weight:800; font-size:15px; padding:8px 16px; border-radius:6px; transform:rotate(-1.5deg); box-shadow:4px 4px 0 var(--ink);}
+  h1{font-size:clamp(54px,6.2vw,92px); line-height:.98; letter-spacing:-4px; font-weight:900; margin:22px 0 16px;}
+  h1 .line2{display:block; margin-left:82px;}
+  h1 .hl{display:inline-block; position:relative; z-index:1; padding:0 10px;}
+  h1 .hl::before{content:""; position:absolute; inset:10% -2% 4%; background:var(--yellow); z-index:-1; transform:rotate(-1.5deg); border-radius:4px;}
+  .lead{font-size:21px; line-height:1.65; max-width:620px; font-weight:600;}
+  .lead b{background:linear-gradient(transparent 55%, rgba(21,165,123,.3) 55%);}
+  .meta-row{display:flex; gap:12px; flex-wrap:wrap; margin:22px 0 26px;}
+  .chip{background:#fff; border:2px solid var(--ink); border-radius:8px; padding:8px 14px; font-size:15px; font-weight:800; box-shadow:3px 3px 0 var(--ink);}
+  .actions{display:flex; gap:14px; flex-wrap:wrap;}
+  .cta{min-height:56px; display:inline-flex; align-items:center; justify-content:center; padding:0 26px; border:3px solid var(--ink); border-radius:12px; font:inherit; font-weight:900; font-size:19px; cursor:pointer; box-shadow:5px 5px 0 var(--ink); text-decoration:none; color:var(--ink);}
+  .cta.primary{background:var(--red); color:#fff;}
+  .cta.secondary{background:#fff;}
+  .cta:hover{transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink);}
+  /* creature */
+  .creature-wrap{position:absolute; right:475px; top:-4px; width:150px; z-index:2; transform:rotate(7deg); pointer-events:none;}
+  /* interactive card */
+  .play-card{background:#fff; border:3px solid var(--ink); border-radius:20px; padding:22px 22px 20px; box-shadow:10px 10px 0 var(--ink); transform:rotate(1.6deg); position:relative; z-index:3;}
+  .tape{position:absolute; top:-17px; left:50%; width:112px; height:30px; transform:translateX(-50%) rotate(-2deg); background:rgba(255,210,63,.85); border:2px solid rgba(27,26,23,.22);}
+  .card-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+  .tag{font-size:13px; font-weight:900; letter-spacing:1px; background:var(--green); color:#fff; padding:5px 9px; border-radius:4px;}
+  .card-title{font-size:21px; font-weight:900;}
+  .sentence{font-size:22px; font-weight:800; line-height:1.55; background:var(--paper); border:2px dashed var(--ink); border-radius:12px; padding:16px 16px;}
+  .blank{display:inline-block; min-width:76px; text-align:center; border-bottom:5px solid var(--red); color:var(--red);}
+  .cand-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+  .cand{min-height:48px; border:2px solid var(--ink); border-radius:10px; background:#fff; font:inherit; font-weight:800; font-size:17px; cursor:pointer; position:relative; overflow:hidden; text-align:left; padding:0 14px;}
+  .cand .fill{position:absolute; inset:0; background:var(--yellow); width:0; transition:width .5s ease; z-index:0;}
+  .cand span{position:relative; z-index:1;}
+  .cand:hover{background:#FFF3B8;}
+  .cand.picked{border-width:3px;}
+  .cand.picked .fill{background:var(--red);}
+  .cand.picked span{color:#fff;}
+  .feedback{margin-top:12px; font-size:14px; font-weight:700; min-height:22px; color:#4d4a42;}
+  .card-foot{display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:#6d6758;}
+  /* chapter map */
+  .chapters{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:16px;}
+  .chap{border:2.5px solid var(--ink); border-radius:14px; padding:14px 14px 12px; background:#fff; box-shadow:4px 4px 0 var(--ink); cursor:pointer; transition:transform .15s;}
+  .chap:nth-child(1){transform:rotate(-1.2deg); background:#FFE8A3;}
+  .chap:nth-child(2){transform:rotate(.8deg); background:#FFD8D8;}
+  .chap:nth-child(3){transform:rotate(-.7deg); background:#C7F3E4;}
+  .chap:nth-child(4){transform:rotate(1deg); background:#D7E4FF;}
+  .chap:nth-child(5){transform:rotate(-.9deg); background:#FFF6D8;}
+  .chap:hover{transform:translateY(-4px) rotate(0);}
+  .chap.active{outline:4px solid var(--red); outline-offset:3px;}
+  .chap .num{font-size:12px; font-weight:900; letter-spacing:1px; opacity:.72;}
+  .chap .name{font-size:19px; font-weight:900; margin:4px 0 5px;}
+  .chap .where{font-size:13px; line-height:1.4; font-weight:600;}
+  .bottom-note{display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:18px; font-size:14px; font-weight:700; color:#47443b;}
+  .pill-note{background:#fff; border:2px solid var(--ink); border-radius:99px; padding:8px 15px; box-shadow:3px 3px 0 var(--ink);}
+  @media (max-width:1050px){
+    .page{padding:20px 24px 28px;}
+    .hero{grid-template-columns:1fr; gap:26px; padding-top:26px;}
+    .creature-wrap{right:8px; top:-12px; width:95px;}
+    h1{font-size:clamp(48px,11vw,78px);}
+    h1 .line2{margin-left:36px;}
+    .chapters{grid-template-columns:1fr 1fr;}
+    .bottom-note{flex-direction:column; align-items:flex-start;}
+  }
+  @media (max-width:560px){
+    .page{padding:16px 16px 24px;}
+    h1{font-size:48px; letter-spacing:-2px;}
+    .lead{font-size:18px;}
+    .chapters{grid-template-columns:1fr;}
+    .cand-row{grid-template-columns:1fr;}
+    .hero{padding-top:22px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>和 AI 说话</div>
+    <nav aria-label="入口选择">
+      <button class="mode-btn active" data-mode="family">全家一起</button>
+      <button class="mode-btn" data-mode="child">孩子</button>
+      <button class="mode-btn" data-mode="adult">成人</button>
+      <button class="mode-btn" data-mode="elder">长辈</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="creature-wrap" aria-hidden="true">
+        <svg viewBox="0 0 140 160" role="img">
+          <path d="M52 34 Q22 2 20 36 Q38 44 50 48" fill="#FFD23F" stroke="#1B1A17" stroke-width="5"/>
+          <path d="M88 34 Q118 2 120 36 Q102 44 90 48" fill="#FFD23F" stroke="#1B1A17" stroke-width="5"/>
+          <rect x="22" y="38" width="96" height="86" rx="42" fill="#F1502D" stroke="#1B1A17" stroke-width="5" transform="rotate(-4 70 80)"/>
+          <circle cx="52" cy="74" r="10" fill="#FFF8E9" stroke="#1B1A17" stroke-width="4"/>
+          <circle cx="88" cy="74" r="10" fill="#FFF8E9" stroke="#1B1A17" stroke-width="4"/>
+          <circle cx="55" cy="76" r="4" fill="#1B1A17"/><circle cx="91" cy="76" r="4" fill="#1B1A17"/>
+          <path d="M54 100 Q70 114 86 100" fill="none" stroke="#1B1A17" stroke-width="5" stroke-linecap="round"/>
+          <path d="M118 112 Q142 124 128 140" fill="none" stroke="#14A57B" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div>
+        <span class="kicker">家庭 AI 第一课 · 全年龄可玩</span>
+        <h1>和 AI <span class="line2"><span class="hl">说话</span></span></h1>
+        <p class="lead">像学一门语言一样，认识人类与 AI 的<b>第一句对话</b>。从 AI 的起源，到它怎么学、怎么说话，再到怎么核实和相处。</p>
+        <div class="meta-row" aria-label="项目信息">
+          <span class="chip">60 分钟体验路线</span>
+          <span class="chip">5 章地图</span>
+          <span class="chip">3 个动手实验</span>
+          <span class="chip">0 注册 · 离线可用</span>
+        </div>
+        <div class="actions">
+          <a class="cta primary" href="#chapters">全家一起开始</a>
+          <a class="cta secondary" href="#play">先猜一个词</a>
+        </div>
+      </div>
+
+      <div class="play-card" id="play" aria-label="猜下一个词示例">
+        <div class="tape" aria-hidden="true"></div>
+        <div class="card-top">
+          <div>
+            <div class="tag">预置演示</div>
+            <div class="card-title">小硅兽的第一句话</div>
+          </div>
+          <span style="font-size:13px;font-weight:800;color:#6d6758">实验 1 / 猜词</span>
+        </div>
+        <div class="sentence">今天下雨，我出门要带<span class="blank" id="blank">____</span></div>
+        <div class="cand-row" id="candidates">
+          <button class="cand" data-p="62"><span class="fill"></span><span>伞</span></button>
+          <button class="cand" data-p="21"><span class="fill"></span><span>雨衣</span></button>
+          <button class="cand" data-p="9"><span class="fill"></span><span>书</span></button>
+          <button class="cand" data-p="8"><span class="fill"></span><span>水杯</span></button>
+        </div>
+        <div class="feedback" id="feedback">先自己猜一个，再点开看它给的概率。</div>
+        <div class="card-foot"><span>点击任意词条</span><span>预置数据 · 不联网也能玩</span></div>
+      </div>
+    </section>
+
+    <section id="chapters" aria-label="五章地图">
+      <div class="chapters">
+        <article class="chap"><div class="num">第 1 章</div><div class="name">起源</div><div class="where">AI 从哪来？<br>从图灵的问题到喂例子</div></article>
+        <article class="chap"><div class="num">第 2 章</div><div class="name">它怎么学</div><div class="where">给例子、训练、测试<br>再看它错在哪</div></article>
+        <article class="chap active"><div class="num">第 3 章 · 现在这里</div><div class="name">怎么说话</div><div class="where">猜下一个词<br>把话说清楚</div></article>
+        <article class="chap"><div class="num">第 4 章</div><div class="name">会犯错与边界</div><div class="where">自信不等于正确<br>核实三问</div></article>
+        <article class="chap"><div class="num">第 5 章</div><div class="name">未来相处</div><div class="where">家庭 AI 约定<br>一起做个小项目</div></article>
+      </div>
+      <div class="bottom-note">
+        <span class="pill-note">今天的路线：60 分钟，五章各露一面，不是一口气学完</span>
+        <span>家长不用懂 AI，照着带领稿就能带 · 可打印家庭卡配套</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const modes = document.querySelectorAll('.mode-btn');
+  modes.forEach(btn => btn.addEventListener('click', () => {
+    modes.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const map = {
+      family: '全家一起：孩子操作、家长记录、长辈出题，角色轮换。',
+      child: '孩子模式：故事接龙、彩色积木、即时语音反馈。',
+      adult: '成人模式：真实任务卡片，马上能用的例子。',
+      elder: '长辈模式：大字、慢速、一键朗读，几乎不用打字。'
+    };
+    document.getElementById('feedback').textContent = map[btn.dataset.mode] || '';
+  }));
+
+  const cands = document.querySelectorAll('.cand');
+  cands.forEach(c => c.addEventListener('click', () => {
+    cands.forEach(x => x.classList.remove('picked'));
+    c.classList.add('picked');
+    const p = c.dataset.p;
+    const word = c.querySelector('span:last-child').textContent;
+    c.querySelector('.fill').style.width = p + '%';
+    document.getElementById('blank').textContent = word + '？';
+    document.getElementById('feedback').textContent = '你选了「' + word + '」。预置演示里它的概率是 ' + p + '%。AI 不是查答案，它在给可能性排队。';
+  }));
+</script>
+</body>
+</html>

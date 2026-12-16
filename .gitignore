@@ -1,0 +1,21 @@
+# Python / test junk
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Backups & logs
+*.bak
+*.bak_*
+*.log
+_smoke*
+_jobs_test.json
+_tts_test.wav
+
+# Local animation build intermediates (large WAVs / TTS cache; regenerate with mvp/animation/make_anims.py)
+mvp/animation/build/
+mvp/animation/out/*_audio.wav
+
+# OS / editor
+.DS_Store
+Thumbs.db

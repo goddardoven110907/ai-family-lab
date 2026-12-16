@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和 AI 说话 · 家庭 AI 实验室 · 方向 3 家庭共学工坊</title>
+<style>
+  :root{
+    --yellow:#FFD43B; --ink:#141414; --paper:#FFFDF4; --blue:#1830CC; --red:#A3152B; --mint:#9BF0C8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--yellow); color:var(--ink); font-family:"Microsoft YaHei","PingFang SC","Arial Black","Segoe UI",sans-serif;}
+  body{background-image:linear-gradient(rgba(20,20,20,.07) 1px, transparent 1px),linear-gradient(90deg,rgba(20,20,20,.07) 1px, transparent 1px); background-size:36px 36px;}
+  .page{max-width:1440px; margin:0 auto; padding:22px 48px 26px;}
+  /* header */
+  header{display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:3px solid var(--ink); padding-bottom:12px;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:900; font-size:20px; letter-spacing:.5px;}
+  .mark{background:var(--ink); color:var(--yellow); font-size:13px; letter-spacing:1px; padding:5px 8px;}
+  .mode-bar{display:flex; gap:0; border:2.5px solid var(--ink); background:var(--paper);}
+  .mode-btn{min-height:44px; padding:0 16px; border:0; border-right:2px solid var(--ink); background:transparent; font:inherit; font-size:15px; font-weight:800; cursor:pointer;}
+  .mode-btn:last-child{border-right:0;}
+  .mode-btn.active{background:var(--ink); color:var(--yellow);}
+  /* masthead */
+  .mast{display:grid; grid-template-columns:1fr auto; gap:22px; align-items:end; padding:18px 0 14px;}
+  .eyebrow{font-size:15px; font-weight:900; letter-spacing:2px; margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+  .eyebrow::before{content:""; width:11px; height:11px; background:var(--red); display:inline-block;}
+  h1{font-size:clamp(56px,7.2vw,104px); line-height:.92; letter-spacing:-4px; font-weight:900;}
+  h1 .box{display:inline-block; background:var(--ink); color:var(--yellow); padding:0 10px 5px; transform:rotate(-1deg);}
+  .sub{font-size:20px; font-weight:800; line-height:1.5; margin-top:10px; max-width:880px;}
+  .sub span{background:var(--paper); padding:0 4px; box-shadow:2px 2px 0 var(--ink);}
+  .issue-box{border:3px solid var(--ink); background:var(--paper); padding:13px 16px; min-width:230px; box-shadow:7px 7px 0 var(--ink);}
+  .issue-box .big{font-size:33px; font-weight:900; letter-spacing:-1px; line-height:1;}
+  .issue-box .small{font-size:15px; font-weight:800; margin-top:6px; line-height:1.45;}
+  .issue-box .bar{height:9px; background:var(--blue); margin-top:10px;}
+  /* main grid */
+  .board{display:grid; grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr); gap:20px; margin-top:6px;}
+  panel{}
+  .panel{background:var(--paper); border:3px solid var(--ink); box-shadow:7px 7px 0 var(--ink); padding:16px 16px 14px; position:relative;}
+  .panel + .panel{margin-top:16px;}
+  .panel-head{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:11px;}
+  .panel-title{font-size:19px; font-weight:900;}
+  .panel-tag{font-size:13px; font-weight:900; background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;}
+  .panel-tag.blue{background:var(--blue); color:#fff; border-color:var(--ink);}
+  .panel-tag.red{background:var(--red); color:#fff; border-color:var(--ink);}
+  /* timeline */
+  .timeline{display:grid; grid-template-columns:repeat(7,1fr); gap:8px;}
+  .step{border:2px solid var(--ink); background:#fff; min-height:108px; padding:9px 8px; text-align:left; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; gap:4px;}
+  .step .t{font-size:13px; font-weight:900; font-family:Consolas,monospace;}
+  .step .n{font-size:15px; line-height:1.32; font-weight:800;}
+  .step:hover{background:#FFF3B8;}
+  .step.active{background:var(--ink); color:var(--paper);}
+  .step.active .t{color:var(--mint);}
+  .line-box{margin-top:11px; border:2px dashed var(--ink); background:#FFF6CC; padding:10px 12px; font-size:15px; font-weight:700; line-height:1.5; min-height:48px;}
+  /* role cards */
+  .roles{display:flex; flex-direction:column; gap:9px;}
+  .role{display:grid; grid-template-columns:44px 1fr; gap:10px; align-items:center; border:2.5px solid var(--ink); background:#fff; padding:10px 12px; min-height:70px; cursor:pointer; box-shadow:4px 4px 0 var(--ink); text-align:left; font:inherit; color:inherit;}
+  .role .dot{width:42px; height:42px; display:grid; place-items:center; border:2px solid var(--ink); font-weight:900; font-size:15px;}
+  .role:nth-child(1) .dot{background:var(--red); color:#fff;}
+  .role:nth-child(2) .dot{background:var(--yellow);}
+  .role:nth-child(3) .dot{background:var(--blue); color:#fff;}
+  .role .rname{font-size:17px; font-weight:900;}
+  .role .rtask{font-size:15px; font-weight:700; line-height:1.35; margin-top:2px;}
+  .role:hover{background:#FFF3B8;}
+  .role.active{background:#E7F8FF;}
+  .role-note{margin-top:10px; border-top:2px solid var(--ink); padding-top:9px; font-size:15px; line-height:1.5; font-weight:700; min-height:42px;}
+  /* bottom strip */
+  .bottom{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:16px; margin-top:20px;}
+  .mini{border:3px solid var(--ink); background:var(--paper); box-shadow:6px 6px 0 var(--ink); padding:13px 14px; min-height:126px;}
+  .mini:nth-child(2){background:#FFF4F2;}
+  .mini:nth-child(3){background:#E9F0FF;}
+  .mini .mtag{display:inline-block; font-size:13px; font-weight:900; background:var(--ink); color:var(--yellow); padding:2px 6px; margin-bottom:7px;}
+  .mini h3{font-size:18px; font-weight:900; margin-bottom:5px;}
+  .mini p{font-size:15px; font-weight:700; line-height:1.45;}
+  .mini .demo{display:flex; align-items:center; gap:7px; margin-top:8px; font-size:15px; font-weight:900;}
+  .mini .cand{border:2px solid var(--ink); background:#fff; padding:2px 7px;}
+  .mini .cand.best{background:var(--mint);}
+  .footer{display:flex; justify-content:space-between; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap;}
+  .print{min-height:52px; display:inline-flex; align-items:center; padding:0 24px; border:3px solid var(--ink); background:var(--ink); color:var(--yellow); font-weight:900; font-size:17px; text-decoration:none; box-shadow:5px 5px 0 var(--red); cursor:pointer;}
+  .print:hover{transform:translate(-1px,-1px); box-shadow:7px 7px 0 var(--red);}
+  .footer .hand{font-size:15px; font-weight:800; border-bottom:2px solid var(--ink); padding-bottom:2px;}
+  @media (max-width:1060px){
+    .page{padding:18px 22px 24px;}
+    .mast{grid-template-columns:1fr;}
+    .issue-box{min-width:0; width:max-content;}
+    .board{grid-template-columns:1fr;}
+    .timeline{grid-template-columns:repeat(4,1fr);}
+    .bottom{grid-template-columns:1fr;}
+  }
+  @media (max-width:560px){
+    .page{padding:14px 14px 22px;}
+    header{flex-direction:column; align-items:flex-start;}
+    h1{font-size:48px; letter-spacing:-2px;}
+    .sub{font-size:17px;}
+    .timeline{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand"><span class="mark">FAMILY LAB</span>和 AI 说话 · 家庭 AI 实验室</div>
+    <div class="mode-bar" role="group" aria-label="入口选择">
+      <button class="mode-btn active" data-mode="family">全家一起</button>
+      <button class="mode-btn" data-mode="child">孩子</button>
+      <button class="mode-btn" data-mode="adult">成人</button>
+      <button class="mode-btn" data-mode="elder">长辈</button>
+    </div>
+  </header>
+
+  <section class="mast">
+    <div>
+      <div class="eyebrow">像学一门语言一样 · 认识人类与 AI 的第一句对话</div>
+      <h1>家庭 AI <span class="box">实验室</span></h1>
+      <p class="sub"><span>不考谁懂得多，全家一起做三个小实验：</span>猜下一个词、捉幻觉、把话说清楚。从起源到未来，带走一张家庭 AI 约定。</p>
+    </div>
+    <aside class="issue-box" aria-label="活动规格">
+      <div class="big">60<small style="font-size:16px"> 分钟</small></div>
+      <div class="small">五章各露一面 · 3 个实验<br>孩子操作 / 家长记录 / 长辈核查</div>
+      <div class="bar"></div>
+      <div class="small" style="margin-top:8px;">0 注册 · 离线可玩 · 可打印家庭卡</div>
+    </aside>
+  </section>
+
+  <main class="board">
+    <div>
+      <section class="panel" aria-label="60分钟时间线">
+        <div class="panel-head">
+          <div class="panel-title">今天的 60 分钟，怎么走</div>
+          <span class="panel-tag">点一步看带领者一句话</span>
+        </div>
+        <div class="timeline" id="timeline">
+          <button class="step active" data-line="今天不考谁懂得多，我们一起做三个小实验。"><span class="t">00—05</span><span class="n">开场<br>家庭问题</span></button>
+          <button class="step" data-line="AI 已经走了约 70 年，它一开始就想学会用语言。"><span class="t">05—12</span><span class="n">起源<br>时间线卡</span></button>
+          <button class="step" data-line="你先猜，再看它给的概率，不用怕猜错。"><span class="t">12—25</span><span class="n">实验 1<br>猜下一个词</span></button>
+          <button class="step" data-line="它不是在骗你，它只是在给一个像答案的答案；重要的事要查来源。"><span class="t">25—38</span><span class="n">实验 2<br>捉幻觉</span></button>
+          <button class="step" data-line="我们把话说清楚，它才更容易帮上忙。"><span class="t">38—47</span><span class="n">句型卡<br>和它说话</span></button>
+          <button class="step" data-line="重点是你们怎么问、怎么核实，不是谁做得漂亮。"><span class="t">47—57</span><span class="n">家庭小项目<br>与展示</span></button>
+          <button class="step" data-line="最后一条最重要：遇到奇怪或吓人的回答，停下来告诉家人。"><span class="t">57—60</span><span class="n">家庭<br>AI 约定</span></button>
+        </div>
+        <div class="line-box" id="lineBox">今天不考谁懂得多，我们一起做三个小实验。</div>
+      </section>
+
+      <section class="panel" aria-label="五章地图">
+        <div class="panel-head">
+          <div class="panel-title">五章地图（首版一条路线各露一面）</div>
+          <span class="panel-tag blue">AI 不只会聊天</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+          <div style="border:2px solid var(--ink);padding:9px;background:#fff;"><b style="font-size:13px;">第 1 章</b><div style="font-size:16px;font-weight:900;margin:3px 0;">起源</div><div style="font-size:13px;font-weight:700;line-height:1.4;">图灵的问题 → 喂例子<br>AI 还在：推荐、相机识别</div></div>
+          <div style="border:2px solid var(--ink);padding:9px;background:#fff;"><b style="font-size:13px;">第 2 章</b><div style="font-size:16px;font-weight:900;margin:3px 0;">它怎么学</div><div style="font-size:13px;font-weight:700;line-height:1.4;">数据 → 训练 → 测试<br>AI 还在：训练图片分类器</div></div>
+          <div style="border:2px solid var(--ink);padding:9px;background:var(--ink);color:var(--paper);"><b style="font-size:13px;color:var(--mint);">第 3 章 · 现在</b><div style="font-size:16px;font-weight:900;margin:3px 0;">怎么说话</div><div style="font-size:13px;font-weight:700;line-height:1.4;">猜词 + 概率 + 句型卡<br>AI 还在：语音助手</div></div>
+          <div style="border:2px solid var(--ink);padding:9px;background:#fff;"><b style="font-size:13px;">第 4 章</b><div style="font-size:16px;font-weight:900;margin:3px 0;">会犯错与边界</div><div style="font-size:13px;font-weight:700;line-height:1.4;">幻觉、过时、隐私、偏见<br>AI 还在：推荐系统</div></div>
+          <div style="border:2px solid var(--ink);padding:9px;background:#fff;"><b style="font-size:13px;">第 5 章</b><div style="font-size:16px;font-weight:900;margin:3px 0;">未来相处</div><div style="font-size:13px;font-weight:700;line-height:1.4;">AI 是移动的前沿<br>AI 还在：自动驾驶、医疗</div></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel" aria-label="家庭角色卡">
+      <div class="panel-head">
+        <div class="panel-title">围桌分工：没人被晾着</div>
+        <span class="panel-tag red">点一张角色卡</span>
+      </div>
+      <div class="roles">
+        <button class="role active" data-note="孩子负责点、猜、念；不要求打字漂亮，也不要求先懂术语。"><span class="dot">孩子</span><span><div class="rname">操作员 / 提问员</div><div class="rtask">点选、猜词、把全家想问的话打出来或念出来</div></span></button>
+        <button class="role" data-note="家长不需要懂 AI，只要按带领稿追问和记录；提醒先自己判断再问 AI。"><span class="dot">家长</span><span><div class="rname">记录员 / 追问员</div><div class="rtask">记下猜测和理由；提醒先判断再问 AI；控制时间</div></span></button>
+        <button class="role" data-note="长辈不是旁观者：从生活里出题、当核查员和评委；界面大字、慢速、少打字。"><span class="dot">长辈</span><span><div class="rname">出题人 / 核查员 / 评委</div><div class="rtask">从生活里出题；判断答案像不像真的；用核实三问追问</div></span></button>
+      </div>
+      <div class="role-note" id="roleNote">孩子负责点、猜、念；不要求打字漂亮，也不要求先懂术语。</div>
+      <div style="margin-top:10px;border:2px solid var(--ink);padding:9px 10px;background:#FFF6CC;font-size:15px;font-weight:800;line-height:1.45;">
+        两个人时合并角色；一个人时进入单端模式。<br>每章轮换角色，最后一起填「家庭 AI 约定卡」。
+      </div>
+    </aside>
+  </main>
+
+  <section class="bottom" aria-label="核心互动与带走成果">
+    <article class="mini">
+      <span class="mtag">实验 1 · 预置演示</span>
+      <h3>猜下一个词</h3>
+      <p>先自己猜 → 看概率条 → 换上下文 → 调稳定/发散。</p>
+      <div class="demo">今天下雨，要带 <span class="cand best">伞 62%</span><span class="cand">雨衣 21%</span><span class="cand">书 9%</span></div>
+    </article>
+    <article class="mini">
+      <span class="mtag" style="background:var(--red);">实验 2 · 预置演示</span>
+      <h3>捉幻觉 + 核实三问</h3>
+      <p>假书也能说得像真的。口说无凭，先查：</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:15px;font-weight:900;">
+        <span style="border:2px solid var(--ink);padding:3px 7px;background:#fff;">谁说的？</span>
+        <span style="border:2px solid var(--ink);padding:3px 7px;background:#fff;">原文在哪？</span>
+        <span style="border:2px solid var(--ink);padding:3px 7px;background:#fff;">第二个来源？</span>
+      </div>
+    </article>
+    <article class="mini">
+      <span class="mtag" style="background:var(--blue);">带走 · 可打印</span>
+      <h3>句型卡 + 家庭约定卡</h3>
+      <p>请解释一下…… / 举个例子或分步说 / 依据在哪 / 再检查一遍。</p>
+      <p style="margin-top:7px;font-size:15px;border-top:2px solid var(--ink);padding-top:6px;">5 条约定：不填隐私 · 重要事查官方 · 作业先自己想 · 核实来源 · 奇怪回答告诉家人</p>
+    </article>
+  </section>
+
+  <div class="footer">
+    <a class="print" href="#top">打印家庭卡 · 全家一起开始</a>
+    <span class="hand">带领者只需照稿念：每步一句话 + 一个计时提示，不用先学 AI</span>
+  </div>
+</div>
+
+<script>
+  const steps = document.querySelectorAll('.step');
+  const lineBox = document.getElementById('lineBox');
+  steps.forEach(s => s.addEventListener('click', () => {
+    steps.forEach(x => x.classList.remove('active'));
+    s.classList.add('active');
+    lineBox.textContent = s.dataset.line;
+  }));
+  const roles = document.querySelectorAll('.role');
+  const roleNote = document.getElementById('roleNote');
+  roles.forEach(r => r.addEventListener('click', () => {
+    roles.forEach(x => x.classList.remove('active'));
+    r.classList.add('active');
+    roleNote.textContent = r.dataset.note;
+  }));
+  const modeLines = {
+    family: '全家一起：孩子操作、家长记录、长辈核查，每章轮换角色。',
+    child: '孩子模式：故事接龙、彩色贴纸、即时反馈；猜词例子换成小硅兽。',
+    adult: '成人模式：真实工作任务卡片；马上能用的例子与核实习惯。',
+    elder: '长辈模式：大字、慢速、一键朗读、少打字；界面不幼稚化。'
+  };
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    lineBox.textContent = modeLines[b.dataset.mode];
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和 AI 说话 · 家庭 AI 实验室 · 方向 2 深空语言实验室</title>
+<style>
+  :root{
+    --bg:#0A1020; --panel:#111C33; --panel2:#16233E; --line:rgba(180,205,255,.16);
+    --text:#ECF3FF; --muted:#94A7C8; --mint:#6EF3C5; --amber:#FFB454; --violet:#B8A1FF; --blue:#5CA8FF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;}
+  body{min-height:100vh; background-image:radial-gradient(circle at 78% 18%, rgba(110,243,197,.12), transparent 34%), radial-gradient(circle at 12% 86%, rgba(184,161,255,.10), transparent 32%);}
+  .page{max-width:1440px; margin:0 auto; padding:26px 56px 30px;}
+  header{display:flex; justify-content:space-between; align-items:center; gap:20px;}
+  .brand{display:flex; align-items:center; gap:12px; font-weight:800; font-size:21px; letter-spacing:.4px;}
+  .mark{width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--mint),var(--blue)); display:grid; place-items:center; color:#07101f; font-family:Consolas,monospace; font-weight:900; font-size:16px;}
+  nav{display:flex; gap:8px; flex-wrap:wrap;}
+  .mode-btn{min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:8px; background:rgba(17,28,51,.7); color:var(--muted); font:inherit; font-size:14px; font-weight:600; cursor:pointer;}
+  .mode-btn.active{color:#07101f; background:var(--mint); border-color:var(--mint); font-weight:800;}
+  .mode-btn:hover{border-color:var(--mint); color:var(--text);}
+  .mode-btn.active:hover{color:#07101f;}
+  /* hero */
+  .hero{display:grid; grid-template-columns:46% 54%; gap:46px; align-items:center; padding:32px 0 22px;}
+  .kicker{display:inline-flex; align-items:center; gap:9px; color:var(--mint); font-size:15px; font-weight:700; letter-spacing:1.4px; border:1px solid rgba(110,243,197,.35); border-radius:999px; padding:8px 13px; background:rgba(110,243,197,.06);}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 10px var(--mint);}
+  h1{font-size:clamp(52px,5.6vw,84px); line-height:1.04; letter-spacing:-2px; font-weight:900; margin:20px 0 16px;}
+  h1 .accent{color:var(--mint);}
+  .lead{font-size:19px; line-height:1.7; color:#C5D4ED; max-width:560px;}
+  .lead strong{color:var(--text);}
+  .metrics{display:flex; gap:26px; margin:24px 0 26px; flex-wrap:wrap;}
+  .metric{border-left:2px solid var(--line); padding-left:13px;}
+  .metric b{display:block; font-size:22px; letter-spacing:.3px;}
+  .metric span{font-size:14px; color:var(--muted); letter-spacing:.8px;}
+  .actions{display:flex; gap:12px; flex-wrap:wrap;}
+  .cta{min-height:54px; display:inline-flex; align-items:center; justify-content:center; padding:0 24px; border-radius:10px; font:inherit; font-size:17px; font-weight:800; cursor:pointer; text-decoration:none;}
+  .cta.primary{background:var(--mint); color:#07101f; box-shadow:0 0 28px rgba(110,243,197,.22);}
+  .cta.secondary{border:1px solid var(--line); color:var(--text); background:rgba(17,28,51,.55);}
+  .cta:hover{transform:translateY(-1px); filter:brightness(1.05);}
+  /* lab panel */
+  .lab{background:linear-gradient(160deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 24px 70px rgba(0,0,0,.36); position:relative; overflow:hidden;}
+  .lab::before{content:""; position:absolute; width:240px; height:240px; border-radius:50%; right:-90px; top:-100px; background:radial-gradient(circle,rgba(110,243,197,.17),transparent 68%); pointer-events:none;}
+  .lab-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;}
+  .lab-title{font-size:21px; font-weight:800; margin-top:5px;}
+  .tag{display:inline-block; font-family:Consolas,monospace; font-size:14px; letter-spacing:.8px; color:var(--amber); border:1px solid rgba(255,180,84,.4); border-radius:4px; padding:4px 7px; background:rgba(255,180,84,.08);}
+  .reset{border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:7px; min-height:40px; padding:0 12px; font:inherit; font-size:14px; cursor:pointer;}
+  .reset:hover{color:var(--text); border-color:var(--mint);}
+  .sentence-box{background:rgba(7,15,30,.62); border:1px solid var(--line); border-radius:12px; padding:16px 17px; font-size:20px; line-height:1.6; font-weight:700; margin-bottom:14px;}
+  .sentence-box .blank{display:inline-block; min-width:88px; text-align:center; color:var(--mint); border-bottom:2px solid var(--mint); margin:0 4px;}
+  .bars{display:flex; flex-direction:column; gap:9px;}
+  .bar-row{display:grid; grid-template-columns:64px 1fr 55px; align-items:center; gap:11px; min-height:44px; border-radius:8px; padding:0 6px; cursor:pointer; border:1px solid transparent;}
+  .bar-row:hover{background:rgba(110,243,197,.05); border-color:rgba(110,243,197,.18);}
+  .bar-row.picked{background:rgba(110,243,197,.08); border-color:rgba(110,243,197,.4);}
+  .word{font-size:18px; font-weight:800; text-align:right;}
+  .track{height:16px; background:rgba(255,255,255,.06); border-radius:999px; overflow:hidden;}
+  .fill{height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--blue),var(--mint)); transition:width .55s cubic-bezier(.2,.8,.2,1);}
+  .bar-row:nth-child(1) .fill{background:linear-gradient(90deg,var(--mint),#9BFFD9);}
+  .bar-row:nth-child(2) .fill{background:linear-gradient(90deg,var(--blue),var(--mint));}
+  .bar-row:nth-child(3) .fill{background:linear-gradient(90deg,var(--violet),var(--blue));}
+  .bar-row:nth-child(4) .fill{background:linear-gradient(90deg,var(--amber),var(--violet));}
+  .pct{font-family:Consolas,monospace; font-size:14px; color:var(--muted); text-align:right;}
+  .controls{display:flex; justify-content:space-between; align-items:center; gap:14px; margin-top:14px; flex-wrap:wrap;}
+  .switch-btn{min-height:44px; padding:0 15px; border-radius:9px; border:1px solid var(--line); background:rgba(7,15,30,.5); color:var(--text); font:inherit; font-size:14px; font-weight:700; cursor:pointer;}
+  .switch-btn:hover{border-color:var(--mint);}
+  .temp-wrap{display:flex; align-items:center; gap:10px; font-size:15px; color:var(--muted);}
+  input[type=range]{width:130px; accent-color:var(--mint); height:44px; cursor:pointer;}
+  .feedback{margin-top:12px; padding:11px 13px; border-left:3px solid var(--mint); background:rgba(110,243,197,.06); border-radius:0 8px 8px 0; font-size:14px; line-height:1.55; color:#CBE7DC; min-height:52px;}
+  .lab-foot{display:flex; justify-content:space-between; margin-top:11px; font-family:Consolas,monospace; font-size:14px; color:#7186aa; letter-spacing:.4px; flex-wrap:wrap; gap:8px;}
+  /* route strip */
+  .route{display:flex; gap:9px; align-items:stretch; margin-top:10px; padding-top:20px; border-top:1px solid var(--line); flex-wrap:wrap;}
+  .step{flex:1; min-width:130px; border:1px solid var(--line); border-radius:10px; padding:10px 11px; background:rgba(17,28,51,.42);}
+  .step .t{font-family:Consolas,monospace; font-size:14px; color:var(--mint); letter-spacing:.6px;}
+  .step .n{font-size:14px; font-weight:700; margin-top:4px; line-height:1.35;}
+  .step.active{border-color:var(--mint); background:rgba(110,243,197,.07);}
+  .step.active .t{color:var(--mint);}
+  .note-line{display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:14px; margin-top:12px; letter-spacing:.2px;}
+  @media (max-width:1050px){
+    .page{padding:20px 24px 24px;}
+    .hero{grid-template-columns:1fr; gap:28px; padding-top:24px;}
+    h1{font-size:clamp(48px,11vw,72px);}
+  }
+  @media (max-width:560px){
+    .page{padding:16px 14px 22px;}
+    h1{font-size:46px;}
+    .lead{font-size:17px;}
+    .sentence-box{font-size:17px;}
+    .bar-row{grid-template-columns:56px 1fr 48px;}
+    .word{font-size:16px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true">AI</span>和 AI 说话 · 家庭语言实验室</div>
+    <nav aria-label="入口选择">
+      <button class="mode-btn active" data-mode="family">全家一起</button>
+      <button class="mode-btn" data-mode="child">孩子</button>
+      <button class="mode-btn" data-mode="adult">成人</button>
+      <button class="mode-btn" data-mode="elder">长辈</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="kicker"><span class="dot"></span>家庭 AI 第一课 · 全年龄可玩</span>
+        <h1>和 AI 说话<br><span class="accent">先猜一个词</span></h1>
+        <p class="lead">像学一门语言一样认识 AI：从它的起源，到它怎么学、怎么说话，再到怎么<strong>核实、别全信</strong>。全家一起，一小时一条体验路线。</p>
+        <div class="metrics" aria-label="项目指标">
+          <div class="metric"><b>60<small style="font-size:14px"> 分钟</small></b><span>一条体验路线</span></div>
+          <div class="metric"><b>03</b><span>个动手实验</span></div>
+          <div class="metric"><b>0</b><span>注册 · 离线可玩</span></div>
+        </div>
+        <div class="actions">
+          <a class="cta primary" href="#lab">全家一起开始</a>
+          <a class="cta secondary" href="#route">看 60 分钟路线</a>
+        </div>
+        <p style="margin-top:15px;font-size:15px;color:var(--muted);line-height:1.6;">家长不用懂 AI，照带领稿就能带；长辈大字、慢速、一键朗读；孩子有故事接龙和贴纸。</p>
+      </div>
+
+      <section class="lab" id="lab" aria-label="猜下一个词互动">
+        <div class="lab-head">
+          <div>
+            <span class="tag">预置演示 · 不联网也能玩</span>
+            <div class="lab-title">下一个词，它会猜什么？</div>
+          </div>
+          <button class="reset" id="reset">换一个场景</button>
+        </div>
+
+        <div class="sentence-box" id="sentence">客户说『这个方案我再考虑一下』，我回复：<span class="blank" id="blank">___</span></div>
+        <div class="bars" id="bars" role="group" aria-label="候选词概率"></div>
+
+        <div class="controls">
+          <button class="switch-btn" id="changeContext">换上下文：开会前 / 周末爬山</button>
+          <label class="temp-wrap" for="temp">稳定 / 发散 <input type="range" id="temp" min="0" max="100" value="30" aria-label="稳定或发散滑杆"></label>
+        </div>
+        <div class="feedback" id="feedback">先自己猜一个词，再点任意一行看概率；这就是 AI 的语言起点。</div>
+        <div class="lab-foot"><span>MODE: L0 PRESET</span><span>数据固定可复现 · 不依赖真实模型现场发挥</span></div>
+      </section>
+    </section>
+
+    <section class="route" id="route" aria-label="60分钟路线">
+      <div class="step active"><div class="t">00—05</div><div class="n">开场：写下想让 AI 帮的事</div></div>
+      <div class="step"><div class="t">05—12</div><div class="n">起源：时间线卡</div></div>
+      <div class="step active"><div class="t">12—25</div><div class="n">实验 1：猜下一个词</div></div>
+      <div class="step"><div class="t">25—38</div><div class="n">实验 2：捉幻觉</div></div>
+      <div class="step"><div class="t">38—47</div><div class="n">句型卡：和它说话</div></div>
+      <div class="step"><div class="t">47—57</div><div class="n">家庭小项目与展示</div></div>
+      <div class="step"><div class="t">57—60</div><div class="n">家庭 AI 约定</div></div>
+    </section>
+    <div class="note-line"><span>五章地图都在：起源 / 它怎么学 / 怎么说话 / 会犯错与边界 / 未来相处</span><span>全家同进不同深 · 进度与成果共用</span></div>
+  </main>
+</div>
+
+<script>
+  const datasets = [
+    {
+      sentence: '客户说『这个方案我再考虑一下』，我回复：',
+      words: [['好的，', 39], ['明白，', 32], ['不行，', 18], ['随便，', 11]],
+      note: '这是最常见的接法——AI 在猜“接下来最可能出现的词”，不是在查标准答案。'
+    },
+    {
+      sentence: '明天降温，出门记得带',
+      words: [['外套', 58], ['雨伞', 21], ['钥匙', 13], ['报纸', 8]],
+      note: '它按常见搭配给可能性排队；它并不知道明天真正冷不冷。'
+    }
+  ];
+  let idx = 0;
+  const barsEl = document.getElementById('bars');
+  const sentenceEl = document.getElementById('sentence');
+  const feedbackEl = document.getElementById('feedback');
+
+  function render(d, scale) {
+    sentenceEl.innerHTML = d.sentence + '<span class="blank">___</span>';
+    barsEl.innerHTML = '';
+    d.words.forEach(([w, p]) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'bar-row';
+      row.style.cssText = 'border:1px solid transparent;background:transparent;width:100%;font:inherit;color:inherit;text-align:left;';
+      row.innerHTML = '<span class="word">' + w + '</span><span class="track"><span class="fill"></span></span><span class="pct">' + p + '%</span>';
+      row.addEventListener('click', () => {
+        document.querySelectorAll('.bar-row').forEach(r => r.classList.remove('picked'));
+        row.classList.add('picked');
+        row.querySelector('.fill').style.width = Math.min(100, p * (scale || 1)) + '%';
+        document.querySelectorAll('.bar-row').forEach(r => {
+          if (r !== row) {
+            const val = parseInt(r.querySelector('.pct').textContent);
+            r.querySelector('.fill').style.width = Math.min(100, val * (scale || 1)) + '%';
+          }
+        });
+        document.querySelector('.blank').textContent = w;
+        feedbackEl.textContent = '你选了「' + w + '」：预置演示里它的概率是 ' + p + '%。' + d.note;
+      });
+      barsEl.appendChild(row);
+      requestAnimationFrame(() => row.querySelector('.fill').style.width = Math.min(100, p * (scale || 1)) + '%');
+    });
+  }
+  render(datasets[idx], 1);
+
+  document.getElementById('reset').addEventListener('click', () => {
+    idx = (idx + 1) % datasets.length;
+    render(datasets[idx], 1);
+    feedbackEl.textContent = '换了一个场景：同一个开头词，上下文变了，概率也会重排。';
+  });
+
+  document.getElementById('temp').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    const scale = 0.55 + v / 100 * 0.95;
+    const d = datasets[idx];
+    document.querySelectorAll('.bar-row').forEach((row, i) => {
+      const base = d.words[i][1];
+      let p = Math.min(96, Math.round(base * scale));
+      row.querySelector('.pct').textContent = p + '%';
+      row.querySelector('.fill').style.width = p + '%';
+    });
+    feedbackEl.textContent = v < 35 ? '温度偏低：答案更稳定、更常见。' : (v > 70 ? '温度偏高：答案更发散、更意外，也更容易离谱。' : '温度居中：在稳定和发散之间。');
+  });
+
+  const modeTips = {
+    family: '全家一起：孩子操作、家长记录、长辈出题，角色轮换。',
+    child: '孩子模式：故事接龙；今天下雨要带什么？换成小硅兽的故事试试。',
+    adult: '成人模式：用工作消息、行程、报销这些真实任务来猜词。',
+    elder: '长辈模式：字更大、语速更慢、一键朗读，几乎不用打字。'
+  };
+  document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    feedbackEl.textContent = modeTips[btn.dataset.mode];
+  }));
+</script>
+</body>
+</html>

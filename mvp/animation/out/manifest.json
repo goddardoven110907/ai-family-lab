@@ -1,0 +1,407 @@
+{
+ "version": "0.5.1",
+ "generated_at": "2026-12-17 02:33:22",
+ "episodes": [
+  {
+   "id": "overview",
+   "idx": 0,
+   "title": "家庭 AI 实验室",
+   "subtitle": "团团和蓝蓝的 AI 大冒险",
+   "place": "首页开场总览",
+   "stations": [],
+   "duration": 45,
+   "width": 1280,
+   "height": 720,
+   "fps": 24,
+   "mp4": "overview.mp4",
+   "poster": "poster-overview.jpg",
+   "vtt": "overview.vtt",
+   "bytes": 2615462,
+   "poster_bytes": 75082,
+   "intro": 1.65,
+   "outro_start": 41.49,
+   "transcript": [
+    {
+     "start": 1.65,
+     "end": 6.386,
+     "speaker": "蓝蓝",
+     "text": "团团，你觉得 AI 是什么？会说话的魔法盒吗？"
+    },
+    {
+     "start": 6.546,
+     "end": 10.146,
+     "speaker": "团团",
+     "text": "它好像什么都懂，还能帮我写作业呢！"
+    },
+    {
+     "start": 10.306,
+     "end": 17.241,
+     "speaker": "蓝蓝",
+     "text": "先别急着相信。七十多年前，图灵就在问：机器能像人一样对话吗？"
+    },
+    {
+     "start": 17.401,
+     "end": 22.057,
+     "speaker": "团团",
+     "text": "哇，原来它从好多例子里学，还会猜下一个词！"
+    },
+    {
+     "start": 22.217,
+     "end": 27.428,
+     "speaker": "蓝蓝",
+     "text": "可它也会一本正经地说错。重要的事，要核实来源。"
+    },
+    {
+     "start": 27.588,
+     "end": 32.322,
+     "speaker": "团团",
+     "text": "那哪些话不能告诉它，哪些事不能让它替我们负责？"
+    },
+    {
+     "start": 32.482,
+     "end": 38.247,
+     "speaker": "蓝蓝",
+     "text": "我们一起定家庭约定。八个探索站，从哪一站开始都行！"
+    },
+    {
+     "start": 38.407,
+     "end": 41.442,
+     "speaker": "合",
+     "text": "欢迎来到，家庭 AI 实验室！"
+    }
+   ],
+   "voice": "Microsoft Huihui Desktop（本机离线中文语音合成，rate=2）",
+   "audio": "原创本地合成：轻音乐底 + 每镜提示音效（无外部素材）",
+   "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt"
+  },
+  {
+   "id": "origin",
+   "idx": 1,
+   "title": "AI 不是新东西：七十多年大事记",
+   "subtitle": "第 2 站 · 从图灵到 ChatGPT",
+   "place": "第 2 站开头",
+   "stations": [
+    1
+   ],
+   "duration": 34.81,
+   "width": 1280,
+   "height": 720,
+   "fps": 24,
+   "mp4": "origin.mp4",
+   "poster": "poster-origin.jpg",
+   "vtt": "origin.vtt",
+   "bytes": 2229049,
+   "poster_bytes": 89375,
+   "intro": 1.3,
+   "outro_start": 33.01,
+   "transcript": [
+    {
+     "start": 1.3,
+     "end": 5.418,
+     "speaker": "蓝蓝",
+     "text": "AI 不是这三年才有的，已经走了七十多年。"
+    },
+    {
+     "start": 5.578,
+     "end": 10.3,
+     "speaker": "团团",
+     "text": "七十多年前，图灵问：机器能像人一样说话吗？"
+    },
+    {
+     "start": 10.46,
+     "end": 16.531,
+     "speaker": "蓝蓝",
+     "text": "1950 年他问了这个问题，1955 年科学家们想让机器学会语言。"
+    },
+    {
+     "start": 16.691,
+     "end": 20.236,
+     "speaker": "团团",
+     "text": "那时候，是把规则一条条写进去吗？"
+    },
+    {
+     "start": 20.396,
+     "end": 26.168,
+     "speaker": "蓝蓝",
+     "text": "对，可真实世界太复杂，规则写不完，还经历过两次寒冬。"
+    },
+    {
+     "start": 26.328,
+     "end": 27.665,
+     "speaker": "团团",
+     "text": "那后来呢？"
+    },
+    {
+     "start": 27.825,
+     "end": 32.964,
+     "speaker": "蓝蓝",
+     "text": "它改从例子里学；2022 年 ChatGPT 走进我们生活。"
+    }
+   ],
+   "voice": "Microsoft Huihui Desktop（本机离线中文语音合成，rate=2）",
+   "audio": "原创本地合成：轻音乐底 + 每镜提示音效（无外部素材）",
+   "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt"
+  },
+  {
+   "id": "learn",
+   "idx": 2,
+   "title": "AI 是怎么学会的？",
+   "subtitle": "第 3 站 · 从例子里学",
+   "place": "第 3 站开头",
+   "stations": [
+    2
+   ],
+   "duration": 29.4,
+   "width": 1280,
+   "height": 720,
+   "fps": 24,
+   "mp4": "learn.mp4",
+   "poster": "poster-learn.jpg",
+   "vtt": "learn.vtt",
+   "bytes": 1935264,
+   "poster_bytes": 89022,
+   "intro": 1.3,
+   "outro_start": 27.6,
+   "transcript": [
+    {
+     "start": 1.3,
+     "end": 6.901,
+     "speaker": "蓝蓝",
+     "text": "AI 怎么学会认东西？不是背规则，是看你喂给它的例子。"
+    },
+    {
+     "start": 7.061,
+     "end": 9.145,
+     "speaker": "团团",
+     "text": "只喂红苹果试试！"
+    },
+    {
+     "start": 9.305,
+     "end": 14.977,
+     "speaker": "蓝蓝",
+     "text": "看，它把所有圆的、红的都当成苹果，连番茄也认错啦。"
+    },
+    {
+     "start": 15.137,
+     "end": 17.302,
+     "speaker": "团团",
+     "text": "再喂它几个番茄呢？"
+    },
+    {
+     "start": 17.462,
+     "end": 23.734,
+     "speaker": "蓝蓝",
+     "text": "苹果和番茄都喂上，边界才慢慢清楚；没喂过的，它只好硬猜。"
+    },
+    {
+     "start": 23.894,
+     "end": 27.554,
+     "speaker": "团团",
+     "text": "原来例子偏了，它就会自信地认错呀！"
+    }
+   ],
+   "voice": "Microsoft Huihui Desktop（本机离线中文语音合成，rate=2）",
+   "audio": "原创本地合成：轻音乐底 + 每镜提示音效（无外部素材）",
+   "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt"
+  },
+  {
+   "id": "nextword",
+   "idx": 3,
+   "title": "AI 怎么说话？",
+   "subtitle": "第 4 站 · 猜下一个词",
+   "place": "第 4 站开头",
+   "stations": [
+    3
+   ],
+   "duration": 28.64,
+   "width": 1280,
+   "height": 720,
+   "fps": 24,
+   "mp4": "nextword.mp4",
+   "poster": "poster-nextword.jpg",
+   "vtt": "nextword.vtt",
+   "bytes": 1755544,
+   "poster_bytes": 77259,
+   "intro": 1.3,
+   "outro_start": 26.89,
+   "transcript": [
+    {
+     "start": 1.3,
+     "end": 4.754,
+     "speaker": "蓝蓝",
+     "text": "AI 说话，是一步一步猜下一个词。"
+    },
+    {
+     "start": 4.914,
+     "end": 7.856,
+     "speaker": "团团",
+     "text": "我猜“下雨要带——”后面是“伞”！"
+    },
+    {
+     "start": 8.016,
+     "end": 13.645,
+     "speaker": "蓝蓝",
+     "text": "它也在几个词里算概率：伞最可能，雨衣、帽子也有可能。"
+    },
+    {
+     "start": 13.805,
+     "end": 15.552,
+     "speaker": "团团",
+     "text": "换一个开头呢？"
+    },
+    {
+     "start": 15.712,
+     "end": 22.528,
+     "speaker": "蓝蓝",
+     "text": "开头一变，概率就跟着变。它不是查答案，是在猜最可能接下去的词。"
+    },
+    {
+     "start": 22.688,
+     "end": 26.838,
+     "speaker": "团团",
+     "text": "调一调稳定和发散，它还敢说更意外的话呢！"
+    }
+   ],
+   "voice": "Microsoft Huihui Desktop（本机离线中文语音合成，rate=2）",
+   "audio": "原创本地合成：轻音乐底 + 每镜提示音效（无外部素材）",
+   "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt"
+  },
+  {
+   "id": "hallucination",
+   "idx": 4,
+   "title": "AI 也会一本正经胡说？",
+   "subtitle": "第 5 站 · 捉幻觉与核实",
+   "place": "第 5 站开头",
+   "stations": [
+    4
+   ],
+   "duration": 35.41,
+   "width": 1280,
+   "height": 720,
+   "fps": 24,
+   "mp4": "hallucination.mp4",
+   "poster": "poster-hallucination.jpg",
+   "vtt": "hallucination.vtt",
+   "bytes": 2167629,
+   "poster_bytes": 81818,
+   "intro": 1.3,
+   "outro_start": 33.56,
+   "transcript": [
+    {
+     "start": 1.3,
+     "end": 6.509,
+     "speaker": "蓝蓝",
+     "text": "糟糕！团团，AI 刚刚说有一本《会飞的土豆历险记》。"
+    },
+    {
+     "start": 6.669,
+     "end": 11.487,
+     "speaker": "团团",
+     "text": "听起来好真！作者、年份都说得清清楚楚。"
+    },
+    {
+     "start": 11.647,
+     "end": 17.067,
+     "speaker": "蓝蓝",
+     "text": "可是查一查——根本没有这本书。它在一本正经地胡说。"
+    },
+    {
+     "start": 17.227,
+     "end": 18.592,
+     "speaker": "团团",
+     "text": "为什么呀？"
+    },
+    {
+     "start": 18.752,
+     "end": 23.244,
+     "speaker": "蓝蓝",
+     "text": "它只管把最像答案的词接下去，不知道自己在编。"
+    },
+    {
+     "start": 23.404,
+     "end": 29.675,
+     "speaker": "蓝蓝",
+     "text": "要紧的事，先问：谁说的？原文在哪？还有别的来源吗？"
+    },
+    {
+     "start": 29.835,
+     "end": 33.51,
+     "speaker": "团团",
+     "text": "我记住啦：说得肯定，不等于说得对！"
+    }
+   ],
+   "voice": "Microsoft Huihui Desktop（本机离线中文语音合成，rate=2）",
+   "audio": "原创本地合成：轻音乐底 + 每镜提示音效（无外部素材）",
+   "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt"
+  },
+  {
+   "id": "boundaries",
+   "idx": 5,
+   "title": "和 AI 相处，先约好边界",
+   "subtitle": "第 8 站 · 家庭 AI 约定",
+   "place": "第 8 站开头",
+   "stations": [
+    7
+   ],
+   "duration": 34.45,
+   "width": 1280,
+   "height": 720,
+   "fps": 24,
+   "mp4": "boundaries.mp4",
+   "poster": "poster-boundaries.jpg",
+   "vtt": "boundaries.vtt",
+   "bytes": 2207075,
+   "poster_bytes": 84830,
+   "intro": 1.3,
+   "outro_start": 32.65,
+   "transcript": [
+    {
+     "start": 1.3,
+     "end": 6.969,
+     "speaker": "团团",
+     "text": "蓝蓝，AI 说把住址和密码发给它，就能领礼物，能信吗？"
+    },
+    {
+     "start": 7.129,
+     "end": 13.403,
+     "speaker": "蓝蓝",
+     "text": "不能！姓名、住址、学校、照片和密码，都不告诉 AI。"
+    },
+    {
+     "start": 13.563,
+     "end": 16.411,
+     "speaker": "团团",
+     "text": "那它让我自己决定吃什么药呢？"
+    },
+    {
+     "start": 16.571,
+     "end": 21.554,
+     "speaker": "蓝蓝",
+     "text": "钱、健康和安全的大事，先查官方渠道或问大人。"
+    },
+    {
+     "start": 21.714,
+     "end": 24.735,
+     "speaker": "团团",
+     "text": "它说得肯定，也不等于说得对！"
+    },
+    {
+     "start": 24.895,
+     "end": 29.242,
+     "speaker": "蓝蓝",
+     "text": "遇到奇怪或吓人的回答，停下来，告诉家人。"
+    },
+    {
+     "start": 29.402,
+     "end": 32.597,
+     "speaker": "合",
+     "text": "家庭 AI 约定，我们一起记住啦！"
+    }
+   ],
+   "voice": "Microsoft Huihui Desktop（本机离线中文语音合成，rate=2）",
+   "audio": "原创本地合成：轻音乐底 + 每镜提示音效（无外部素材）",
+   "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt"
+  }
+ ],
+ "total_bytes": 12910023
+}
