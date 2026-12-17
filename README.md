@@ -1,91 +1,113 @@
-# 和 AI 说话 · 家庭 AI 实验室（ai-family-lab）
+# 小AI学问家 · 家庭 AI 成长故事（ai-family-lab）
 
-面向 **10 岁孩子 + 家长 + 长辈** 的 AI 通识入门互动：像学一门语言一样学 AI（起源 → 怎么学 → 怎么说话 → 会犯错与边界 → 未来相处）。
-交付单位：**一条不规定时长的家庭探索路线**：8 个探索站，想从哪站开始、想玩几站都行，随时停、随时回来（响应式单页，纯前端离线可跑，可选打印 A4 成果卡）。
+面向 **10 岁孩子 + 家长 + 长辈** 的 AI 通识互动：跟着团团（粉狐）和蓝蓝（猫头鹰）走过 8 个 AI 发展阶段，看它**能做什么、还做不到什么、风险在哪、怎么和它相处**。
 
-> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（单文件离线版约 18 MB，建议电脑或平板打开）
-> **最新发布**：[v0.5.2](https://github.com/goddardoven110907/ai-family-lab/releases/tag/v0.5.2) · **A4 打印卡包**：[family-print-pack-A4.pdf](mvp/dist/family-print-pack-A4.pdf) · **许可**：MIT
-> 不收集个人信息、无账号无后端；进度只存在本机浏览器（localStorage），离线也能玩。
+交付单位：**一条不规定时长的家庭探索路线**：8 个探索站，想从哪站开始、想玩几站都行，随时停、随时回来（响应式单页，纯前端离线可跑，保留 4 页 A4 打印卡包与 8 条 H3 动画）。
+
+> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（v0.6；历史版本见 [Releases](https://github.com/goddardoven110907/ai-family-lab/releases)）
+> 名称暂用工作名「小AI学问家」；候选与建议见 [docs/06-命名提案.md](docs/06-命名提案.md)（正式定名前需做商标/同名复核）
+> **下载**：[离线包 v0.6](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6/ai-family-lab-v06-offline.zip)（43.2MB，解压双击 index.html 离线玩）· [单文件版 v0.6](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6/ai-family-lab-v06-single.html)（54.5MB，内嵌 8 条动画）· 本地成品 `mvp/dist/index.html`（Web 外置版，配 `mvp/dist/v06/web/` 使用）
+> **A4 打印卡包**：[family-print-pack-A4.pdf](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6/family-print-pack-A4.pdf)（4 页）· **许可**：MIT；不收集个人信息、无账号无后端，进度只存在本机 localStorage。
 
 ![首页截图](mvp/screenshots/home-1440.png)
 
-## 当前状态（2026-12-17 · v0.5.2 童趣成果卡与体验打磨）
+## 当前状态（2026-12-17 · v0.6 八阶段、H3 电影感动画、减字高级视觉）
 
-- **v0.5.2 已可玩**：`mvp/dist/index.html`（单文件，构建脚本口径 18,093,319 字符 / 磁盘 18,132,155 字节；内嵌 6 条离线动画与全部数据，无外网、账号或后端依赖，双击/浏览器打开即用）；另有 `mvp/dist/family-print-pack-A4.pdf`（4 页 A4 打印成品，测试时重生成）
-- **不回退**：粉（#FF8FBF）/ 紫（#B99CFF）/ 天蓝（#7FD3FF）；8 站探索地图、任意顺序、不规定时长、无 60 分钟与计时器；灵感签；全家/孩子/成人/长辈四个入口。
-- **8 个探索站**：开场·家庭问题 → 起源·时间线卡排序 → 喂它例子·看它认错 → 猜下一个词 → 捉幻觉（六关任选 + 核实三问 + 事实卡）→ 我是 AI 句型卡（魔法口令）→ 家庭小项目（任务卡）→ 家庭约定（判断小剧场）→ 成果卡/毕业卡。
-- **6 条原创动物动画（团团粉狐 + 蓝蓝猫头鹰）**：720p/24fps，带中文配音、音效、烧录字幕与可选文字稿；播放前显示海报、点击才播放、不自动出声、可跳过，不强制看完。
-  - `overview` 首页开场总览 45.00s；`origin` 第 2 站 34.81s（AI 七十多年大事记：图灵→达特茅斯→两次寒冬→ChatGPT）；`learn` 第 3 站 29.40s；`nextword` 第 4 站 28.64s；`hallucination` 第 5 站 35.41s；`boundaries` 第 8 站 34.45s；总约 12.31 MB。
-  - 每条动画提供「跳过动画，直接开始」、海报、文字稿折叠区与 `.vtt` 字幕下载；入口在首页与对应站开头（第 2 站 `origin`、第 3 站 `learn`），跳过状态写入 localStorage。
-  - 点播放后显示「⏳ 动画加载中…」，就绪/出错自动隐藏；点击动画、图片等控件不影响正文。
-- **第 6–8 站游戏化（低压力、即时反馈）**：
-  - 第 6 站「魔法口令大挑战」：4 句魔法口令（先问再要 + 让 AI 解释/分步/举例），每点一句即时显示「普通问法 vs 魔法口令」的预置演示 AI 回答差异，点亮进度 0/4，四句全亮有完成反馈；保留 4 张进阶句型卡、复制/朗读与可选真 AI 演示。
-  - 第 7 站「家庭任务卡·分步挑战」：3 张任务卡（周末半日行程 / 奶奶的手机防骗提醒 / 绿植浇水提醒），每张「看预置 AI 回答 → 核实三问（3 个紧凑核实标签，点开看依据）→ 做决定（采用/先核实/不采用）」；预置 AI 回答默认收起，点开前先自己想想，可再次点击收起；保留 9 个项目点子与家庭小项目四字段、预览。
-  - 第 8 站「判断小剧场」：5 集找茬/判断小剧场任选，每集 **3 个选项（恰 1 个正确）**，选后即时判对错与原因，答错可改；**答完 3 集不同集**（对错都行）自动盖「约定守护章」，勾选 5 条约定不再单独给章；**5 集全对**额外解锁第 13 枚徽章「小剧场通关」。保留 5 条家庭约定与全部同意。
-- **成长与毕业卡**：每站一枚探索印章（8 枚，首页地图与发现册显示，刷新仍保留）；发现册 **13 枚徽章**；集满 8 站解锁「🎓 家庭 AI 探索毕业卡」（融合成果卡：家庭问题、8 枚印章、约定数量、日期与签名），可打印；成果卡仍可打印 A4 卡包。
-- **v0.5.2 打磨**：成果卡童趣化（内联 SVG 团团/蓝蓝/奖章插画、7 个彩色圆角分区、五章编号卡、2 列四句话/句型卡、大号 N/8 站圆章、贴纸感徽章与毕业卡印章/奖章，全部原文案与内容保留）；移动端解锁徽章等 toast 自动避让可见视频/控制条（≤640px，滚动/缩放重算，不拦截点击，桌面保持底部默认）；`origin` 动画时间轴年份 13→20px、字幕区加高到 64/98px 并放大行距/字号、按 32 字换行且标点不孤立，六条动画统一重渲（时长/音轨不变）；`body.html` 加内联 data URI favicon（离线与 GitHub Pages 都不再请求 `/favicon.ico`）。
-- **v0.5.1 修订**：新增独立第 2 站动画 `origin`（第 3 站仍用 `learn`）；第 2 站时间线卡正面只留年份 + 大白话，长说明收进「展开看说明」；第 7 站预置回答默认收起、核实三问改紧凑 chips；第 1 站新增「🎲 不会写？随机给我一个」从问题池随机填一条并即时同步/盖章；第 8 站改三选一、集章只认小剧场（答 3 集）并新增第 13 枚徽章；视频点播加载提示；无中文语音/不支持朗读时显示可见兜底提示（正常有中文语音的设备不显示）。
-- **v0.5 复核整改（2026-12-17 02:10）**：朗读栏展开/收起均不遮挡任何可交互控件、正文与页脚（360/390/768/1440 × 5 视图审计 0 相交，`position:static` 留在普通文档流）；第 1 站输入家庭问题后 `#stepStampState` 与印章条即时变为「✓ 已盖章」。
-- **仍保留的 v0.2–v0.4 能力**：灵感签 30 条、每日小侦探 24 题、分类器 5 组、猜词每类 4 题、幻觉 6 关、进阶句型卡 4 张、点子 9 个、随机问题池 12 条；空步骤只给该站提示、不记完成、不误解锁八站探险家；家庭问题进成果卡与回看；五章/8 站/成果卡一致；360/390 无横向溢出；4 页打印卡包（6 时间线卡 / 8 句型卡 / 核实三问+约定+签名 / 带领者脚本+答案）。
-- **自动冒烟** `mvp/test_smoke.py`：主流程 8 站 + 魔法口令/任务卡/小剧场（3 集盖章、5 集全对第 13 徽章）/随机问题/印章与毕业卡 + 6 条动画数据/播放/跳过/持久化/文字稿/加载提示 + 灵感签与徽章 + 打印 4 页 PDF + 长辈朗读（首页/8 步/成果/打印、对比度；无中文语音/不支持朗读兜底）+ 8 站空输入提示 + 本地日轮换与旧字段迁移 + 360/390 溢出/折叠朗读/减字，ERRORS=[] / PDF pages: 4 / SMOKE OK。
+- **v0.6 已构建**：`mvp/dist/index.html` 1,520,077 字符 / 1,565,344 字节；`mvp/dist/v06/web/` 8 条 720p 动画合计 37.87MB（39,714,751 字节）（≤45MB 硬限额）；`--video-mode single` 可把 8 条 base64 内嵌成单文件（≤60MB 上限，HTML ≤90MB，仅备选）；离线包 `ai-family-lab-v06-offline.zip` 含 index.html + A4 PDF + `v06/web/` 全部视频/海报/VTT，解压后双击 index.html 即离线运行。
+- **不回退**：粉 #FF8FBF / 紫 #B99CFF / 天蓝 #7FD3FF；8 阶段任意顺序、不规定时长、无 60 分钟与计时器；不给完成时长；家庭问题钩子保留并进成果卡；四入口（全家/孩子/成人/长辈）；长辈 19px / 朗读 0.8；无中文语音或不支持朗读显示可见兜底；360/390/1440 无横向溢出；console 0 错、无外部请求、离线可跑。
+- **8 个 AI 发展阶段（首页地图 + 每站首屏一个主互动）**：
+  0. **规则时代**（1950s–1980s）：图灵之问、1955 提案、人写规则、规则写不完、两次寒冬 → 主互动 **时间线 6 卡排序**；首页保留家庭问题小输入与随机问题。
+  1. **机器学习**（1980s–2010s）：不写规则、喂例子找规律 → 主互动 **分类器 5 组预设**（如只喂红苹果，遇番茄反而自信认错）。
+  2. **深度学习**（2012 前后）：新互动 **deepLearn 层层看特征 3 轮**（低层边色 → 中层局部 → 高层整体），并看会看错/被捷径骗。
+  3. **大语言模型**（2017–2022）：**猜下一个词**（概率条+滑杆）+ **捉幻觉 6 关**（核实三问、事实卡），同屏分步切换。
+  4. **生成式 AI**（2022 至今）：**魔法口令 4 句**（一次展开 1 张）+ 进阶 4 句型卡（折叠）+ 复制/朗读 + 写句子；讲清每次不一样、细节会错、训练材料偏见。
+  5. **多模态**（2023 至今）：新互动 **multimodal 3 轮**（看图+听声+读字三条线索 3 选 1，含隐私与听错/看错）。
+  6. **推理与智能体**（2024 至今）：**任务卡 3 张**（预置 AI 回答 → 核实三问 → 采用/先核实/不采用）+ **家庭小项目 9 点子**四字段。
+  7. **未来与边界**：**判断小剧场 5 集**（每集 3 选 1，答 3 集盖章，5 集全对解锁第 13 枚徽章）+ **5 条家庭约定** + 回看家庭问题。
+- **减字与高级视觉**：首页 = hero 主视觉（H3 魔法书屋插画）+ 大标题「小AI学问家」+ 一句价值 + 一个 CTA + 8 阶段地图；灵感签/每日小侦探/发现册收进「探索口袋」渐进披露。每站首屏 = 阶段号/标题/一句说明/能·还不能/一个主互动；长说明进「展开看说明」。成果卡改毕业证式，未解锁/未填分区默认折叠，已填自动展开（空成果卡首屏约 2987→1855px），打印仍展开 4 页。
+- **8 条预置 H3 动画**（每条 7 镜 × 3.75s ≈ 26.37s；1080p/30 母版存 `mvp/v06/anim/out/<id>-1080p.mp4`（本地渲染目录 `D:/AI/tela/out/v06-final/` 同步）；Web 720p/30 CRF28 外置）：
+  - id：`rules` `learn` `deep` `llm` `genai` `multimodal` `agent` `future`；中文旁白 56 条精简句（每句 ≤16 汉字，VoiceStudio/OmniVoice 声线 D 童声克隆 speed=2.3，1.86–3.53s）、烧录字幕、原创轻音乐、音效；首帧海报、VTT/SRT 与文字稿。
+  - 点击才加载/播放（preload=none）、可跳过、标「预置演示动画」；不自动出声、不强制看完。
+  - 条目大小：rules 4.69MB · learn 4.78MB · deep 4.90MB · llm 5.00MB · genai 4.47MB · multimodal 4.47MB · agent 4.85MB · future 4.72MB
+- **成长线**：8 枚站印章（规则启程/机器学习/深度学习/大语言模型/生成式AI/多模态/智能体/未来约定）+ 发现册 13 枚徽章（含 5 集全对小剧场通关）+ 集满 8 站解锁毕业卡；空步骤不记完成、不盖章，各站提示不同；旧 v0.5.x localStorage 自动迁移到新 8 站。
+- **打印 4 页 A4 卡包**：1 时间线 6 卡 / 2 句型 8 张 / 3 核实三问+错误类型+5 约定+签名 / 4 带领者 8 站脚本+答案。
+- **验证**：`build.py`（external）+ `node --check` 三 JS + `test_smoke.py` → ERRORS=[] / PDF pages 4 / SMOKE OK（301 checks；单文件版 293 checks；离线包 26 文件真跑通过）；独立审计（真点击 8 站/13 徽章/8 条视频/打印/空态/迁移/多宽度/无语音兜底/外链与控制台）PASS=336 FAIL=0；截图刷新至 `mvp/screenshots/`（41 张：1440 桌面 14 张 + 768/390/360 各 9 张）；dist sha256 `5e5be5b37aabde801f52fe69e0c1cd15b25d9b585d6ba6a509c6555f32587060`、PDF sha256 `af876c50d0c6a12d46c08f905de5be6e9d47af1d872cc9faf46ad0aa79ea6ed1`。
 
 ## 目录
 
 ```
 ai-family-lab/
   README.md
-  direction-approved.md       设计方向 Gate（主人授权原话 + 默认采用方向 3 + 吸收方向 2 面板）
-  directions.md               三方向记录（初始视觉评审）
-  design-demos/               三方向静态初稿 + 截图
+  direction-approved.md        设计方向与 v0.2–v0.6 验收记录（含 v0.6 节）
   docs/
-    01-60分钟流程.md           v0.5.2 探索站流程（8 站、不规定时长；文件名保留旧名，含 v0.2–v0.5.2 变更记录）
-    02-预置数据.json           全部预置数据（流程/时间线/分类器/猜词/幻觉/句型/魔法口令/任务卡/小剧场/约定/真AI话术/问题池/徽章）
+    01-60分钟流程.md            v0.6 八阶段探索站流程（文件名沿用旧名，含各版变更）
+    02-预置数据.json            全部预置数据（8 阶段、deepLearn、multimodal、时间线/分类器/猜词/幻觉/句型/魔法口令/任务卡/小剧场/约定/问题池/徽章/印章）
+    03-动画美术与提示词手册.md    v0.6 八集风格圣经、56 条完整 H3 提示词、旁白/字幕、验收与双轨规范
+    04-样片v06交付记录.md       样片 v2 与 8 集最终交付/实测记录
+    05-v06最终交付清单.md        v0.6 最终交付清单（母版/Web/窗口/测试/截图/命名候选）
+    06-命名提案.md               软件命名提案（小特候选与风险 + 小π页面备选 + 建议）
   mvp/
-    build.py                  docs/02 + src/* + animation/out/manifest.json → mvp/dist/index.html（base64 内嵌 6 条动画）
-    src/style.css             粉/紫/天蓝糖果色视觉（圆角+柔紫阴影） + 长辈/儿童/成人模式 + 打印样式 + v0.5.1/v0.5.2 组件
-    src/body.html             HTML 外壳（含朗读栏、朗读兜底提示与内联 data URI favicon）
-    src/app-core.js           状态/存储/首页（探索地图、动画、灵感签、每日小侦探、发现册、印章）/步骤壳/成果页与毕业卡/打印卡包
-    src/app-steps.js          8 步内容渲染 + 分类器/猜词概率计算 + 魔法口令/任务卡/小剧场
-    src/app-bind.js           事件委托（点击/输入/变更）+ 复制/全局朗读（含无语音兜底）/打印/空输入提示/当日手选/动画加载提示与折叠朗读/移动 toast 避让
-    animation/
-      anim_engine.py          原创 2D 动画引擎（Pillow + numpy + ffmpeg）：角色/镜头/字幕/音效/混音/编码
-      make_anims.py           6 集分镜、台词、时间轴、配音、字幕稿、海报与 manifest.json
-      tts.ps1                 本地 SAPI 中文配音（Microsoft Huihui Desktop）
-      out/                    overview/origin/learn/nextword/hallucination/boundaries 的 mp4、poster、vtt 与 manifest.json
-    dist/index.html           构建产物（发布件，单文件约 18.1 MB）
-    dist/family-print-pack-A4.pdf  打印卡包成品（4 页 A4，测试时由 print 媒体生成）
-    test_smoke.py             Playwright 全流程冒烟（动画/新玩法/印章/毕业卡/朗读/兜底/空输入/迁移/打印 PDF/移动端）
-    screenshots/              冒烟截图 23 张（桌面 1440×12 + 长辈×1 + 手机 390×7、360×4）
+    build.py                    默认 external：dist/index.html + dist/v06/web/*；--video-mode single 内嵌 ≤60MB；硬校验 8 视频/数据
+    src/style.css               基础糖果色视觉与旧组件
+    src/style_v06.css           v0.6 高级视觉：渐变/柔光/毛玻璃/大标题/8 阶段地图/新互动/成果卡/响应式/长辈/打印
+    src/body.html               HTML 外壳（朗读栏、兜底提示、favicon）
+    src/app-core.js             状态/迁移/8 阶段首页与站点壳/视频懒加载/成果卡/打印
+    src/app-steps.js            8 站互动渲染（时间线/分类器/deepLearn/猜词与捉幻觉/魔法口令/multimodal/任务卡与小项目/小剧场与约定）
+    src/app-bind.js             事件委托/复制/朗读/打印/视频点击加载/空步骤提示/toast 避让/旧数据
+    v06/anim/
+      episodes.json             8 集 × 7 镜提示词与 56 条精简旁白
+      prompts/<id>/s1..s7.txt   56 条 H3 提示词
+      audio/final/*.wav         56 条 D 声线配音（旧 Huihui 备份 audio/final_huihui）+ durations.json
+      render_batch.py           H3 批量渲染（--eps --cutoff-min；失败即停）
+      mk_episode.py             1080p 母版合成（Pillow 叠层 + 新配音 + 音乐/音效 + 字幕 + VTT/SRT/文字稿）
+      build_web.py              1080p → 720p/30 CRF28 Web 版 + poster + vtt + meta.json
+      run_window.sh             五窗口脚本（写 pause→停 8081→渲→恢复→验 health/model→报告）
+      make_qa.py                8 集逐镜联系表 + 8 集 QA 联系表
+      out/<id>-1080p.mp4        8 条 1080p 母版（本地渲染目录 D:/AI/tela/out/v06-final/ 同步）
+      logs/                     渲染与窗口报告
+    v06/episodes/<id>/          各集成品资料（poster/contact/vtt/srt/script/stills）
+    v06/qa/                     8 集逐镜联系表（<id>-sN-sheet.jpg）与 QA 联系表（<id>-qa.jpg）
+    v06/web/                    Web 版 <id>.mp4/.jpg/.vtt + meta.json（8 条 ≤45MB）
+    v06/sample/                 第 4 阶段样片 v2（审片用，含旧 Huihui 历史配音）
+    animation/                  旧 v0.5.2 Pillow 动画引擎（历史保留）
+    dist/index.html             构建产物（Web 外置版）
+    dist/v06/web/               构建复制的 8 条 Web 视频/海报/VTT
+    dist/family-print-pack-A4.pdf  4 页 A4 打印卡包
+    dist/ai-family-lab-v06-offline.zip  离线包（index.html + A4 PDF + v06/web/*，解压双击 index.html）
+    dist-single/index.html      单文件备选（内嵌 8 条 720p 视频，≤60MB）
+    test_smoke.py               Playwright 全流程冒烟（301 checks）
+    screenshots/                最新截图 41 张
 ```
 
 ## 改内容 / 重新构建
 
 ```bash
-# 改 docs/02-预置数据.json 或 mvp/src/* 后
 cd C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp
 D:/Python311/python.exe build.py
 node --check src/app-core.js && node --check src/app-steps.js && node --check src/app-bind.js
 D:/Python311/python.exe test_smoke.py
 ```
 
+- 重新渲染动画需要停 8081（写 `D:/Hermes/logs/service_watchdog.pause` + kill serve.server/strata），渲完立即恢复并验 `/health` 与 `/v1/models` loaded；死线每窗口 ≤60 分钟。
+- 重新合成一集：`D:/Python311/python.exe v06/anim/mk_episode.py --id <rules|learn|deep|llm|genai|multimodal|agent|future>`（约 42s/集）；再 `build_web.py --id <id> --master D:/AI/tela/out/v06-final/<id>-1080p.mp4 --poster v06/episodes/<id>/<id>-poster.jpg --vtt v06/episodes/<id>/<id>.vtt --crf 28`。
+- 单文件备选：`D:/Python311/python.exe build.py --video-mode single`（输出单 HTML 内嵌 8 条视频，注意 60MB 上限）。
+- 测试完整构建前不要清空 `v06/web/`；开发期可用 `LAB_ALLOW_PARTIAL_VIDEOS=1 build.py` 与 `SMOKE_ALLOW_PARTIAL=1 test_smoke.py` 做部分冒烟（仅 interim）。
+
 ## 已知限制
 
-- 朗读依赖浏览器 `speechSynthesis` 和系统中文语音包；没有语音包或浏览器不支持朗读时，页面会在朗读栏下方显示黄色兜底提示（「请家人读这一页」），不会静默失败；自动测试用 stub 校验朗读文本、语速 0.8（长辈）与 zh-CN。
-- A4 PDF 由 Chromium 打印媒体生成；不同实体打印机的边距与裁切需要按机器微调。
-- 进度、徽章和当日手选只存本机浏览器 `localStorage`，不跨设备；清浏览器数据会重置。
-- 每日轮换按本机本地日期；改系统时间或跨时区会让「今日签/题」变化。
-- 6 条动画是预置演示（本地脚本生成、非实时生成）；要改台词或画面需修改 `mvp/animation/make_anims.py`/资源后重渲染并重新构建，YouTube 等在线视频嵌入不在本项目内。
-- 动画内嵌于单文件，`mvp/dist/index.html` 约 18.1 MB；低端手机首次打开/解码 720p 可能稍慢，可先跳过动画直接玩。
-- 第 8 站小剧场与 5 条约定关联同一站：集章看小剧场（答完 3 集），5 集全对给第 13 枚徽章；勾选约定本身只保留约定状态（打印/成果卡仍按勾选数显示）。
-- 成果卡内容较多：手机上改为单列长页（所有内容保留、无横向溢出）；打印仍可在浏览器打印/保存为 PDF，A4 卡包固定 4 页。
+- 朗读依赖浏览器 `speechSynthesis` 和系统中文语音包；无中文语音或不支持时显示黄色兜底「请家人读这一页」，不静默失败。
+- Web 版视频为 720p/30（1080p 母版在本地），外置相对路径 `v06/web/*.mp4`，需保持目录结构；离线包 zip 解压后双击 index.html。
+- 8 条动画均为**预置演示**（H3 渲染 + 预置旁白/画面，非实时生成）；改台词/画面要改 `v06/anim/episodes.json`/提示词并重渲重合成。
+- 进度、徽章、当日手选只存本机 localStorage，不跨设备；清浏览器数据重置；每日轮换按本机本地日期。
+- 第 7 站约定与小剧场同站：集章看小剧场答完 3 集，5 集全对给第 13 枚徽章；勾选约定只保留约定状态（打印/成果卡仍按勾选数显示）。
+- 成果卡信息多，手机上单列长页（全部保留、无横向溢出）；打印 A4 卡包固定 4 页，实体打印机边距/裁切需微调。
+- VoiceStudio/OmniVoice 与 H3 渲染依赖本机 GPU、8081 服务与暂停脚本；仅本地离线素材制作期使用，成品不需要网络。
 
-## 待办（后续）
+## 后续可做
 
-1. 真实家庭试用反馈后的交互微调（孩子/长辈卡点记录）；观察孩子是否主动要求再玩、长辈能否自己点完核心一步
-2. 真 AI 演示（L1）可选引导与风险提示完善；L2 不在首版
-3. 内容池按月继续扩充（灵感签、每日小侦探题、新徽章/新关卡/新小剧场）；动画按时长/清晰度再优化；打印纸张边距按真实打印机微调
-4. 过线后扩展：真采集样本训练分类器、推荐/偏见/隐私小关、AI 不只聊天小窗扩充
+1. 家庭试用反馈后的交互微调（孩子/长辈卡点）。
+2. L1 真 AI 演示的可选引导与风险提示完善；L2 不在首版。
+3. 内容池按月扩充（灵感签/每日小侦探/新关卡/新小剧场）；按真实打印机微调 4 页 A4。
+4. 发布 v0.6 到 GitHub Pages / Releases 由主人决定（本交付不 commit/push）。
 
-> v0.5.1 已完成（2026-12-17）：新增第 2 站独立动画 `origin`（共 6 条 12.31 MB）；时间线卡正面短句 + 折叠说明；第 8 站三选一、答 3 集盖章、5 集全对第 13 枚徽章；第 7 站预置回答默认收起、核实三问紧凑标签；第 1 站随机问题并即时盖章；视频加载提示与无中文语音可见兜底。build 18,070,485 字符 / 磁盘 18,108,966 字节；冒烟 ERRORS=[] / PDF 4 页 / SMOKE OK；截图 23 张刷新。
-
-> v0.5.2 已完成（2026-12-17）：成果卡童趣化（内联 SVG 插画 + 7 个彩色分区 + 大数字 + 贴纸印章/徽章/毕业奖章，全部内容保留）；移动端 toast 自动避让视频/控制条；origin 时间轴年份 20px + 字幕区加高、六条动画统一重渲（时长/音轨不变）并修掉孤立标点；内联 data URI favicon。构建 18,093,319 字符 / 磁盘 18,132,155 字节，6 动画 12,906,240 字节；冒烟 ERRORS=[] / PDF 4 页 / SMOKE OK；截图 23 张刷新；dist sha256 c3418e1e…25bcc9、PDF 6bd20ec4…f993c5。
+> v0.5.2 及更早历史：成果卡童趣化、移动 toast 避让、旧 6 条 Pillow 动画（12.31MB）等记录保留在 `docs/01-60分钟流程.md` 与 `direction-approved.md`；v0.6 已整体替换为 H3 8 集动画与八阶段页面。

@@ -16,6 +16,23 @@ _tts_test.wav
 mvp/animation/build/
 mvp/animation/out/*_audio.wav
 
+# v0.6 local render / QA intermediates and release assets (kept on disk, distributed via Releases)
+mvp/v06/anim/out/
+mvp/v06/anim/logs/
+mvp/v06/anim/audio/raw/
+mvp/v06/anim/audio/final_huihui/
+mvp/v06/episodes/
+mvp/v06/qa/
+mvp/v06/sample/
+mvp/v06/preview/
+mvp/v06/probe/
+mvp/v06/tmp_offline_verify/
+mvp/v06/web/*.mp4
+mvp/v06/web/*.jpg
+mvp/v06/web/*.vtt
+mvp/dist-single/
+mvp/dist/ai-family-lab-v06-offline.zip
+
 # OS / editor
 .DS_Store
 Thumbs.db

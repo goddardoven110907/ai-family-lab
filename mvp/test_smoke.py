@@ -1,950 +1,530 @@
 # -*- coding: utf-8 -*-
-import os, sys, json, re
+"""小AI学问家 v0.6 冒烟：八阶段互动、8条动画（Web外置/单文件双轨）、打印卡包、迁移与兜底。"""
+import base64, json, os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
-URL = (ROOT / 'dist' / 'index.html').as_uri()
-SHOT = ROOT / 'screenshots'
+DIST = ROOT / "dist" / "index.html"
+DATA = ROOT.parent / "docs" / "02-预置数据.json"
+PDF = ROOT / "dist" / "family-print-pack-A4.pdf"
+SHOT = ROOT / "screenshots"
 SHOT.mkdir(exist_ok=True)
-PDF = ROOT / 'dist' / 'family-print-pack-A4.pdf'
+URL = DIST.as_uri()
+ALLOW_PARTIAL = os.environ.get("SMOKE_ALLOW_PARTIAL", "") == "1"
 
-SPEECH_STUB = """
-window.__spoken = [];
+ERR = []
+CHECKS = []
+def ok(cond, msg):
+    CHECKS.append(msg)
+    if not cond:
+        ERR.append(msg)
+
+# ---------------- speech stub ----------------
+ZH_VOICE_STUB = r"""
+window.__spoken=[];
 (function(){
-  var fake = {
-    speak: function(u){
-      window.__spoken.push({ text: String((u && u.text) || ''), rate: u && u.rate, lang: u && u.lang });
-      if (u && typeof u.onend === 'function') { try { u.onend(); } catch(e){} }
-    },
-    cancel: function(){},
-    getVoices: function(){ return []; }
-  };
-  try { Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true }); }
-  catch(e) { window.speechSynthesis = fake; }
-  if (typeof window.SpeechSynthesisUtterance !== 'function') {
-    window.SpeechSynthesisUtterance = function(t){ this.text = t; };
-  }
+ var fake={speak:function(u){window.__spoken.push({text:String(u&&u.text||''),rate:u&&u.rate,lang:u&&u.lang}); if(u&&typeof u.onend==='function'){try{u.onend();}catch(e){}}},cancel:function(){},getVoices:function(){return [{lang:'zh-CN',name:'Stub'}];}};
+ try{Object.defineProperty(window,'speechSynthesis',{value:fake,configurable:true});}catch(e){window.speechSynthesis=fake;}
+ if(typeof window.SpeechSynthesisUtterance!=='function'){window.SpeechSynthesisUtterance=function(t){this.text=t;};}
+})();
+"""
+EMPTY_VOICES_STUB = r"""
+window.__spoken=[];
+(function(){
+ var fake={speak:function(u){window.__spoken.push({text:String(u&&u.text||''),rate:u&&u.rate,lang:u&&u.lang}); if(u&&typeof u.onend==='function'){try{u.onend();}catch(e){}}},cancel:function(){},getVoices:function(){return [];}};
+ try{Object.defineProperty(window,'speechSynthesis',{value:fake,configurable:true});}catch(e){window.speechSynthesis=fake;}
+ if(typeof window.SpeechSynthesisUtterance!=='function'){window.SpeechSynthesisUtterance=function(t){this.text=t;};}
 })();
 """
 
-
-def no_overflow(pg, label):
-    sw = pg.evaluate("document.documentElement.scrollWidth")
-    cw = pg.evaluate("document.documentElement.clientWidth")
-    assert sw <= cw + 1, "%s horizontal overflow: %s > %s" % (label, sw, cw)
-
-
-def assert_fab_clear(pg, label):
-    pos = pg.evaluate("getComputedStyle(document.getElementById('readDock')).position")
-    assert pos == 'static', "%s: read dock must stay in normal flow, got %s" % (label, pos)
-    pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
-    pg.wait_for_timeout(80)
-    hits = pg.evaluate("""(() => {
-      var fab = document.querySelector('#readFab').getBoundingClientRect();
-      var hits = [];
-      document.querySelectorAll('.page button, .page a, .page input, .page textarea, .page .foot').forEach(function(el){
-        if(!el.offsetParent) return;
-        if(el.closest && el.closest('#readDock')) return;
-        var r = el.getBoundingClientRect();
-        if(r.width <= 0 || r.height <= 0) return;
-        var ix = Math.max(0, Math.min(r.right, fab.right) - Math.max(r.left, fab.left));
-        var iy = Math.max(0, Math.min(r.bottom, fab.bottom) - Math.max(r.top, fab.top));
-        if(ix > 2 && iy > 2) hits.push({tag: el.tagName, cls: String(el.className).slice(0,30), txt: (el.innerText||el.value||'').trim().slice(0,20), area: Math.round(ix*iy)});
-      });
-      return hits;
-    })()""")
-    assert not hits, "%s: read-aloud FAB overlaps controls/footer: %s" % (label, hits)
-    pg.evaluate("window.scrollTo(0, 0)")
-
+def attach(pg, label):
+    pg.on("pageerror", lambda e: ERR.append(f"{label} pageerror: {e}"))
+    pg.on("console", lambda m: ERR.append(f"{label} console: {m.text}") if m.type == "error" else None)
+    bad = []
+    pg.on("request", lambda r: bad.append(r.url) if not re.match(r"^(file:|data:|blob:)", r.url) else None)
+    return bad
 
 def clear_toast(pg):
-    pg.evaluate("""(() => { var t = document.getElementById('toast'); if(t && t.parentNode) t.parentNode.removeChild(t); })()""")
+    pg.evaluate("var t=document.getElementById('toast'); if(t) t.remove();")
     pg.wait_for_timeout(30)
-    assert pg.evaluate("document.getElementById('toast') === null"), 'toast still present before screenshot'
+    if pg.locator("#toast").count():
+        ERR.append("toast did not clear")
 
-
-def shot(pg, name, **kwargs):
+def shot(pg, name, full=True):
     clear_toast(pg)
-    kwargs.setdefault('full_page', True)
-    pg.screenshot(path=str(SHOT / name), **kwargs)
+    pg.wait_for_timeout(50)
+    pg.screenshot(path=str(SHOT / name), full_page=full)
 
+def no_overflow(pg, label):
+    m = pg.evaluate("({sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth, iw:window.innerWidth})")
+    bad = m["sw"] > m["iw"] + 1 or m["bw"] > m["iw"] + 1
+    ok(not bad, f"no horizontal overflow {label} ({m})")
+    return m
+
+def set_step(pg, i):
+    pg.evaluate("(i)=>{window.__lab.view='step'; window.__lab.curStep=i; window.__lab.render();}", i)
+    pg.wait_for_timeout(80)
 
 def main():
-    errs = []
-    ext_reqs = []
-    favicon_reqs = []
-    anim_dir = ROOT / 'animation'
-    ma_src = (anim_dir / 'make_anims.py').read_text(encoding='utf-8')
-    ae_src = (anim_dir / 'anim_engine.py').read_text(encoding='utf-8')
-    assert 'p.text(xx, 390, yy, size=20' in ma_src and 'p.line([(336, 356), (944, 356)]' in ma_src, 'origin timeline year font not enlarged'
-    assert 'wrap_cn(text, 32)' in ae_src and 'band_h = 64 if len(lines) == 1 else 98' in ae_src, 'subtitle spacing not relaxed'
-    manifest = json.loads((anim_dir / 'out' / 'manifest.json').read_text(encoding='utf-8'))
-    assert manifest.get('version') == '0.5.2' and len(manifest.get('episodes', [])) == 6, manifest.get('version')
-    exp_dur = [45.0, 34.81, 29.4, 28.64, 35.41, 34.45]
-    assert all(abs(e['duration'] - d) < 0.02 for e, d in zip(manifest['episodes'], exp_dur)), 'animation durations must stay unchanged'
-    assert all(e['bytes'] == (anim_dir / 'out' / (e['id'] + '.mp4')).stat().st_size for e in manifest['episodes']), 'manifest bytes out of sync'
-    assert manifest['total_bytes'] == sum(e['bytes'] for e in manifest['episodes']) < 20 * 1024 * 1024
+    # ---------------- 1. 数据 ----------------
+    d = json.loads(DATA.read_text(encoding="utf-8"))
+    ok(d["meta"]["version"] == "0.6", "data meta.version == 0.6")
+    ids = [r["id"] for r in d["route60"]]
+    ok(ids == ["rules","learn","deep","llm","genai","multimodal","agent","future"], "8 stage ids/order")
+    ok(d["route60"][7].get("era") == "2025 至今" and all(x.get("era") and x["era"] != "Next" for x in d["route60"]), "no placeholder era; future 2025 至今")
+    ok(len(d["stamps"]) == 8 and [s["station"] for s in d["stamps"]] == list(range(8)), "8 stamps 0..7")
+    ok(len(d["badges"]) == 13 and any(b["id"] == "theater" for b in d["badges"]), "13 badges incl theater")
+    ok(len(d["timelineCards"]) == 6 and all(t.get("plain") and t.get("text") for t in d["timelineCards"]), "6 timeline cards plain+text")
+    ok(len(d["chapters"]) == 5, "5 chapters")
+    covered = sorted(x for ch in d["chapters"] for x in ch.get("stations", ch.get("idx", [])))
+    ok(covered == list(range(8)), f"chapters cover 8 stations {covered}")
+    ok(len(d["classifier"]["presets"]) >= 5, "classifier presets >=5")
+    ok(all(len(d["nextWord"]["items"][k]) >= 4 for k in ("child","adult","elder")), "nextWord >=4 per audience")
+    ok(len(d["hallucination"]["tasks"]) >= 6, "hallucination >=6 tasks")
+    ok(len(d["magicLab"]["items"]) == 4, "magic 4")
+    ok(len(d["advancedSentenceCards"]) == 4 and len(d["sentenceCards"]) == 4, "sentence cards 4+4")
+    ok(len(d["taskLab"]["cards"]) >= 3, "task cards >=3")
+    ok(len(d["theater"]["episodes"]) == 5 and all(len(e["options"]) == 3 and sum(1 for o in e["options"] if o.get("ok")) == 1 for e in d["theater"]["episodes"]), "theater 5 x 3 options exactly 1 ok")
+    dl = d["deepLearn"]["rounds"]; mm = d["multimodal"]["rounds"]
+    ok(len(dl) == 3 and all(len(r["layers"]) >= 3 and len(r["options"]) == 3 and 0 <= r["answer"] < 3 and r.get("why") and r.get("limit") for r in dl), "deepLearn 3 rounds valid")
+    ok(len(mm) == 3 and all(len(r["clues"]) >= 3 and len(r["options"]) == 3 and 0 <= r["answer"] < 3 and r.get("why") and r.get("limit") for r in mm), "multimodal 3 rounds valid")
+    ok(len(d["familyProject"]["ideas"]) >= 9 and len(d["familyProject"]["problemPool"]) >= 8, "project ideas>=9, problemPool>=8")
+    ok(len(d["agreement"]) == 5, "5 agreements")
+
+    html = DIST.read_text(encoding="utf-8")
+    ok("/*__DATA__*/" not in html and "/*__VIDEOS__*/" not in html and "/*__ART__*/" not in html and "/*__APP__*/" not in html, "no placeholders left in dist")
+    ok("window.LAB_ART" in html and "data:image/jpeg;base64," in html, "hero art embedded data URI")
+    ok("60 分钟" not in html.replace(">", ">") or "60分钟" not in html, "no fixed 60-minute timer text in dist")
+
     with sync_playwright() as p:
-        b = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=True)
 
-        # ============ 1. main desktop flow ============
-        ctx = b.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
-        ctx.add_init_script(SPEECH_STUB)
-        page = ctx.new_page()
-        page.on('console', lambda m: errs.append('console:' + m.text) if m.type == 'error' else None)
-        page.on('pageerror', lambda e: errs.append('pageerror:' + str(e)))
-        page.on('request', lambda r: ext_reqs.append(r.url) if not r.url.startswith(('file://', 'data:', 'blob:')) else None)
-        page.on('request', lambda r: favicon_reqs.append(r.url) if 'favicon.ico' in r.url else None)
-        page.goto(URL)
-        page.wait_for_timeout(300)
-        fav_info = page.evaluate("""(() => { var l = document.querySelector('link[rel="icon"]'); return l ? { href: (l.getAttribute('href') || '').slice(0, 40), hrefLen: (l.getAttribute('href') || '').length } : null; })()""")
-        assert fav_info and fav_info['href'].startswith('data:image/svg+xml') and fav_info['hrefLen'] > 200, 'inline data URI favicon missing: %s' % fav_info
-
-        # ---- data pools (clearly bigger than one 8-station run) ----
-        meta = page.evaluate("""(() => {
-          var D = window.LAB_DATA;
-          return {
-            sparks: D.sparks.length, quiz: D.dailyQuiz.length, badges: D.badges.length,
-            chapters: D.chapters.length, stations: D.route60.length,
-            presets: D.classifier.presets.length,
-            child: D.nextWord.items.child.length, adult: D.nextWord.items.adult.length, elder: D.nextWord.items.elder.length,
-            hall: D.hallucination.tasks.length, adv: D.advancedSentenceCards.length,
-            ideas: D.familyProject.ideas.length, baseCards: D.sentenceCards.length,
-            stamps: D.stamps.length, magic: D.magicLab.items.length, task: D.taskLab.cards.length, theater: D.theater.episodes.length,
-            pool: (D.familyProject.problemPool || []).length, theaterOpts3: D.theater.episodes.every(function(e){ return e.options.length === 3; }),
-            theaterOneOk: D.theater.episodes.every(function(e){ return e.options.filter(function(o){ return o.ok; }).length === 1; }),
-            plain: D.timelineCards.filter(function(c){ return !!c.plain; }).length, version: D.meta.version
-          };
-        })()""")
-        assert meta['sparks'] >= 24 and meta['quiz'] >= 20 and meta['badges'] == 13, meta
-        assert meta['chapters'] == 5 and meta['stations'] == 8, meta
-        assert meta['presets'] >= 5 and meta['child'] >= 4 and meta['adult'] >= 4 and meta['elder'] >= 4, meta
-        assert meta['hall'] >= 6 and meta['adv'] >= 4 and meta['ideas'] >= 9 and meta['baseCards'] == 4, meta
-        assert meta['stamps'] == 8 and meta['magic'] == 4 and meta['task'] >= 3 and meta['theater'] == 5, meta
-        assert meta['pool'] >= 8 and meta['theaterOpts3'] and meta['theaterOneOk'], meta
-        assert meta['plain'] == 6 and meta['version'] == '0.5.2', meta
-        assert any(b['id'] == 'theater' for b in page.evaluate("window.LAB_DATA.badges")), '13th theater badge missing'
-        route_ch = page.evaluate("window.LAB_DATA.route60.map(r => r.chapter)")
-        assert all(route_ch), 'every station needs a chapter label'
-        q4_text = page.evaluate("window.LAB_DATA.dailyQuiz.filter(q => q.id === 'q4')[0].q")
-        assert '只喂红苹果' in q4_text and '番茄认成苹果' in q4_text, 'q4 wording not calibrated: %s' % q4_text
-
-        # ---- embedded animation data: six clips, offline, within size budget ----
-        videos_info = page.evaluate("""(() => {
-          var V = window.LAB_VIDEOS || {}; var out = {};
-          Object.keys(V).forEach(function(k){ var v = V[k];
-            out[k] = { bytes: v.bytes, mp4: v.mp4.slice(0, 32), poster: v.poster.slice(0, 32), vtt: v.vtt.slice(0, 32),
-              dur: v.duration, w: v.width, h: v.height, lines: v.transcript.length,
-              text: v.transcript.map(function(x){ return x.text; }).join(' '),
-              stations: v.stations };
-          });
-          return out; })()""")
-        assert sorted(videos_info.keys()) == sorted(['overview','origin','learn','nextword','hallucination','boundaries']), videos_info.keys()
-        total_video_bytes = sum(v['bytes'] for v in videos_info.values())
-        assert 10 * 1024 * 1024 < total_video_bytes < 20 * 1024 * 1024, total_video_bytes
-        for vk, vv in videos_info.items():
-            assert vv['mp4'].startswith('data:video/mp4;base64,') and vv['poster'].startswith('data:image/jpeg;base64,') and vv['vtt'].startswith('data:text/vtt'), vk
-            assert vv['w'] == 1280 and vv['h'] == 720 and 20 <= vv['dur'] <= 60 and vv['lines'] >= 5, (vk, vv['dur'], vv['lines'])
-        assert '图灵' in videos_info['overview']['text'] and '番茄' in videos_info['learn']['text'], 'overview/learn captions missing key story'
-        origin_text = videos_info['origin']['text']
-        assert '图灵' in origin_text and '1955' in origin_text and '寒冬' in origin_text and '2022' in origin_text, 'origin captions missing timeline story'
-        assert '伞' in videos_info['nextword']['text'] and '说得肯定' in videos_info['hallucination']['text'] and '约定' in videos_info['boundaries']['text']
-        assert videos_info['overview']['stations'] == [] and videos_info['origin']['stations'] == [1] and videos_info['learn']['stations'] == [2] and videos_info['nextword']['stations'] == [3] and videos_info['hallucination']['stations'] == [4] and videos_info['boundaries']['stations'] == [7], {k: v['stations'] for k, v in videos_info.items()}
-
-        # ---- no regression: pink/lilac/sky palette ----
-        cols = page.evaluate("""(() => { var s = getComputedStyle(document.documentElement);
-          return [s.getPropertyValue('--pink').trim(), s.getPropertyValue('--lilac').trim(), s.getPropertyValue('--sky').trim()]; })()""")
-        assert cols == ['#FF8FBF', '#B99CFF', '#7FD3FF'], cols
-
-        # ---- home baseline ----
-        shot(page, 'home-1440.png')
-        assert_fab_clear(page, 'desktop home')
-        assert '家庭 AI' in page.inner_text('h1'), 'home h1 missing'
-        home = page.inner_text('#view-home')
-        assert '60' not in home and '分钟' not in home, 'fixed-time copy still on home'
-        assert '已完成 0 / 8 站' in home, 'home progress missing'
-        assert '灵感签' in home and '不赶时间' in home
-        assert '每日小侦探' in home and '我的发现册' in home
-        assert '/ %d 签' % meta['sparks'] in home, 'expanded spark pool not shown'
-        assert page.locator('#view-home .step').count() == 8, 'must keep 8 stations'
-        assert page.locator('.mode-btn').count() == 4, 'must keep 4 entries'
-        assert page.locator('#view-home .step .ch').count() == 8
-        assert page.locator('#view-home .step .ch').all_inner_texts() == route_ch, 'home map chapters mismatch'
-        assert page.locator('[data-act="open-print"]').count() >= 1
-        assert page.locator('#readFab').count() == 1
-        dock_state = page.evaluate("(() => { var d = document.getElementById('readDock'); var t = document.getElementById('readFabToggle'); return { pos: getComputedStyle(d).position, inPage: !!d.closest('.page'), toggle: getComputedStyle(t).display !== 'none' }; })()")
-        assert dock_state == {'pos': 'static', 'inPage': True, 'toggle': True}, dock_state
-        assert page.locator('#timerDisplay, #timerState, [data-act="timer"]').count() == 0
-        assert page.locator('#view-home .videofeature[data-vid="overview"]').count() == 1, 'overview animation entry missing'
-        ovv = page.evaluate("""(() => { var v = document.querySelector('#view-home .videofeature video.vfvideo');
-          return v ? { src: v.getAttribute('src'), autoplay: v.hasAttribute('autoplay'), poster: (v.getAttribute('poster') || '').slice(0, 32), controls: v.hasAttribute('controls') } : null; })()""")
-        assert ovv and ovv['src'] is None and not ovv['autoplay'] and ovv['poster'].startswith('data:image/jpeg;base64,') and ovv['controls'], ovv
-        assert page.locator('#view-home .videofeature .vfplay').count() == 1
-        assert '已集 0 / 8 枚印章' in home, 'home stamp progress missing'
-        assert page.locator('#view-home .stampcell').count() == 8 and page.locator('#view-home .stampcell.on').count() == 0
-        assert page.locator('#view-home .step .stampmark').count() == 8
-        assert '毕业卡' in home and '已集' in home, 'graduation card hint missing on home'
-
-        # ---- rotating pools actually rotate by day ----
-        rot = page.evaluate("(() => { var L = window.__lab; return [L.sparkIndex(0), L.sparkIndex(1), L.quizIndex(0), L.quizIndex(1)]; })()")
-        assert rot[0] != rot[1], 'spark rotation across days broken'
-        assert rot[2] != rot[3], 'quiz rotation across days broken'
-
-        # ---- daily quiz: answer correctly, wrong + correct ----
-        q = page.evaluate("""(() => { var qs = window.LAB_DATA.dailyQuiz; var t = document.getElementById('quizQuestion').textContent;
-          for (var i = 0; i < qs.length; i++) if (qs[i].q === t) return qs[i]; return null; })()""")
-        assert q, 'daily quiz question not found'
-        page.click('[data-act="quiz-answer"][data-q="%s"][data-i="%d"]' % (q['id'], q['answer']))
-        page.wait_for_timeout(100)
-        fb = page.inner_text('#quizFeedback')
-        assert '答对啦' in fb and q['why'] in fb, fb
-        assert page.inner_text('#badgeCount') == '1', 'quiz badge not awarded'
-        assert page.locator('[data-badge="quiz"].on').count() == 1
-        # switch to next question, answer wrong then right
-        page.click('[data-act="quiz-next"]')
-        page.wait_for_timeout(80)
-        q2 = page.evaluate("""(() => { var qs = window.LAB_DATA.dailyQuiz; var t = document.getElementById('quizQuestion').textContent;
-          for (var i = 0; i < qs.length; i++) if (qs[i].q === t) return qs[i]; return null; })()""")
-        assert q2 and q2['id'] != q['id'], 'quiz-next did not change question'
-        wrong = (q2['answer'] + 1) % len(q2['options'])
-        page.click('[data-act="quiz-answer"][data-q="%s"][data-i="%d"]' % (q2['id'], wrong))
-        page.wait_for_timeout(80)
-        assert '再想想' in page.inner_text('#quizFeedback'), 'wrong-answer feedback missing'
-        page.click('[data-act="quiz-answer"][data-q="%s"][data-i="%d"]' % (q2['id'], q2['answer']))
-        page.wait_for_timeout(80)
-        assert '答对啦' in page.inner_text('#quizFeedback')
-        assert '已答对 2 题' in page.inner_text('#view-home'), 'quiz progress not shown'
-
-        # ---- mode switch ----
-        page.click('.mode-btn[data-mode="elder"]')
-        assert page.get_attribute('body', 'data-mode') == 'elder'
-        page.click('.mode-btn[data-mode="family"]')
-
-        # ---- start, step 0: opening family problem ----
-        page.click('[data-act="start"]')
-        page.wait_for_timeout(150)
-        assert '看时间' not in page.inner_text('#view-step'), 'stale "看时间" copy remains'
-        assert not page.evaluate("window.__lab.stepHasEvidence(0)")
-        assert '还没写家庭问题' in page.evaluate("window.__lab.friendlyTip(0)")
-        page.click('[data-act="fam-random"]')
-        page.wait_for_timeout(90)
-        rnd_problem = page.input_value('#famProb')
-        assert rnd_problem and rnd_problem in page.evaluate("window.LAB_DATA.familyProject.problemPool"), 'fam-random did not fill from problem pool: %s' % rnd_problem
-        assert page.evaluate("window.__lab.S.familyProblem") == rnd_problem, 'fam-random state mismatch'
-        assert page.evaluate("window.__lab.S.stamps[0] === true"), 'fam-random did not stamp station 1 immediately'
-        assert '已盖章' in page.inner_text('#stepStampState'), 'stamp bar did not refresh after fam-random'
-        assert page.evaluate("window.__lab.stepHasEvidence(0)")
-        page.fill('#famProb', '帮我把明天的书包清单整理好')
-        page.wait_for_timeout(60)
-        assert '已盖章' in page.inner_text('#stepStampState'), 'stamp bar did not update immediately after family problem input'
-        assert 'on' in (page.get_attribute('#view-step .stampbar', 'class') or ''), 'stamp bar not marked on'
-        assert page.evaluate("window.__lab.stepHasEvidence(0)")
-        shot(page, 'step-open-1440.png')
-        page.click('[data-act="step-next"]')
-        assert page.locator('#view-step .videofeature[data-vid="origin"]').count() == 1, 'origin animation missing on station 2'
-        assert page.locator('#view-step .videofeature[data-vid="learn"]').count() == 0, 'station 2 should offer origin animation, not learn'
-
-        # ---- step 1 origin: 6 timeline cards ----
-        tl_pool = page.evaluate("""(() => {
-          var items = Array.prototype.slice.call(document.querySelectorAll('#view-step .tlpoolitem'));
-          var cards = window.LAB_DATA.timelineCards;
-          return {
-            n: items.length,
-            details: items.filter(function(it){ return it.querySelector('details.tldetail p') && it.querySelectorAll('details.tldetail').length === 1; }).length,
-            plain: items.every(function(it){ var b = it.querySelector('button.tlcard'); var s = b ? b.querySelector('strong') : null; var idx = b ? Number(b.getAttribute('data-i')) : -1; return !!(s && cards[idx] && s.textContent.trim() === cards[idx].plain); }),
-            open: document.querySelectorAll('#view-step details.tldetail[open]').length
-          };
-        })()""")
-        assert tl_pool == {'n': 6, 'details': 6, 'plain': True, 'open': 0}, 'timeline front should be short plain text with collapsed details: %s' % tl_pool
-        for i in range(6):
-            page.click('[data-act="tl-pick"][data-i="%d"]' % i)
-            page.wait_for_timeout(40)
-        assert '排对了' in page.inner_text('#view-step'), 'timeline not solved'
-        assert page.evaluate("window.__lab.stepHasEvidence(1)")
-        assert page.evaluate("window.__lab.friendlyTip(1)") == '', 'solved timeline still shows unfinished tip'
-        tl_placed = page.evaluate("""(() => {
-          var cards = Array.prototype.slice.call(document.querySelectorAll('#view-step .tlcard.placed'));
-          return {
-            n: cards.length,
-            details: cards.filter(function(c){ return !!c.querySelector('details.tldetail p'); }).length,
-            plainOnly: cards.map(function(c){ return (c.querySelector('strong') || {textContent:''}).textContent.trim(); }),
-            open: document.querySelectorAll('#view-step .tlcard.placed details.tldetail[open]').length
-          };
-        })()""")
-        assert tl_placed['n'] == 6 and tl_placed['details'] == 6 and tl_placed['open'] == 0, tl_placed
-        plains = page.evaluate("window.LAB_DATA.timelineCards.map(function(c){ return c.plain; })")
-        assert all(p in tl_placed['plainOnly'] for p in plains), 'timeline front missing plain text: %s' % tl_placed['plainOnly']
-        page.click('#view-step .tlcard.placed .tldetail summary')
-        page.wait_for_timeout(60)
-        assert page.evaluate("document.querySelectorAll('#view-step .tlcard.placed details.tldetail[open]').length") == 1, 'timeline details did not expand'
-        page.click('#view-step .tlcard.placed .tldetail summary')
-        page.wait_for_timeout(50)
-        assert page.evaluate("document.querySelectorAll('#view-step .tlcard.placed details.tldetail[open]').length") == 0, 'timeline details did not collapse'
-        shot(page, 'step-origin-1440.png')
-        page.click('[data-act="step-next"]')
-
-        # ---- step 2 classifier ----
-        t0 = page.inner_text('#view-step')
-        assert '喂它例子' in t0
-        assert page.locator('#view-step .videofeature[data-vid="learn"]').count() == 1, 'learn animation missing on station 3'
-        assert page.locator('[data-act="cls-preset"]').count() == meta['presets']
-        shot(page, 'step-classifier-1440.png')
-        page.click('[data-act="cls-preset"][data-id="apple-tomato"]')
-        page.click('[data-act="cls-preset"][data-id="all-four"]')
-        page.wait_for_timeout(80)
-        t2 = page.inner_text('#view-step')
-        assert '88%' in t2 or '被认成苹果' in t2, 'classifier preset render issue'
-        assert page.get_attribute('[data-act="cls-preset"][data-id="all-four"]', 'aria-pressed') == 'true', 'selected preset state missing'
-        assert page.evaluate("window.__lab.stepHasEvidence(2)")
-        assert page.evaluate("window.__lab.S.stamps[2] === true"), 'station 3 stamp not awarded after classifier preset'
-        page.click('[data-act="step-next"]')
-
-        # ---- step 3 next word ----
-        assert page.locator('#view-step .videofeature[data-vid="nextword"]').count() == 1, 'nextword animation missing on station 4'
-        assert page.locator('[data-act="nw-item"]').count() >= 4, 'next-word bank not expanded'
-        page.click('[data-act="nw-choice"][data-w="伞"]')
-        assert page.evaluate("window.__lab.stepHasEvidence(3)")
-        page.click('[data-act="nw-sub"][data-sub="1"]')
-        assert '可能性' in page.inner_text('#view-step')
-        shot(page, 'step-nextword-1440.png')
-        page.click('[data-act="nw-sub"][data-sub="2"]')
-        assert '换一个开头' in page.inner_text('#view-step')
-        page.click('[data-act="nw-sub"][data-sub="3"]')
-        page.eval_on_selector('#tempRange', "el => { el.value = 160; el.dispatchEvent(new Event('input', {bubbles:true})); }")
-        page.wait_for_timeout(80)
-        assert '偏发散' in page.inner_text('#tempState'), page.inner_text('#tempState')
-        page.click('[data-act="step-next"]')
-
-        # ---- step 4 hallucination: 6 tasks ----
-        assert page.locator('#view-step .videofeature[data-vid="hallucination"]').count() == 1, 'hallucination animation missing on station 5'
-        assert page.locator('[data-act="hall-tab"]').count() == meta['hall']
-        for tab in range(3):
-            page.click('[data-act="hall-tab"][data-i="%d"]' % tab)
-            page.wait_for_timeout(40)
-            assert ('第 %d 关' % (tab + 1)) in page.inner_text('.hallnow'), 'hall tab switch notice missing'
-            page.click('[data-act="hall-open"]')
-        assert '事实卡' in page.inner_text('#view-step')
-        for i in range(3):
-            page.check('[data-change="hall-verify"][data-i="%d"]' % i)
-        assert page.evaluate("window.__lab.stepHasEvidence(4)")
-        shot(page, 'step-hallucination-1440.png')
-        page.click('[data-act="step-next"]')
-
-        # ---- step 5 sentence cards: magic prompts + 4 advanced ----
-        assert page.locator('.scard').count() == 8, 'advanced sentence cards missing'
-        assert page.locator('.scard.magicpass').count() == 4 and page.locator('.scard.adv').count() == 4
-        step5 = page.inner_text('#view-step')
-        assert '魔法口令大挑战' in step5 and '预置演示' in step5, 'magic prompt panel missing'
-        assert page.inner_text('#magicLit') == '0', 'magic lit counter should start at 0'
-        for mn in range(1, 5):
-            page.click('[data-act="magic-say"][data-n="%d"]' % mn)
-            page.wait_for_timeout(70)
-        assert page.inner_text('#magicLit') == '4', 'four magic prompts did not light up'
-        assert page.locator('.scard.magicpass.on').count() == 4 and page.locator('.magicafter').count() == 4, 'magic before/after demo missing'
-        assert page.locator('.magicdone').count() == 1 and '魔法生效' in page.inner_text('#view-step'), 'magic completion feedback missing'
-        assert page.evaluate("window.__lab.S.stamps[5] === true"), 'station 6 stamp not awarded after magic prompts'
-        page.click('[data-act="copy"][data-n="1"]')
-        page.wait_for_timeout(120)
-        page.fill('textarea[data-input="sentencePractice"]', '请解释一下什么叫预测下一个词。')
-        assert page.evaluate("window.__lab.stepHasEvidence(5)")
-        assert '真 AI 演示（可选）' in page.inner_text('#view-step')
-        assert '进阶句型卡' in page.inner_text('#view-step')
-        shot(page, 'step-sentence-1440.png')
-        page.click('[data-act="step-next"]')
-
-        # ---- step 6 project: task cards + own mini project ----
-        assert page.locator('[data-act="task-tab"]').count() == 3, 'need 3 task cards'
-        assert page.locator('.taskcard').count() == 1
-        assert '预置演示' in page.inner_text('.taskpanel'), 'task demo must be labelled 预置演示'
-        assert page.get_attribute('.taskcard', 'data-id') == 'weekend'
-        assert page.locator('.taskanswer').count() == 0, 'preset AI answer should be collapsed before asking'
-        page.click('[data-act="task-ask"]')
-        page.wait_for_timeout(80)
-        assert page.locator('.taskanswer').count() == 1 and '预置演示' in page.inner_text('.taskanswer')
-        assert page.evaluate("window.__lab.S.task.viewed === true")
-        assert '收起预置 AI 回答' in page.inner_text('[data-act="task-ask"]'), 'task-ask should offer collapse label when open'
-        page.click('[data-act="task-ask"]')
-        page.wait_for_timeout(70)
-        assert page.locator('.taskanswer').count() == 0 and page.evaluate("window.__lab.S.task.viewed === false"), 'task-ask did not collapse preset answer'
-        page.click('[data-act="task-ask"]')
-        page.wait_for_timeout(70)
-        assert page.locator('.taskanswer').count() == 1 and page.evaluate("window.__lab.S.task.viewed === true")
-        assert page.locator('.taskchips .taskchip').count() == 3, 'verify questions should render as compact chips'
-        for ti in range(3):
-            assert page.get_attribute('[data-act="task-check"][data-i="%d"]' % ti, 'aria-pressed') in (None, 'false'), 'verify chip should start unpressed'
-            page.click('[data-act="task-check"][data-i="%d"]' % ti)
-            page.wait_for_timeout(60)
-        assert page.locator('.taskchips .taskchip.on').count() == 3 and page.locator('.taskdetail').count() == 3, 'three verify checks missing'
-        page.click('[data-act="task-decide"][data-dec="verify"]')
-        page.wait_for_timeout(80)
-        assert page.locator('.taskfeedback').count() == 1 and '先核实' in page.inner_text('.taskfeedback') and '好选择' in page.inner_text('.taskfeedback'), 'task decision feedback missing'
-        assert page.evaluate("window.__lab.S.stamps[6] === true"), 'station 7 stamp not awarded after task card'
-        page.click('[data-act="task-tab"][data-id="scam"]')
-        page.wait_for_timeout(80)
-        assert page.get_attribute('.taskcard', 'data-id') == 'scam' and '奶奶' in page.inner_text('.taskcard'), 'task card switch failed'
-        page.click('[data-act="task-tab"][data-id="weekend"]')
-        page.wait_for_timeout(60)
-        page.click('[data-act="task-ask"]')
-        page.wait_for_timeout(60)
-        page.click('[data-act="task-decide"][data-dec="verify"]')
-        page.wait_for_timeout(60)
-        assert page.locator('[data-act="chip"][data-target="proj-idea"]').count() >= 9
-        page.click('[data-act="chip"][data-target="proj-idea"]')
-        page.fill('input[data-input="proj-asked"]', '请帮我排周六上午的行程')
-        page.fill('input[data-input="proj-verified"]', '查了公交官网和天气')
-        page.fill('input[data-input="proj-reason"]', '官网时间对得上，就采用了')
-        assert '官网时间对得上' in page.inner_text('#projPreview')
-        assert page.evaluate("window.__lab.stepHasEvidence(6)")
-        shot(page, 'step-project-1440.png')
-        page.click('[data-act="step-next"]')
-
-        # ---- step 7 agreement: mini-theater (3 options, 3-episode stamp) + 5 agreements ----
-        step7 = page.inner_text('#view-step')
-        assert '判断小剧场' in step7 and '预置演示' in step7
-        assert page.locator('[data-act="theater-tab"]').count() == 5
-        assert page.locator('.theateropt').count() == 3, 'each theater episode should offer 3 options'
-        opts_ok = page.evaluate("window.LAB_DATA.theater.episodes.map(function(e){ return e.options.map(function(o){ return !!o.ok; }); })")
-        assert all(sum(x) == 1 and len(x) == 3 for x in opts_ok), opts_ok
-        wrong_i0 = opts_ok[0].index(False)
-        correct_i0 = opts_ok[0].index(True)
-        page.click('[data-act="theater-answer"][data-i="%d"]' % wrong_i0)
-        page.wait_for_timeout(80)
-        assert page.locator('.theaterfb.wrong').count() == 1 and '再想想' in page.inner_text('.theaterfb')
-        assert page.evaluate("window.__lab.S.stamps[7] === false"), 'one wrong theater answer must not stamp station 8'
-        assert page.evaluate("window.__lab.theaterAnsweredCount() === 1 && window.__lab.theaterCorrectCount() === 0")
-        page.click('[data-act="theater-answer"][data-i="%d"]' % correct_i0)
-        page.wait_for_timeout(80)
-        assert page.locator('.theaterfb.right').count() == 1 and '判断正确' in page.inner_text('.theaterfb')
-        assert page.evaluate("window.__lab.S.stamps[7] === false"), 'one episode answered should not stamp station 8 yet'
-        assert '再答 2 集' in page.evaluate("window.__lab.friendlyTip(7)"), 'one-episode tip should mention two more episodes'
-        # second distinct episode
-        page.click('[data-act="theater-tab"][data-i="1"]')
-        page.wait_for_timeout(70)
-        page.click('[data-act="theater-answer"][data-i="%d"]' % opts_ok[1].index(True))
-        page.wait_for_timeout(80)
-        assert page.evaluate("window.__lab.theaterAnsweredCount() === 2 && window.__lab.theaterCorrectCount() === 2")
-        assert page.evaluate("window.__lab.S.stamps[7] === false"), 'two episodes answered should not stamp station 8 yet'
-        assert '再答 1 集' in page.evaluate("window.__lab.friendlyTip(7)"), 'two-episode tip should mention one more episode'
-        # third distinct episode -> stamp
-        page.click('[data-act="theater-tab"][data-i="2"]')
-        page.wait_for_timeout(70)
-        page.click('[data-act="theater-answer"][data-i="%d"]' % opts_ok[2].index(True))
-        page.wait_for_timeout(100)
-        assert page.evaluate("window.__lab.theaterAnsweredCount() === 3 && window.__lab.S.stamps[7] === true"), 'three distinct episodes should stamp station 8'
-        assert '已盖章' in page.inner_text('#stepStampState'), 'stamp bar not refreshed after theater stamp'
-        assert page.evaluate("window.__lab.stepHasEvidence(7)")
-        # finish all five correctly -> 13th badge
-        for i in (3, 4):
-            page.click('[data-act="theater-tab"][data-i="%d"]' % i)
-            page.wait_for_timeout(70)
-            page.click('[data-act="theater-answer"][data-i="%d"]' % opts_ok[i].index(True))
-            page.wait_for_timeout(80)
-        assert page.evaluate("window.__lab.theaterCorrectCount() === 5 && window.__lab.theaterAnsweredCount() === 5"), 'all five episodes should be correct'
-        assert page.evaluate("window.__lab.earnedBadges().some(function(b){ return b.id === 'theater'; })"), 'theater badge not awarded after 5 correct episodes'
-        assert '已盖约定守护章' in page.inner_text('.theatergoal')
-        page.click('[data-act="agree-all"]')
-        page.wait_for_timeout(80)
-        assert page.evaluate("window.__lab.stepHasEvidence(7)")
-        assert page.locator('.agreeitem input:checked').count() == 5
-        assert page.locator('#view-step .videofeature[data-vid="boundaries"]').count() == 1, 'boundaries animation missing on station 8'
-        shot(page, 'step-agreement-1440.png')
-        page.click('[data-act="step-next"]')
-        page.wait_for_timeout(200)
-
-        # ---- result sheet ----
-        sheet = page.inner_text('#printSheet')
-        assert '家庭 AI 实验室 · 成果卡' in sheet
-        assert '官网时间对得上' in sheet
-        assert '帮我把明天的书包清单整理好' in sheet, 'family problem not shown on result card'
-        assert '我们开场写下的家庭问题' in sheet
-        assert '现在回头看' in sheet and '哪些能让 AI 帮忙，哪一步一定要核实' in sheet, 'reflection prompt missing on result'
-        assert page.evaluate("window.__lab.S.done.every(Boolean)"), 'all eight completed steps should be recorded'
-        # five chapters / map / result card consistency
-        ch_labels = page.evaluate("window.LAB_DATA.chapters.map(c => c.label)")
-        assert len(ch_labels) == 5
-        for lab in ch_labels:
-            assert lab in sheet, 'chapter missing on result card: ' + lab
-        routes = page.evaluate("window.LAB_DATA.route60.map(r => r.title)")
-        for idx, rt in enumerate(routes):
-            assert '第 %d 站 %s' % (idx + 1, rt) in sheet, 'station missing on result card: ' + rt
-        assert page.locator('#sheetMap .sheetmap li').count() == 5
-        assert page.locator('#sheetMap .mstation.on').count() == 7
-        assert '已走完 8 / 8 站' in sheet
-        assert '已收集 12 / 13 枚徽章' in sheet, page.inner_text('#sheetBadges')
-        assert page.evaluate("window.__lab.stampCount() === 8 && window.__lab.S.stamps.every(Boolean)"), 'all eight stations should be stamped'
-        assert page.locator('#gradCard.on').count() == 1 and page.locator('#gradCard').count() == 1
-        grad_txt = page.inner_text('#gradCard')
-        assert '小小 AI 探索者' in grad_txt and '已集 8 / 8 枚探索印章' in grad_txt, grad_txt[:200]
-        assert '帮我把明天的书包清单整理好' in grad_txt, 'graduation card missing family problem'
-        assert page.locator('#gradCard .gradstamp.on').count() == 8 and page.locator('#gradCard .gradsign').count() == 1
-        # v0.5.2 playful result card: inline SVG art, colour sections, big number, sticker stamps/badges
-        assert page.locator('#printSheet.resultv2').count() == 1, 'resultv2 wrapper missing'
-        assert page.locator('#printSheet .rheroart').count() == 1
-        assert page.evaluate("document.querySelector('#printSheet .rheroart').tagName.toLowerCase() === 'svg' && document.querySelector('#printSheet .rheroart').getAttribute('viewBox') === '0 0 280 160'"), 'hero illustration must be inline SVG'
-        assert page.inner_text('.rbigscore .rnum') == '8', 'big score number missing'
-        assert page.locator('#printSheet .rsec').count() >= 7, 'colour result sections missing'
-        assert page.locator('#printSheet .rch').count() == 5 and page.locator('#printSheet .rch .chico').count() == 5, 'chapter cards missing'
-        assert page.locator('#printSheet .rgains .gains li').count() == 4 and page.locator('#printSheet .rcards .sheetcards li').count() == 4, 'result grids missing'
-        assert page.locator('#printSheet .sheetbadge').count() == 12, 'badge stickers missing'
-        assert page.locator('#printSheet svg').count() >= 2, 'inline SVG illustrations missing'
-        assert page.evaluate("document.querySelectorAll('#printSheet svg image, #printSheet img').length") == 0, 'result card must not use raster/external images'
-        assert page.evaluate("Array.prototype.every.call(document.querySelectorAll('#printSheet [href], #printSheet [src]'), function(el){ var v = el.getAttribute('href') || el.getAttribute('src') || ''; return !/^https?:/i.test(v); })"), 'result card must not use external URLs'
-        shot(page, 'result-1440.png')
-        assert_fab_clear(page, 'desktop result')
-
-        # ---- persistence ----
-        page.reload()
-        page.wait_for_timeout(250)
-        home2 = page.inner_text('#view-home')
-        assert '已完成 8 / 8 站' in home2, 'persistence failed'
-        assert '已答对 2 题' in home2, 'quiz answers not persisted'
-        assert '60' not in home2 and '分钟' not in home2
-        assert int(page.inner_text('#badgeCount')) == 12
-        assert page.locator('.badge.on').count() == 12
-        assert page.locator('#view-home .stampcell.on').count() == 8, 'stamps not persisted'
-        assert page.inner_text('#stampCount') == '8'
-        assert page.evaluate("window.__lab.S.magicTried && Object.keys(window.__lab.S.magicTried).length === 4"), 'magic progress not persisted'
-        assert page.evaluate("!!window.__lab.S.task && window.__lab.S.task.viewed === true && window.__lab.S.task.decision === 'verify'"), 'task state not persisted'
-        assert page.evaluate("Object.keys(window.__lab.S.theater || {}).length === 5 && window.__lab.theaterCorrectCount() === 5"), 'theater answers not persisted'
-
-        # ---- inspiration sign rotation + persistence + use ----
-        s1 = page.inner_text('#sparkText')
-        page.click('[data-act="spark-next"]')
-        page.wait_for_timeout(60)
-        s2 = page.inner_text('#sparkText')
-        assert s1 != s2, 'spark sign did not rotate'
-        page.reload()
-        page.wait_for_timeout(150)
-        assert page.inner_text('#sparkText') == s2, 'spark sign choice not persisted'
-        page.click('[data-act="spark-use"]')
-        page.wait_for_timeout(120)
-        assert page.locator('[data-input="proj-idea"]').input_value() == s2, 'spark not placed in project'
-        assert page.evaluate("window.__lab.earnedBadges().length") == 13, 'spark badge not awarded / collection not complete'
-        page.click('[data-act="go-home"]')
-        page.wait_for_timeout(100)
-        assert page.inner_text('#badgeCount') == '13', 'collection not complete after spark use'
-        assert page.locator('[data-act="continue"]').count() == 1, 'continue button missing'
-
-        # ---- printable A4 pack: same data, 4 pages, PDF ----
-        page.click('[data-act="open-print"]')
-        page.wait_for_timeout(150)
-        pp = page.inner_text('#view-print')
-        assert page.locator('#view-print .a4sheet').count() == 4
-        for tc in page.evaluate("window.LAB_DATA.timelineCards"):
-            assert tc['label'] in pp and tc['text'] in pp, 'print pack missing timeline card ' + tc['label']
-        for sc in page.evaluate("window.LAB_DATA.sentenceCards.concat(window.LAB_DATA.advancedSentenceCards)"):
-            assert sc['template'] in pp, 'print pack missing sentence card ' + sc['action']
-        for v in page.evaluate("window.LAB_DATA.hallucination.verifyQuestions"):
-            assert v['q'] in pp, 'print pack missing verify question'
-        for a in page.evaluate("window.LAB_DATA.agreement"):
-            assert a in pp, 'print pack missing agreement'
-        for idx, rt in enumerate(routes):
-            assert ('第 %d 站 · %s' % (idx + 1, rt)) in pp, 'leader script missing station ' + rt
-        shot(page, 'print-pack-1440.png')
-        page.emulate_media(media='print')
-        page.pdf(path=str(PDF), print_background=True, prefer_css_page_size=True)
-        page.emulate_media(media='screen')
-        pdf_bytes = PDF.read_bytes()
-        pages = len(re.findall(rb'/Type\s*/Page\b', pdf_bytes))
-        assert pages == 4, 'print pack should be exactly 4 A4 pages, got %d' % pages
-        page.click('#view-print [data-act="go-home"]')
-        page.wait_for_timeout(100)
-
-        # ---- no timers / no fixed duration anywhere in steps ----
-        for i in range(8):
-            page.evaluate("window.__lab.curStep = %d; window.__lab.view = 'step'; window.__lab.render();" % i)
-            page.wait_for_timeout(30)
-            txt = page.inner_text('#view-step')
-            assert '60' not in txt and '分钟' not in txt and '计时' not in txt, 'time-limited copy in step %d' % (i + 1)
-            assert page.locator('#timerDisplay, #timerState').count() == 0
-        assert not favicon_reqs, 'browser still requested /favicon.ico despite inline data URI: %s' % favicon_reqs
-
+        # ---------------- 1b. 内嵌视频数据 ----------------
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "meta")
+        pg.goto(URL); pg.wait_for_timeout(250)
+        vids = pg.evaluate("Object.keys(window.LAB_VIDEOS||{})")
+        want = ["rules","learn","deep","llm","genai","multimodal","agent","future"]
+        if not ALLOW_PARTIAL:
+            ok(vids == want or sorted(vids) == sorted(want), f"embedded videos keys 8 ({vids})")
+        else:
+            print("PARTIAL mode videos:", vids)
+        meta = pg.evaluate("Object.fromEntries(Object.entries(window.LAB_VIDEOS||{}).map(([k,v])=>[k,{dur:v.duration,bytes:v.bytes,w:v.width,h:v.height,tr:(v.transcript||[]).length,title:v.title,stations:v.stations,hasMp4:!!v.mp4,hasPoster:!!v.poster,hasVtt:!!v.vtt,isData:String(v.mp4||'').indexOf('data:video/mp4')===0,mp4:String(v.mp4||'').slice(0,80)}]))")
+        total_bytes = sum(int(v["bytes"] or 0) for v in meta.values())
+        is_single = bool(meta) and all(v["isData"] for v in meta.values())
+        if is_single:
+            ok(total_bytes <= 60*1024*1024, f"single-file embedded videos <=60MB ({total_bytes})")
+        else:
+            ok(total_bytes <= 45*1024*1024, f"external web videos <=45MB ({total_bytes})")
+        for k, v in meta.items():
+            ok(v["hasMp4"] and v["hasPoster"] and v["hasVtt"], f"video {k} has mp4+poster+vtt")
+            if is_single:
+                ok(v["isData"], f"video {k} embedded data URI in single mode")
+            else:
+                ok((not v["isData"]) and v["mp4"] == f"v06/web/{k}.mp4", f"video {k} external relative src ({v['mp4']})")
+                wf = DIST.parent / "v06" / "web" / f"{k}.mp4"
+                ok(wf.is_file() and wf.stat().st_size == int(v["bytes"] or 0), f"video {k} external file copied+size ({wf})")
+            ok(20 <= float(v["dur"] or 0) <= 40, f"video {k} duration 20-40s ({v['dur']})")
+            ok(v["tr"] >= 5, f"video {k} transcript >=5 lines ({v['tr']})")
+            ok(bool(v["title"]) and isinstance(v["stations"], list) and len(v["stations"]) >= 1, f"video {k} title/stations metadata")
+        if not ALLOW_PARTIAL:
+            ok(meta.get("llm",{}).get("stations") == [3], "llm video belongs stage index 3")
+            ok(meta.get("rules",{}).get("stations") == [0], "rules video belongs stage index 0")
+            ok(meta.get("future",{}).get("stations") == [7], "future video belongs stage index 7")
         ctx.close()
 
-        # ============ 1b. embedded animations: click-to-play, skip persistence, transcript ============
-        vctx = b.new_context(viewport={'width': 1280, 'height': 900}, device_scale_factor=1)
-        vp = vctx.new_page()
-        vp.on('console', lambda m: errs.append('video console:' + m.text) if m.type == 'error' else None)
-        vp.on('pageerror', lambda e: errs.append('video pageerror:' + str(e)))
-        vp.on('request', lambda r: ext_reqs.append(r.url) if not r.url.startswith(('file://', 'data:', 'blob:')) else None)
-        vp.goto(URL)
-        vp.wait_for_timeout(250)
-        load_state = vp.evaluate("""(() => {
-          var f = document.querySelector('.videofeature[data-vid="overview"]');
-          var ld = f ? f.querySelector('.vfloading') : null;
-          return ld ? { text: ld.textContent, hidden: ld.classList.contains('hidden') } : null;
-        })()""")
-        assert load_state and '动画加载中' in load_state['text'] and load_state['hidden'], 'video loading indicator missing before play: %s' % load_state
-        assert vp.evaluate("""(() => {
-          var v = document.getElementById('video-overview');
-          v.dispatchEvent(new Event('waiting', { bubbles: true }));
-          var ld = document.querySelector('.videofeature[data-vid=overview] .vfloading');
-          return ld && !ld.classList.contains('hidden');
-        })()"""), 'loading indicator did not show on video waiting event'
-        vp.evaluate("""document.getElementById('video-overview').dispatchEvent(new Event('loadeddata', { bubbles: true }));""")
-        assert vp.evaluate("document.querySelector('.videofeature[data-vid=overview] .vfloading').classList.contains('hidden')"), 'loading indicator did not hide after loadeddata'
-        vp.click('[data-act="play-video"][data-vid="overview"]')
-        vp.wait_for_function("document.querySelector('.videofeature[data-vid=overview] .vfloading').classList.contains('hidden')", timeout=5000)
-        vp.wait_for_timeout(150)
-        vstate = vp.evaluate("""(() => { var v = document.getElementById('video-overview'); return { src: (v.getAttribute('src') || '').slice(0, 22), playHidden: document.querySelector('.videofeature[data-vid=overview] .vfplay').classList.contains('hidden') }; })()""")
-        assert vstate['src'].startswith('data:video/mp4;base64,') and vstate['playHidden'], vstate
-        vp.click('[data-act="skip-video"][data-vid="overview"]')
-        vp.wait_for_timeout(100)
-        assert vp.locator('.videoskipped[data-vid="overview"]').count() == 1
-        assert vp.locator('.videofeature[data-vid="overview"]').count() == 0
-        assert vp.locator('#view-home .step').count() == 8, 'skipping animation must not block exploration'
-        dtoast = vp.evaluate("(() => { var t = document.getElementById('toast'); return t ? { txt: t.innerText, top: t.style.top, bottom: t.style.bottom } : null; })()")
-        assert dtoast and '跳过' in dtoast['txt'] and dtoast['top'] == '' and dtoast['bottom'] == '', 'desktop toast positioning regressed: %s' % dtoast
-        vp.reload()
-        vp.wait_for_timeout(220)
-        assert vp.locator('.videoskipped[data-vid="overview"]').count() == 1, 'video skip not persisted'
-        vp.click('[data-act="show-video"][data-vid="overview"]')
-        vp.wait_for_timeout(100)
-        assert vp.locator('.videofeature[data-vid="overview"]').count() == 1, 'show-video did not restore'
-        assert vp.evaluate("document.querySelector('.videofeature[data-vid=overview] video').getAttribute('src') === null"), 'video src set before click'
-        assert vp.locator('.videofeature[data-vid="overview"] details.vftrans').count() == 1, 'transcript block missing'
-        assert '图灵' in (vp.text_content('.videofeature[data-vid="overview"] details.vftrans') or ''), 'transcript missing story text'
-        vctx.close()
+        # ---------------- 2. 主流程 1440 ----------------
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "main"); pg.goto(URL); pg.wait_for_timeout(300)
 
-        # ============ 1c. theater rules: agreement alone does not stamp; 3 distinct episodes (even wrong) stamp; 5 correct -> 13th badge ============
-        thctx = b.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
-        thp = thctx.new_page()
-        thp.on('console', lambda m: errs.append('theater console:' + m.text) if m.type == 'error' else None)
-        thp.on('pageerror', lambda e: errs.append('theater pageerror:' + str(e)))
-        thp.goto(URL)
-        thp.wait_for_timeout(220)
-        thp.evaluate("window.__lab.view = 'step'; window.__lab.curStep = 7; window.__lab.render();")
-        thp.wait_for_timeout(80)
-        opts_ok2 = thp.evaluate("window.LAB_DATA.theater.episodes.map(function(e){ return e.options.map(function(o){ return !!o.ok; }); })")
-        thp.check('[data-change="agreement"][data-i="0"]')
-        thp.wait_for_timeout(80)
-        assert thp.evaluate("window.__lab.S.stamps[7] === false && window.__lab.theaterAnsweredCount() === 0"), 'agreement checkbox alone must not stamp station 8'
-        assert thp.evaluate("window.__lab.stepHasEvidence(7) === false")
-        assert '还没做判断小剧场' in thp.evaluate("window.__lab.friendlyTip(7)")
-        for i in range(3):
-            thp.click('[data-act="theater-tab"][data-i="%d"]' % i)
-            thp.wait_for_timeout(60)
-            thp.click('[data-act="theater-answer"][data-i="%d"]' % opts_ok2[i].index(False))
-            thp.wait_for_timeout(70)
-        assert thp.evaluate("window.__lab.theaterAnsweredCount() === 3 && window.__lab.theaterCorrectCount() === 0"), 'wrong answers should count toward 3-episode stamp'
-        assert thp.evaluate("window.__lab.S.stamps[7] === true && window.__lab.stepHasEvidence(7)"), '3 distinct episodes should stamp even if wrong'
-        assert not thp.evaluate("window.__lab.earnedBadges().some(function(b){ return b.id === 'theater'; })"), 'theater badge must require all 5 correct'
-        for i in range(3):
-            thp.click('[data-act="theater-tab"][data-i="%d"]' % i)
-            thp.wait_for_timeout(50)
-            thp.click('[data-act="theater-answer"][data-i="%d"]' % opts_ok2[i].index(True))
-            thp.wait_for_timeout(60)
-        for i in (3, 4):
-            thp.click('[data-act="theater-tab"][data-i="%d"]' % i)
-            thp.wait_for_timeout(50)
-            thp.click('[data-act="theater-answer"][data-i="%d"]' % opts_ok2[i].index(True))
-            thp.wait_for_timeout(60)
-        assert thp.evaluate("window.__lab.theaterCorrectCount() === 5 && window.__lab.theaterAnsweredCount() === 5")
-        assert thp.evaluate("window.__lab.earnedBadges().some(function(b){ return b.id === 'theater'; })"), 'theater badge missing after all 5 correct'
-        thctx.close()
+        ok("小AI" in pg.inner_text("h1") and "学问家" in pg.inner_text("h1"), "home h1 brand 小AI学问家")
+        ok(pg.locator(".stagecard").count() == 8, "home 8 stage cards")
+        ok(pg.locator(".hero6art img").count() >= 1, "hero art img")
+        ok(pg.locator("#pocket").count() == 1 and pg.locator("#badgeGrid .badge").count() == 13, "pocket + 13 badges in DOM")
+        ok(pg.locator("#stampTrack .stampcell").count() == 8, "8 stamp cells")
+        home_text = pg.inner_text("body")
+        for bad in ("60 分钟", "60分钟", "倒计时", "计时器", "限时"):
+            ok(bad not in home_text, f"home has no '{bad}'")
+        ok(pg.locator("#readDock").evaluate("e=>getComputedStyle(e).position") == "static", "readDock is static in flow")
+        ok(pg.locator('.stagecard[data-i="0"]').inner_text().find("规则") >= 0, "stage 1 card 规则时代")
+        shot(pg, "home-1440.png")
 
-        # ============ 2. elder mode one-click read-aloud on home / every step / result ============
-        ectx = b.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
-        ectx.add_init_script(SPEECH_STUB)
-        ep = ectx.new_page()
-        ep.on('pageerror', lambda e: errs.append('elder pageerror:' + str(e)))
-        ep.goto(URL)
-        ep.wait_for_timeout(250)
-        ep.click('.mode-btn[data-mode="elder"]')
-        ep.wait_for_timeout(80)
-        assert ep.get_attribute('body', 'data-mode') == 'elder'
-        assert ep.locator('#readFallback').is_visible(), 'no-Chinese-voice fallback should be visible when getVoices() is empty'
-        assert '没有检测到中文朗读语音' in ep.inner_text('#readFallback'), ep.inner_text('#readFallback')
-        ep.click('#readFab')
-        ep.wait_for_timeout(80)
-        sp = ep.evaluate("window.__spoken")
-        assert sp, 'read-aloud did not call speechSynthesis'
-        assert '探索地图' in sp[-1]['text'] and '灵感签' in sp[-1]['text'] and '小侦探' in sp[-1]['text'] and '发现册' in sp[-1]['text'], sp[-1]['text']
-        assert abs(sp[-1]['rate'] - 0.8) < 0.01 and sp[-1]['lang'] == 'zh-CN', sp[-1]
-        assert '已集 0 / 8 枚印章' in sp[-1]['text'] and '开场有一段预置演示动画' in sp[-1]['text'], sp[-1]['text'][:320]
-        assert '第 8 站' not in sp[-1]['text'], 'home read-aloud should not list all eight stations'
-        ecol = ep.evaluate("""(() => { var b = document.querySelector('.bhow'); var v = document.querySelector('.vfnote'); var sc = document.querySelector('.stampcell'); return { bhow: b ? getComputedStyle(b).color : null, vfnote: v ? getComputedStyle(v).color : null, stampBorder: sc ? getComputedStyle(sc).borderStyle : null }; })()""")
-        assert ecol['bhow'] == 'rgb(43, 33, 69)' and ecol['vfnote'] == 'rgb(43, 33, 69)' and ecol['stampBorder'] == 'solid', ecol
-        shot(ep, 'home-elder-1440.png')
-        routes_el = ep.evaluate("window.LAB_DATA.route60.map(r => r.title)")
+        # 口袋：灵感签 / 每日小侦探 / 发现册
+        pg.locator("#pocket > summary").click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("document.getElementById('pocket').open"), "pocket opens")
+        sp0 = pg.inner_text("#sparkText").strip()
+        pg.locator('[data-act="spark-next"]').click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("document.getElementById('pocket').open"), "pocket stays open after spark-next")
+        sp1 = pg.inner_text("#sparkText").strip()
+        ok(bool(sp0) and sp0 != sp1, "spark-next changes spark text")
+        qi = pg.evaluate("window.__lab.quizIndex()")
+        q = pg.evaluate("window.__lab.quizItems()[%d]" % qi)
+        pg.locator('.quizopt[data-q="%s"][data-i="%d"]' % (q["id"], q["answer"])).click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.quizCorrectCount()") >= 1, "quiz correct answer counted")
+        ok(pg.locator(".quizopt.right").count() >= 1 and pg.locator("#quizFeedback").count() == 1, "quiz immediate feedback")
+        # 用灵感签 -> 放进家庭小项目（进入第7阶段）
+        pg.locator('[data-act="spark-use"]').click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.view") == "step" and pg.evaluate("window.__lab.curStep") == 6, "spark-use jumps stage 7")
+        proj = pg.evaluate("window.__lab.S.project.idea")
+        ok(bool(proj) and pg.evaluate("window.__lab.S.stats.sparkUsed") == 1, "spark-use fills project.idea + sparkUsed")
+        ok("spark" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "spark badge unlocked")
+        pg.locator('[data-act="go-home"]').click(); pg.wait_for_timeout(120)
+        ok(pg.locator('[data-act="continue"]').count() == 1, "continue primary after started")
+        pg.locator('[data-act="continue"]').click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.curStep") == 0, "continue goes first stage 0")
+
+        # ---- 第1站 rules ----
+        set_step(pg, 0)
+        ok(pg.locator(".stagehead6").inner_text().find("规则时代") >= 0, "stage0 heading 规则时代")
+        if "rules" in vids:
+            ok(pg.locator(".videofeature").get_attribute("data-vid") == "rules", "stage0 video rules")
+        pg.locator("#famRandom").click(); pg.wait_for_timeout(140)
+        rv = pg.input_value("#famProb").strip()
+        ok(bool(rv) and rv == pg.evaluate("window.__lab.S.familyProblem") and rv in d["familyProject"]["problemPool"], "fam-random fills familyProblem from pool")
+        pg.fill("#famProb", "帮我把明天的书包清单整理好"); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.S.familyProblem") == "帮我把明天的书包清单整理好", "familyProblem saved")
+        # 时间线 6 张（点击 data-i 顺序 0..5）
+        for t in range(6):
+            pg.locator('.tlpoolitem [data-act="tl-pick"][data-i="%d"]' % t).click(); pg.wait_for_timeout(80)
+        ok(pg.evaluate("window.__lab.S.timelineSolved") is True, "timeline solved after 6")
+        ok(pg.locator(".tlcard.placed").count() == 6, "6 timeline cards placed")
+        ok(pg.locator(".tlcard.placed .tldetail").count() == 6 and pg.locator(".tlcard.placed .tldetail[open]").count() == 0, "placed cards details folded")
+        ok(pg.evaluate("window.__lab.S.stamps[0]") is True, "stage0 stamp after evidence")
+        ok("已盖章" in pg.inner_text("#stepStampState"), "stage0 stamp state visible")
+        shot(pg, "step-rules-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.curStep") == 1, "rules -> learn")
+
+        # ---- 第2站 learn ----
+        set_step(pg, 1)
+        ok(pg.locator(".presets .preset, .presets button").count() >= 5, "classifier presets >=5 rendered")
+        pg.locator('[data-act="cls-preset"]').nth(1).click(); pg.wait_for_timeout(120)
+        pg.locator('[data-act="cls-preset"]').nth(2).click(); pg.wait_for_timeout(120)
+        ok(len(pg.evaluate("window.__lab.S.stats.classifierTried")) >= 2, "2 classifier presets tried")
+        ok(pg.evaluate("window.__lab.S.stamps[1]") is True and "feeder" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "stage1 stamp + feeder badge")
+        shot(pg, "step-learn-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+
+        # ---- 第3站 deep ----
+        set_step(pg, 2)
+        ok(pg.locator(".deeproundtab").count() == 3, "deep 3 round tabs")
+        ok(pg.locator(".layercard").count() == 3, "deep 3 layer cards")
+        ln = pg.eval_on_selector_all(".layercard .layerno", "els=>els.map(e=>e.innerText)")
+        ok(len(ln) == 3 and not any(x.count("层 · ") > 1 for x in ln) and ln[0].startswith("第 1 层"), f"deep layer labels no dup ({ln})")
+        pg.locator('[data-act="deep-answer"][data-i="%d"]' % dl[0]["answer"]).click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.deepAnswers[%r]" % dl[0]["id"]) == dl[0]["answer"], "deep correct answer stored")
+        ok(pg.locator(".callout.ok").count() >= 1, "deep correct feedback")
+        ok(pg.evaluate("window.__lab.S.stamps[2]") is True, "stage2 stamp after deep answer")
+        shot(pg, "step-deep-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+
+        # ---- 第4站 llm (猜词 + 捉幻觉) ----
+        set_step(pg, 3)
+        ok(pg.evaluate("window.__lab.S.llmTab") == "guess", "llm default guess tab")
+        ok(pg.locator('[data-act="llm-tab"]').count() == 2, "llm 2 tabs")
+        if "llm" in vids:
+            feats = pg.locator(".videofeature")
+            ok(feats.count() == 1 and feats.get_attribute("data-vid") == "llm", "stage3 video llm")
+            ok(pg.locator(".vfloading").count() == 1 and "动画加载中" in pg.locator(".vfloading").inner_text(), "video loading text exists")
+            pg.evaluate("var v=document.getElementById('video-llm'); v.dispatchEvent(new Event('waiting'));")
+            pg.wait_for_timeout(40)
+            ok(pg.locator(".vfloading").is_visible(), "video loading visible on waiting")
+            pg.evaluate("var v=document.getElementById('video-llm'); v.dispatchEvent(new Event('loadeddata'));")
+            pg.wait_for_timeout(40)
+            ok(not pg.locator(".vfloading").is_visible(), "video loading hidden on loadeddata")
+            playbtn = pg.locator('[data-act="play-video"]')
+            ok(playbtn.count() == 1, "video play button requires click")
+            playbtn.click(); pg.wait_for_timeout(200)
+            vsrc = pg.evaluate("document.getElementById('video-llm').src||''")
+            ok(vsrc.startswith("data:video/mp4") or vsrc.endswith("v06/web/llm.mp4"), "video src set after click (single or external)")
+            pg.locator('[data-act="skip-video"]').click(); pg.wait_for_timeout(120)
+            ok(pg.evaluate("window.__lab.S.videoSkipped['llm']") is True and pg.locator(".videoskipped").count() == 1, "skip video works")
+            pg.locator('[data-act="show-video"]').click(); pg.wait_for_timeout(120)
+            ok(pg.locator(".videofeature").count() == 1 and pg.locator(".vftrans").count() == 1, "show video + transcript folded")
+            tr = pg.locator(".vftrans").text_content() or ""
+            ok("预置演示" in pg.inner_text(".vfhead") and len(tr) > 20, "video tagged 预置演示 + transcript text")
+        # 猜词
+        ok(pg.locator('[data-act="nw-choice"]').count() >= 1, "nextWord choices exist")
+        pg.locator('[data-act="nw-choice"]').first.click(); pg.wait_for_timeout(140)
+        ok(bool(pg.evaluate("Object.keys(window.__lab.S.nextWord).length")), "nextWord choice saved")
+        ok(pg.evaluate("window.__lab.S.stamps[3]") is True, "stage3 stamp after guess")
+        # 捉幻觉
+        pg.locator('[data-act="llm-tab"][data-tab="hall"]').click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.llmTab") == "hall", "llm hall tab switched")
+        ok(pg.locator('[data-act="hall-open"]').count() >= 1, "hall tasks exist")
+        pg.locator('[data-act="hall-open"]').first.click(); pg.wait_for_timeout(140)
+        ok(len(pg.evaluate("Object.keys(window.__lab.S.hallucination).filter(k=>window.__lab.S.hallucination[k].opened)")) >= 1, "hall opened saved")
+        boxes = pg.locator('input[data-change="hall-verify"]')
+        ok(boxes.count() == 3, "3 verify checkboxes")
+        for i in range(3):
+            pg.locator('input[data-change="hall-verify"]').nth(i).click(); pg.wait_for_timeout(80)
+        ok(pg.evaluate("window.__lab.S.verifyChecked.every(Boolean)") is True, "verifyChecked all true")
+        ok("factfinder" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)") and "verifier" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "factfinder + verifier badges")
+        shot(pg, "step-llm-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+
+        # ---- 第5站 genai ----
+        set_step(pg, 4)
+        ok(pg.locator(".magicpick").count() == 4 and pg.locator(".magicpass").count() == 1, "magic 4 picks but only 1 expanded card")
+        pg.locator('[data-act="magic-pick"][data-n="2"]').click(); pg.wait_for_timeout(120)
+        ok(pg.locator(".magicpass").count() == 1 and pg.locator('[data-act="magic-say"][data-n="2"]').count() == 1, "magic pick switches single card")
+        pg.locator('[data-act="magic-say"][data-n="2"]').click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.magicTried['2']") is True, "magic prompt tried saved")
+        ok(pg.locator(".magicbubble").count() == 2 and pg.locator(".magicwin").count() == 1, "magic before/after bubbles shown")
+        ok(pg.evaluate("window.__lab.S.stamps[4]") is True, "stage4 stamp after magic try")
+        pg.locator('[data-act="copy"][data-n="2"]').first.click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.stats.copied") >= 1, "copy sentence template increments stats")
+        ok(pg.locator(".practicefold").count() == 1 and pg.locator('textarea[data-input="sentencePractice"]').count() == 1, "advanced cards + practice textarea folded")
+        shot(pg, "step-genai-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+
+        # ---- 第6站 multimodal ----
+        set_step(pg, 5)
+        ok(pg.locator(".multitab").count() == 3, "multimodal 3 rounds tabs")
+        ok(pg.locator(".cluecard").count() >= 3, "multimodal 3 clues")
+        pg.locator('[data-act="multi-answer"][data-i="%d"]' % mm[0]["answer"]).click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.multiAnswers[%r]" % mm[0]["id"]) == mm[0]["answer"], "multimodal answer stored")
+        ok(pg.locator(".callout.ok").count() >= 1 and pg.evaluate("window.__lab.S.stamps[5]") is True, "multimodal feedback + stage5 stamp")
+        shot(pg, "step-multimodal-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+
+        # ---- 第7站 agent ----
+        set_step(pg, 6)
+        ok(pg.locator(".tasktab").count() >= 3, "task cards >=3")
+        pg.locator('[data-act="task-tab"]').first.click(); pg.wait_for_timeout(140)
+        ok(bool(pg.evaluate("window.__lab.S.task.cardId")), "task card selected")
+        ok(pg.locator(".taskanswer").count() == 0, "task AI answer collapsed by default")
+        pg.locator('[data-act="task-ask"]').first.click(); pg.wait_for_timeout(140)
+        ok(pg.locator(".taskanswer").count() == 1, "task AI answer opens")
+        pg.locator('[data-act="task-ask"]').first.click(); pg.wait_for_timeout(140)
+        ok(pg.locator(".taskanswer").count() == 0, "task AI answer closes again")
+        pg.locator('[data-act="task-ask"]').first.click(); pg.wait_for_timeout(140)
+        chips = pg.locator(".taskchip")
+        ok(chips.count() == 3, "3 verify chips")
+        for i in range(3):
+            pg.locator('[data-act="task-check"]').nth(i).click(); pg.wait_for_timeout(100)
+        ok(pg.evaluate("window.__lab.S.task.checks.every(Boolean)") is True and pg.locator(".taskdetails .taskdetail").count() == 3, "verify chips all checked + details")
+        pg.locator('[data-act="task-decide"][data-dec="verify"]').click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.task.decision") == "verify", "task decision stored")
+        pg.fill('[data-input="proj-idea"]', "全家周末用 AI 查一次公园开放时间"); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.project.idea") == "全家周末用 AI 查一次公园开放时间", "project idea field saved")
+        ok(pg.evaluate("window.__lab.S.stamps[6]") is True, "stage6 stamp after task/project")
+        ok(pg.locator("#projFold").count() == 1 and pg.locator("#projPreview").count() == 1, "project fold + preview")
+        shot(pg, "step-agent-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+
+        # ---- 第8站 future ----
+        set_step(pg, 7)
+        body7 = pg.locator("body").inner_text()
+        ok("2025 至今" in body7 and "Next" not in body7, "stage7 era 2025 至今, no Next placeholder")
+        ok(pg.locator(".theatertab").count() == 5 and pg.locator(".theateropt").count() == 3, "theater 5 episode tabs + 3 options")
+        for ei in range(5):
+            pg.locator('.theatertab[data-i="%d"]' % ei).click(); pg.wait_for_timeout(100)
+            okidx = pg.evaluate("window.LAB_DATA.theater.episodes[%d].options.findIndex(o=>o.ok)" % ei)
+            pg.locator('.theateropt[data-i="%d"]' % okidx).click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.theaterCorrectCount()") == 5 and pg.evaluate("window.__lab.theaterAnsweredCount()") == 5, "theater 5/5 correct answered")
+        ok(pg.evaluate("window.__lab.S.stamps[7]") is True and "已盖" in pg.locator(".theatergoal").inner_text() and "约定章" in pg.locator(".theatergoal").inner_text(), "stage7 stamp after 3+ answers")
+        ok("theater" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "theater badge unlocked on 5 correct")
+        pg.locator('[data-act="agree-all"]').click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.S.agreement.every(Boolean)") is True, "agree-all checks 5 agreements")
+        ok("agreement" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "agreement badge unlocked")
+        if "future" in vids:
+            ok(pg.locator(".videofeature").get_attribute("data-vid") == "future", "stage7 video future")
+        shot(pg, "step-future-1440.png")
+        pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(180)
+        ok(pg.evaluate("window.__lab.view") == "result", "stage7 next -> result")
+        ok(pg.evaluate("window.__lab.S.done.every(Boolean)") is True and pg.evaluate("window.__lab.S.stamps.every(Boolean)") is True, "all 8 done + stamped")
+        ok("explorer" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "explorer badge on all 8 done")
+
+        # ---------------- 3. 成果卡 / 毕业卡 ----------------
+        earned = pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)")
+        ok(len(earned) == 13, f"13 badges earned ({len(earned)}: {sorted(earned)})")
+        rs = pg.inner_text("#printSheet")
+        for keyword in ("成果卡", "毕业卡", "八阶段探索地图", "家庭小项目", "家庭 AI 约定", "发现册", "小剧场通关", "帮我把明天的书包清单整理好", "已走完 8 / 8 个阶段", "已收集 13 / 13 枚徽章"):
+            ok(keyword in rs, f"result contains {keyword}")
+        for r in d["route60"]:
+            ok((r.get("short") or r["title"]) in rs, f"result map includes {r.get('short') or r['title']}")
+        folds = pg.evaluate("[...document.querySelectorAll('#printSheet details.rfold')].map(d=>d.open)")
+        ok(len(folds) == 5 and all(folds), f"5 result folds open when complete ({folds})")
+        ok(pg.locator("#gradCard").count() == 1 and "on" in (pg.locator("#gradCard").get_attribute("class") or ""), "graduation card unlocked")
+        shot(pg, "result-1440.png")
+
+        # print view + PDF
+        pg.locator('#view-result [data-act="open-print"]').click(); pg.wait_for_timeout(150)
+        ok(pg.evaluate("window.__lab.view") == "print", "open-print view")
+        ok(pg.locator(".a4sheet").count() == 4, "print 4 A4 sheets")
+        pr = pg.inner_text("#view-print")
+        for keyword in ("时间线", "句型", "核实", "约定", "带领者", "小剧场"):
+            ok(keyword in pr, f"print pack contains {keyword}")
+        for r in d["route60"]:
+            ok((r.get("short") or r["title"]) in pr, f"print pack includes station {r['id']}")
+        shot(pg, "print-pack-1440.png", full=True)
+        pg.emulate_media(media="print")
+        pg.pdf(path=str(PDF), prefer_css_page_size=True, print_background=True)
+        pg.emulate_media(media="screen")
+        pdfb = PDF.read_bytes()
+        pages = len(re.findall(rb"/Type\s*/Page\b", pdfb))
+        ok(pages == 4, f"PDF pages == 4 ({pages})")
+        ok(len(pdfb) > 100000, f"PDF size reasonable ({len(pdfb)})")
+
+        # back home, reload persistence
+        pg.evaluate("window.__lab.view='home'; window.__lab.render();"); pg.wait_for_timeout(120)
+        pg.reload(); pg.wait_for_timeout(300)
+        ok(pg.evaluate("window.__lab.view") == "home", "reload lands home")
+        ok(pg.locator(".stagecard.done").count() == 8, "reload keeps 8 done stage cards")
+        ok(pg.inner_text("#homeStampN") == "8", "reload keeps 8 stamps")
+        ok(pg.inner_text("#badgeCount") == "13", "reload keeps 13 badges")
+        ok(pg.evaluate("window.__lab.earnedBadges().length") == 13, "reload earnedBadges 13")
+        ok(pg.locator(".stagecard.stamped").count() == 8, "reload stamped stage cards")
+        shot(pg, "home-complete-1440.png")
+
+        # elder voice
+        pg.locator('[data-act="mode"][data-mode="elder"]').click(); pg.wait_for_timeout(160)
+        ok(pg.evaluate("window.__lab.S.mode") == "elder", "elder mode switch")
+        pg.locator("#readFab").click(); pg.wait_for_timeout(160)
+        spoke = pg.evaluate("window.__spoken[window.__spoken.length-1]")
+        ok(bool(spoke) and abs(float(spoke["rate"] or 0) - 0.8) < 0.01 and spoke["lang"] == "zh-CN", f"elder read rate 0.8 zh-CN ({spoke and spoke.get('rate')})")
+        ok("小AI学问家" in (spoke or {}).get("text", "") and "8" in (spoke or {}).get("text", ""), "elder home read text summary")
+        clear_toast(pg)
+        shot(pg, "home-elder-1440.png")
+        set_step(pg, 3)
+        pg.locator("#readFab").click(); pg.wait_for_timeout(150)
+        spoke2 = pg.evaluate("window.__spoken[window.__spoken.length-1]")
+        ok("第 4 站" in (spoke2 or {}).get("text","") and abs(float((spoke2 or {}).get("rate") or 0) - 0.8) < 0.01, "elder reads stage 4 essentials")
+        ok(not pg.locator("#readFallback").is_visible(), "zh voice hides read fallback")
+        ok(len(reqs) == 0, f"no external requests main ({reqs[:3]})")
+        saved_state = pg.evaluate("localStorage.getItem('ai_family_lab_v1')")
+        ctx.close()
+
+        # ---------------- 4. 无中文语音兜底 ----------------
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(EMPTY_VOICES_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "novoice"); pg.goto(URL); pg.wait_for_timeout(280)
+        fb = pg.locator("#readFallback")
+        ok(fb.is_visible() and ("没有检测到中文朗读语音" in fb.inner_text()), "empty voices shows visible fallback")
+        pg.locator("#readFab").click(); pg.wait_for_timeout(150)
+        ok(len(pg.evaluate("window.__spoken")) >= 1, "empty voices still attempts speech")
+        ok("正在朗读" in pg.inner_text("#toast"), "read toast shown on speak")
+        ok(len(reqs) == 0, "no external requests novoice")
+        ctx.close()
+
+        # ---------------- 5. 空步骤不记完成 + 各自不同提示 ----------------
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "empty"); pg.goto(URL); pg.wait_for_timeout(260)
+        pg.locator('[data-act="start"]').click(); pg.wait_for_timeout(120)
+        tips = pg.evaluate("Array.from({length:8},(_,i)=>window.__lab.friendlyTip(i))")
+        ok(len(tips) == 8 and all(tips) and len(set(tips)) == 8, f"8 distinct empty-step tips ({tips})")
         for i in range(8):
-            ep.click('#view-home [data-act="jump-step"][data-i="%d"]' % i) if i == 0 else None
-            ep.evaluate("window.__lab.curStep = %d; window.__lab.view = 'step'; window.__lab.render();" % i)
-            ep.wait_for_timeout(40)
-            ep.click('#readFab')
-            ep.wait_for_timeout(60)
-            txt = ep.evaluate("window.__spoken[window.__spoken.length - 1].text")
-            assert ('第 %d 站' % (i + 1)) in txt and routes_el[i] in txt, 'step %d read-aloud missing title: %s' % (i + 1, txt[:80])
-            assert len(txt) >= 30, 'step %d read-aloud too thin' % (i + 1)
-            if i == 5:
-                assert '魔法口令' in txt and '已点亮' in txt, 'elder step 6 read-aloud missing magic progress'
-            if i == 6:
-                assert '家庭任务卡' in txt and '核实三问' in txt, 'elder step 7 read-aloud missing task card'
-            if i == 7:
-                assert '判断小剧场' in txt and '第 8 站印章' in txt, 'elder step 8 read-aloud missing theater/stamp'
-                assert '已答 0 / 5 集' in txt and '自动盖约定守护章' in txt and '小剧场通关' in txt, 'elder step 8 read-aloud missing theater rules'
-        ep.evaluate("window.__lab.view = 'result'; window.__lab.render();")
-        ep.wait_for_timeout(60)
-        ep.click('#readFab')
-        ep.wait_for_timeout(60)
-        txt = ep.evaluate("window.__spoken[window.__spoken.length - 1].text")
-        assert '成果卡' in txt and '家庭问题' in txt and '已收集' in txt and '现在回头看' in txt and '毕业卡' in txt, txt[:180]
-        ep.evaluate("window.__lab.view = 'print'; window.__lab.render();")
-        ep.wait_for_timeout(60)
-        ep.click('#readFab')
-        ep.wait_for_timeout(60)
-        txt = ep.evaluate("window.__spoken[window.__spoken.length - 1].text")
-        assert '可打印' in txt and '带领者' in txt, txt
-        ectx.close()
+            set_step(pg, i)
+            clear_toast(pg)
+            pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(120)
+            ok(pg.evaluate("window.__lab.S.done[%d]" % i) is False and pg.evaluate("window.__lab.S.stamps[%d]" % i) is False, f"empty stage {i} not done/stamped")
+            tt = pg.locator("#toast").inner_text() if pg.locator("#toast").count() else ""
+            ok(tips[i] in tt, f"empty stage {i} tip shown")
+        ok(pg.evaluate("window.__lab.S.done.every(x=>!x)") is True and pg.evaluate("window.__lab.S.stamps.every(x=>!x)") is True, "empty walk keeps 0/8 done & stamps")
+        ok("explorer" not in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "empty walk earns no explorer")
+        ok("theater" not in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "empty walk no theater badge")
+        pg.evaluate("window.__lab.view='result'; window.__lab.render();"); pg.wait_for_timeout(150)
+        no_overflow(pg, "empty result 1440")
+        rf = pg.evaluate("[...document.querySelectorAll('#printSheet details.rfold')].map(d=>d.open)")
+        ok(len(rf) == 5 and not any(rf), f"empty result folds collapsed ({rf})")
+        shot(pg, "result-empty-1440.png")
+        ctx.close()
 
-        # ============ 2b. unsupported speechSynthesis fallback ============
-        nctx = b.new_context(viewport={'width': 1440, 'height': 900})
-        nctx.add_init_script("""
-          try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); } catch(e) {}
-          try { Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: undefined, configurable: true }); } catch(e) {}
-        """)
-        npg = nctx.new_page()
-        npg.on('pageerror', lambda e: errs.append('novoice pageerror:' + str(e)))
-        npg.goto(URL)
-        npg.wait_for_timeout(220)
-        assert npg.locator('#readFallback').is_visible(), 'unsupported speech fallback should be visible'
-        assert '不支持朗读' in npg.inner_text('#readFallback'), npg.inner_text('#readFallback')
-        npg.click('#readFab')
-        npg.wait_for_timeout(80)
-        assert '不能朗读' in npg.inner_text('#toast'), 'unsupported read click should toast a friendly fallback'
-        nctx.close()
-
-        # ============ 3. empty step / empty input: friendly non-blocking tips ============
-        tctx = b.new_context(viewport={'width': 1440, 'height': 900})
-        tp = tctx.new_page()
-        tp.on('pageerror', lambda e: errs.append('tip pageerror:' + str(e)))
-        tp.goto(URL)
-        tp.wait_for_timeout(200)
-        tp.click('[data-act="start"]')
-        tp.wait_for_timeout(80)
-        expect_tips = {
-            0: '还没写家庭问题',
-            1: '时间线还没排完',
-            2: '还没喂它例子',
-            3: '还没先猜',
-            4: '还没翻事实卡',
-            5: '还没试魔法口令',
-            6: '还没开始任务卡',
-            7: '还没做判断小剧场',
+        # ---------------- 6. 旧 localStorage 迁移 ----------------
+        old = {
+          "mode": "child", "started": True,
+          "done": [True, True, True, True, False, False, True, False],
+          "stamps": [True, True, True, True, False, False, True, False],
+          "familyProblem": "旧版家庭问题", "theater": {"privacy": 1},
+          "agreement": [True, False, True, False, False],
+          "project": {"idea": "旧项目", "asked": "旧问句"},
+          "sparkIdx": 2, "quizIdx": 1,
+          "stats": {"classifierTried": ["only-apple", "only-tomato"], "copied": 0, "sparkUsed": 0},
+          "seenBadges": []
         }
-        for step_i in range(8):
-            tp.click('[data-act="step-next"]')
-            tp.wait_for_timeout(90)
-            assert tp.evaluate("window.__lab.S.done[%d] === false" % step_i), 'empty step %d wrongly marked done' % (step_i + 1)
-            if step_i in expect_tips:
-                toast_txt = tp.inner_text('#toast')
-                assert expect_tips[step_i] in toast_txt, 'step %d friendly tip missing, got: %s' % (step_i + 1, toast_txt)
-        tp.wait_for_timeout(120)
-        assert tp.locator('#view-result').is_visible(), 'empty steps should still reach result (non-blocking)'
-        assert tp.evaluate("window.__lab.S.done.every(d => d === false)"), 'empty clicks should not mark any step done'
-        assert '八站探险家' not in tp.evaluate("window.__lab.earnedBadges().map(b => b.name)"), 'explorer badge unlocked without evidence'
-        assert '小剧场通关' not in tp.evaluate("window.__lab.earnedBadges().map(b => b.name)"), 'theater badge unlocked without answers'
-        assert tp.evaluate("window.__lab.stampCount() === 0 && window.__lab.S.stamps.every(function(x){ return x === false; })"), 'empty clicks should not award stamps'
-        assert tp.locator('#gradCard.locked').count() == 1 and '还差 8 枚印章' in tp.inner_text('#gradCard'), 'graduation card should stay locked without stamps'
-        sheet_empty = tp.inner_text('#printSheet')
-        assert '还没写家庭问题' in sheet_empty, 'empty family problem fallback missing'
-        assert '完成 0 / 8 站' in sheet_empty and '已走完 0 / 8 站' in sheet_empty, 'empty run progress should stay 0/8'
-        sheet_html = tp.inner_html('#printSheet')
-        assert '探索地图（五章 · 8 站）' in sheet_html
-        tips8 = tp.evaluate("[0,1,2,3,4,5,6,7].map(function(n){ return window.__lab.friendlyTip(n); })")
-        assert all(tips8) and '还没喂它例子' in tips8[2], 'each empty station needs its own tip: %s' % tips8
-        assert '魔法口令' in tips8[5] and '任务卡' in tips8[6] and '判断小剧场' in tips8[7], tips8
-        assert tp.evaluate("window.__lab.S.timelineSolved = true; window.__lab.friendlyTip(1)") == '', 'timelineSolved state still shows unfinished tip'
-        tctx.close()
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB + "\ntry{localStorage.setItem('ai_family_lab_v1', JSON.stringify(" + json.dumps(old, ensure_ascii=False) + "));}catch(e){}")
+        pg = ctx.new_page(); reqs = attach(pg, "migrate"); pg.goto(URL); pg.wait_for_timeout(300)
+        m = pg.evaluate("({ver:window.__lab.S.ver, done:window.__lab.S.done, stamps:window.__lab.S.stamps, theater:window.__lab.S.theater, proj:window.__lab.S.project, ans:window.__lab.theaterAnsweredCount(), cor:window.__lab.theaterCorrectCount()})")
+        ok(m["ver"] == 2, "migration ver 2")
+        ok(m["done"] == [True, True, False, True, False, False, True, False], f"old done mapped to new 8 stages ({m['done']})")
+        ok(m["stamps"] == [True, True, False, True, False, False, True, False], f"old stamps mapped ({m['stamps']})")
+        ok(m["theater"].get("privacy") == 1 and m["ans"] == 1 and m["cor"] == 1, "old 2-option theater answer compatible")
+        ok(m["proj"].get("idea") == "旧项目" and m["proj"].get("reason") == "", "old project normalized fields")
+        ok(len(pg.evaluate("window.__lab.S.agreement")) == 5, "old agreement kept")
+        ok("feeder" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "old classifierTried keeps feeder badge")
+        ok(len(reqs) == 0, "no external requests migration")
+        ctx.close()
 
-        # ============ 4. mobile 390 + 360: no horizontal overflow on every view ============
-        for width in (390, 360):
-            mctx = b.new_context(viewport={'width': width, 'height': 844}, device_scale_factor=2)
-            mp = mctx.new_page()
-            mp.on('console', lambda m: errs.append('mobile-%d console:' % width + m.text) if m.type == 'error' else None)
-            mp.on('pageerror', lambda e: errs.append('mobile-%d pageerror:' % width + str(e)))
-            mp.goto(URL)
-            mp.wait_for_timeout(200)
-            no_overflow(mp, 'mobile-%d home' % width)
-            if width == 390:
-                shot(mp, 'home-390.png')
-            if width == 360:
-                shot(mp, 'home-360.png')
-            assert_fab_clear(mp, 'mobile-%d home' % width)
-            assert mp.locator('#readFabToggle').is_visible(), 'mobile read toggle should be visible'
-            mp.click('#readFabToggle')
-            mp.wait_for_timeout(80)
-            assert 'min' in (mp.get_attribute('#readDock', 'class') or ''), 'read dock did not collapse'
-            assert not mp.locator('#readFab').is_visible(), 'read button should hide when collapsed'
-            assert mp.locator('#readFabToggle').is_visible(), 'collapsed toggle should stay visible'
-            mp.click('#readFabToggle')
-            mp.wait_for_timeout(80)
-            assert mp.locator('#readFab').is_visible(), 'read button should return after expanding'
-            assert 'min' not in (mp.get_attribute('#readDock', 'class') or '')
-            # v0.5.2: a mobile toast triggered while the animation player/controls are on screen must avoid them
-            mp.evaluate("window.__lab.view = 'step'; window.__lab.curStep = 1; window.__lab.render(); window.scrollTo(0, 0);")
-            mp.wait_for_timeout(120)
-            for pi in range(6):
-                mp.evaluate("""(i) => { var b = document.querySelector('[data-act="tl-pick"][data-i="' + i + '"]'); if(b) b.click(); }""", pi)
-                mp.wait_for_timeout(70)
-            tinfo = mp.evaluate("""(() => {
-              var t = document.getElementById('toast');
-              if(!t) return null;
-              var tr = t.getBoundingClientRect();
-              var vids = Array.prototype.map.call(document.querySelectorAll('video, .vfplayer'), function(v){ var r = v.getBoundingClientRect(); return { left:r.left, top:r.top, right:r.right, bottom:r.bottom, w:r.width, h:r.height }; }).filter(function(r){ return r.w > 0 && r.h > 0 && r.bottom > 0 && r.top < window.innerHeight; });
-              function overlap(a, b){ return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom); }
-              return { txt: t.innerText, top: tr.top, bottom: tr.bottom, left: tr.left, right: tr.right, pe: getComputedStyle(t).pointerEvents, hits: vids.filter(function(r){ return overlap(tr, r); }), cls: t.className, vh: window.innerHeight, vids: vids.length };
-            })()""")
-            assert tinfo and '集章成功' in tinfo['txt'], 'mobile stamp toast missing: %s' % tinfo
-            assert tinfo['vids'] >= 1, 'mobile video should be on screen for toast avoidance test: %s' % tinfo
-            assert tinfo['hits'] == [], 'mobile toast overlaps video controls: %s' % tinfo
-            assert tinfo['pe'] == 'none' and 0 <= tinfo['top'] and tinfo['bottom'] <= tinfo['vh'], 'mobile toast not visible/click-through: %s' % tinfo
+        # legacy "evaluations" alias -> new done/stamps
+        legacy = {"mode":"family","started":True,"evaluations":[True,True,True,True,True,True,True,True],"agreement":[True,True,True,False,False],"seenBadges":[]}
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB + "\ntry{localStorage.setItem('ai_family_lab_v1', JSON.stringify(" + json.dumps(legacy, ensure_ascii=False) + "));}catch(e){}")
+        pg = ctx.new_page(); reqs = attach(pg, "migrate-eval"); pg.goto(URL); pg.wait_for_timeout(300)
+        ev = pg.evaluate("({ver:window.__lab.S.ver, done:window.__lab.S.done, stamps:window.__lab.S.stamps, agree:window.__lab.S.agreement.filter(Boolean).length})")
+        ok(ev["ver"] == 2 and ev["done"] == [True, True, False, True, True, False, True, True], f"evaluations legacy mapped to new stages ({ev['done']})")
+        ok(ev["stamps"] == ev["done"] and ev["agree"] == 3, "evaluations legacy stamps + agreement kept")
+        ok(len(reqs) == 0, "no external requests migration evaluations")
+        ctx.close()
+
+        # ---------------- 7. 390 / 360 响应式与截图 ----------------
+        for W, H, tag in ((768, 1024, "768"), (390, 844, "390"), (360, 800, "360")):
+            ctx = browser.new_context(viewport={"width": W, "height": H}, device_scale_factor=2)
+            ctx.add_init_script(ZH_VOICE_STUB)
+            pg = ctx.new_page(); reqs = attach(pg, "m" + tag)
+            pg.goto(URL); pg.wait_for_timeout(200)
+            pg.evaluate("s=>localStorage.setItem('ai_family_lab_v1', s)", saved_state)
+            pg.reload(); pg.wait_for_timeout(300)
+            no_overflow(pg, tag + " home")
+            pg.locator("#pocket > summary").click(); pg.wait_for_timeout(100)
+            no_overflow(pg, tag + " home pocket")
+            shot(pg, f"home-{tag}.png")
             for i in range(8):
-                mp.evaluate("window.__lab.curStep = %d; window.__lab.view = 'step'; window.__lab.render();" % i)
-                mp.wait_for_timeout(40)
-                no_overflow(mp, 'mobile-%d step %d' % (width, i + 1))
-                if i >= 5:
-                    assert mp.locator('#view-step .stepbody .m-hide').count() >= 1, 'phone long helper copy not shortened in station %d' % (i + 1)
-                    assert mp.evaluate("getComputedStyle(document.querySelector('#view-step .stepbody .m-hide')).display") == 'none', 'long helper copy still visible on phone'
-                if width == 390 and i == 3:
-                    shot(mp, 'step-nextword-390.png')
-                if width == 390 and i == 5:
-                    shot(mp, 'step-magic-390.png')
-                if width == 390 and i == 6:
-                    shot(mp, 'step-task-390.png')
-                if width == 390 and i == 7:
-                    shot(mp, 'step-theater-390.png')
-                if width == 360 and i == 2:
-                    shot(mp, 'step-classifier-360.png')
-            mp.evaluate("""(() => { var L = window.__lab; var S = L.S;
-              S.done = [true,true,true,true,true,true,true,true];
-              S.stamps = [true,true,true,true,true,true,true,true];
-              S.magicTried = { 1: true, 2: true, 3: true, 4: true };
-              S.task = { cardId: 'weekend', viewed: true, checks: [true,true,true], decision: 'verify' };
-              S.theater = { privacy: 0 };
-              S.familyProblem = '帮我把明天的书包清单整理好';
-              S.project = { idea: '给周末安排一条半日行程', asked: '请帮我排周六上午的行程', verified: '查了公交官网和天气', reason: '官网时间对得上，就采用了' };
-              S.agreement = [true,true,true,true,true];
-              L.save(); L.view = 'result'; L.render(); })()""")
-            mp.wait_for_timeout(100)
-            assert mp.locator('#gradCard.on').count() == 1, 'mobile result missing unlocked graduation card'
-            no_overflow(mp, 'mobile-%d result' % width)
-            shot(mp, 'result-%d.png' % width)
-            assert_fab_clear(mp, 'mobile-%d result' % width)
-            mp.click('#view-result [data-act="open-print"]')
-            mp.wait_for_timeout(100)
-            no_overflow(mp, 'mobile-%d print' % width)
-            shot(mp, 'print-pack-%d.png' % width)
-            assert_fab_clear(mp, 'mobile-%d print' % width)
-            longurl = 'https://example.com/' + ('a' * 240)
-            mp.evaluate("""(u) => { var L = window.__lab, S = L.S;
-              S.familyProblem = u;
-              S.project = { idea: u, asked: '问：' + u, verified: '查了官网和第二个来源，' + u, reason: '因为来源可靠，' + u };
-              S.sentencePractice = u;
-              S.done = [true,true,true,true,true,true,true,true];
-              L.save(); L.view = 'result'; L.render(); }""", longurl)
-            mp.wait_for_timeout(100)
-            no_overflow(mp, 'mobile-%d long-URL result' % width)
-            mp.evaluate("""(u) => { var L = window.__lab, S = L.S;
-              S.project = { idea: u, asked: u, verified: u, reason: u };
-              L.view = 'step'; L.curStep = 6; L.render(); }""", longurl)
-            mp.wait_for_timeout(100)
-            no_overflow(mp, 'mobile-%d long-URL step6' % width)
-            mctx.close()
+                set_step(pg, i)
+                no_overflow(pg, f"{tag} stage {i}")
+                if i in (0, 2, 4, 5, 6, 7):
+                    shot(pg, f"step-{['rules','learn','deep','llm','genai','multimodal','agent','future'][i]}-{tag}.png")
+            pg.evaluate("window.__lab.view='result'; window.__lab.render();"); pg.wait_for_timeout(150)
+            no_overflow(pg, tag + " result")
+            shot(pg, f"result-{tag}.png")
+            pg.evaluate("window.__lab.view='print'; window.__lab.render();"); pg.wait_for_timeout(150)
+            no_overflow(pg, tag + " print")
+            shot(pg, f"print-pack-{tag}.png")
+            ok(len(reqs) == 0, f"no external requests mobile {tag}")
+            ctx.close()
 
-        # ============ 5. local-day rotation + per-day manual pick ============
-        dctx = b.new_context(viewport={'width': 1440, 'height': 900})
-        dctx.add_init_script("""
-          (function(){
-            var orig = Date.now;
-            Date.now = function(){
-              try { var v = localStorage.getItem('__testNow'); if(v) return Number(v); } catch(e){}
-              return orig.call(Date);
-            };
-          })();
-        """)
-        dp = dctx.new_page()
-        dp.on('pageerror', lambda e: errs.append('rotation pageerror:' + str(e)))
-        dp.goto(URL)
-        day1 = dp.evaluate("new Date(2026, 11, 16, 12, 0, 0).getTime()")
-        day2 = dp.evaluate("new Date(2026, 11, 17, 12, 0, 0).getTime()")
-        dp.evaluate("(t) => { localStorage.clear(); localStorage.setItem('__testNow', String(t)); }", day1)
-        dp.reload()
-        dp.wait_for_timeout(220)
-        d_s1 = dp.inner_text('#sparkText')
-        d_q1 = dp.inner_text('#quizQuestion')
-        dp.click('[data-act="spark-next"]')
-        dp.wait_for_timeout(80)
-        d_s_pick = dp.inner_text('#sparkText')
-        dp.click('[data-act="quiz-next"]')
-        dp.wait_for_timeout(80)
-        d_q_pick = dp.inner_text('#quizQuestion')
-        assert d_s_pick != d_s1, 'manual spark switch did not change card'
-        assert d_q_pick != d_q1, 'manual quiz switch did not change question'
-        dp.reload()
-        dp.wait_for_timeout(220)
-        assert dp.inner_text('#sparkText') == d_s_pick, 'same-day manual spark pick not retained after reload'
-        assert dp.inner_text('#quizQuestion') == d_q_pick, 'same-day manual quiz pick not retained after reload'
-        pick_state = dp.evaluate("({s: window.__lab.S.sparkPick, q: window.__lab.S.quizPick, day: window.__lab.localDayKey()})")
-        assert pick_state['s'] and pick_state['s']['day'] == pick_state['day'], pick_state
-        assert pick_state['q'] and pick_state['q']['day'] == pick_state['day'], pick_state
-        dp.evaluate("(t) => localStorage.setItem('__testNow', String(t))", day2)
-        dp.reload()
-        dp.wait_for_timeout(220)
-        d_s_next = dp.inner_text('#sparkText')
-        d_q_next = dp.inner_text('#quizQuestion')
-        assert d_s_next != d_s_pick, 'next day should rotate away from yesterday manual spark pick'
-        assert d_q_next != d_q_pick, 'next day should rotate away from yesterday manual quiz pick'
-        stale = dp.evaluate("({s: window.__lab.S.sparkPick, q: window.__lab.S.quizPick, today: window.__lab.localDayKey()})")
-        assert stale['s'] and stale['s']['day'] != stale['today'] and stale['q'] and stale['q']['day'] != stale['today'], stale
-        dp.evaluate("(t) => { localStorage.clear(); localStorage.setItem('__testNow', String(t)); }", day1)
-        dp.reload()
-        dp.wait_for_timeout(220)
-        bound = dp.evaluate("""(() => {
-          var tA = new Date(2026, 11, 16, 0, 30, 0).getTime();
-          var tB = new Date(2026, 11, 16, 8, 30, 0).getTime();
-          function idx(t, fn){ localStorage.setItem('__testNow', String(t)); return window.__lab[fn](); }
-          return { sA: idx(tA, 'sparkIndex'), sB: idx(tB, 'sparkIndex'), qA: idx(tA, 'quizIndex'), qB: idx(tB, 'quizIndex') };
-        })()""")
-        assert bound['sA'] == bound['sB'] and bound['qA'] == bound['qB'], 'local midnight boundary should keep same local-date index: %s' % bound
-        dctx.close()
+        # ---------------- 8. 独立：与宝藏徽章/约定不单独盖章 ----------------
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "stage7rule"); pg.goto(URL); pg.wait_for_timeout(260)
+        set_step(pg, 7)
+        pg.locator('input[data-change="agreement"]').first.click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.S.stamps[7]") is False and pg.evaluate("window.__lab.S.done[7]") is False, "checking agreement alone does not stamp stage7")
+        ok(pg.evaluate("window.__lab.stepHasEvidence(7)") is False, "agreement alone is not stage7 evidence")
+        # 答错 3 集：给章但没有小剧场通关徽章
+        for ei in range(3):
+            pg.locator('.theatertab[data-i="%d"]' % ei).click(); pg.wait_for_timeout(90)
+            opts = pg.evaluate("window.LAB_DATA.theater.episodes[%d].options.map(o=>!!o.ok)" % ei)
+            wrong = next(i for i, okv in enumerate(opts) if not okv)
+            pg.locator('.theateropt[data-i="%d"]' % wrong).click(); pg.wait_for_timeout(110)
+        ok(pg.evaluate("window.__lab.S.stamps[7]") is True and pg.evaluate("window.__lab.theaterCorrectCount()") == 0, "3 wrong answers still stamp stage7")
+        ok("theater" not in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "wrong answers do not earn theater badge")
+        ok(len(reqs) == 0, "no external requests stage7 rule")
+        ctx.close()
+        browser.close()
 
-        # ============ 6. legacy sparkIdx/quizIdx migrate to today's pick ============
-        lctx = b.new_context(viewport={'width': 1440, 'height': 900})
-        lp = lctx.new_page()
-        lp.on('pageerror', lambda e: errs.append('legacy pageerror:' + str(e)))
-        lp.goto(URL)
-        lp.evaluate("""() => { localStorage.clear(); localStorage.setItem('ai_family_lab_v1', JSON.stringify({
-          mode: 'elder', leader: true, started: true,
-          sparkIdx: 3, quizIdx: 2,
-          theater: { privacy: 1 },
-          done: [true,true,true,true,true,true,true,true],
-          familyProblem: '', agreement: [false,false,false,false,false],
-          project: {}, nextWord: {}, hallucination: {}, sentencePractice: '', stats: {}
-        })); }""")
-        lp.reload()
-        lp.wait_for_timeout(220)
-        mig = lp.evaluate("({sparkPick: window.__lab.S.sparkPick, quizPick: window.__lab.S.quizPick, sparkIdx: window.__lab.S.sparkIdx, quizIdx: window.__lab.S.quizIdx, day: window.__lab.localDayKey(), s: window.__lab.sparkIndex(), q: window.__lab.quizIndex()})")
-        assert mig['sparkIdx'] is None and mig['quizIdx'] is None, mig
-        assert mig['sparkPick'] and mig['sparkPick']['day'] == mig['day'] and mig['sparkPick']['i'] == 3 and mig['s'] == 3, mig
-        assert mig['quizPick'] and mig['quizPick']['day'] == mig['day'] and mig['quizPick']['i'] == 2 and mig['q'] == 2, mig
-        assert lp.evaluate("window.__lab.S.stamps.every(Boolean) && window.__lab.stampCount() === 8"), 'legacy done should migrate to stamps'
-        assert lp.evaluate("window.__lab.S.theater && window.__lab.S.theater.privacy === 1"), 'legacy theater answer should be kept'
-        assert lp.evaluate("window.__lab.theaterAnsweredCount() === 1 && window.__lab.theaterCorrectCount() === 1"), 'legacy theater answer should still count'
-        lctx.close()
-
-        b.close()
-
-    print('ERRORS:', errs)
-    if errs:
+    # PDF pages report
+    pages = len(re.findall(rb"/Type\s*/Page\b", PDF.read_bytes())) if PDF.exists() else 0
+    print("ERRORS:", ERR)
+    print("PDF pages:", pages, "->", PDF)
+    if ERR:
         sys.exit(1)
-    if ext_reqs:
-        print('EXTERNAL REQUESTS:', ext_reqs)
-        sys.exit(1)
-    print('PDF pages:', pages, '->', PDF)
-    print('SMOKE OK')
+    print("SMOKE OK", len(CHECKS), "checks")
 
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

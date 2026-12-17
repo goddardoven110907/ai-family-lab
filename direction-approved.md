@@ -61,3 +61,14 @@
 - ③ origin 动画时间轴年份 13→20px；共享字幕引擎 32 字换行、单行带 64px / 两行带 98px、字号 28/25、行距 38px，`wrap_cn` 句末标点不孤立；六条动画全部用新字幕引擎重渲、时长/音轨不变，manifest version=0.5.2、total_bytes=12,906,240；六张联系表目检通过。
 - ④ `mvp/src/body.html` 加内联 data URI SVG favicon + theme-color；冒烟断言浏览器不再请求 `/favicon.ico` 且 data URI 存在。
 - 验证：外层 `build.py` 18,093,319 字符 / 磁盘 18,132,155 字节（6 动画 12.31MB）→ `node --check` 三 JS → `test_smoke.py` ERRORS=[] / PDF pages 4 / SMOKE OK（日志 `mvp/build/final_v052.log`）；截图 23 张刷新；dist sha256 `c3418e1edcbcde6c5b4b9c14b6bcc586aaae3f36cd0bc6def812e493af25bcc9`、PDF sha256 `6bd20ec40645efc938f4923ad389eeaea384ea4109664e508a02009dbbf993c5`。
+
+## 2026-12-17 v0.6 八阶段 / H3 电影感动画 / 减字与双轨（小π → 小迪复核）
+
+- 不回退：粉 #FF8FBF / 紫 #B99CFF / 天蓝 #7FD3FF；8 阶段任意顺序、不规定时长、无 60 分钟与计时器；四入口（全家/孩子/成人/长辈）；长辈 19px/朗读 0.8；无中文语音/不支持朗读兜底；360/390/1440 无横向溢出；console 0 错、无外部请求、离线可跑；保留 4 页 A4 打印卡包、8 印章与 13 徽章（小剧场 5 集全对第 13 枚）、毕业卡；旧 v0.5.x localStorage 自动迁移。
+- ① 页面减字与高级视觉：首页=hero 主视觉（H3 团团/蓝蓝魔法书屋插画）+ 大标题「小AI学问家」+ 一句价值 + 一个 CTA + 8 阶段地图 + 折叠的「探索口袋」（灵感签/每日小侦探/发现册）；每站首屏=阶段号/标题/一句说明/能·还不能/一个主互动；长说明与次级玩法进「展开看说明」；成果卡改毕业证式，未解锁分区默认折叠、已填自动展开（空成果卡首屏高度约 2987→1855px）；隐藏 full 卡面的空白默认折叠，打印仍可展开 4 页。
+- ② 8 个 AI 发展阶段与互动：0 规则时代（时间线 6 卡 + 首页家庭问题/随机问题）；1 机器学习（分类器 5 预设）；2 深度学习（新 deepLearn 3 轮×3 层看特征 + 会看错）；3 大语言模型（猜下一个词 + 六关捉幻觉 + 核实三问）；4 生成式 AI（魔法口令 4 句一次展开 1 张 + 进阶 4 卡折叠 + 复制/朗读/写句子）；5 多模态（新 multimodal 3 轮图+声+字线索，隐私与听错看错）；6 推理与智能体（3 任务卡 + 核实三问/决定 + 9 点子家庭小项目）；7 未来与边界（5 集三选一小剧场 + 5 条约定 + 回看家庭问题）。空步骤不记完成/不盖章，8 站各有不同提示。
+- ③ 8 条 H3 动画：每条 7 镜×3.75s≈26.37s，中文旁白（56 条精简句 ≤16 汉字，VoiceStudio/OmniVoice 声线 D 童声克隆 speed=2.3，24kHz 裁剪后 1.86–3.53s）/烧录字幕/原创轻音乐/音效；preload=none+点击加载/播放、可跳过、首帧海报、VTT 与文字稿；1080p/30 母版在 mvp/v06/anim/out（本地渲染目录 D:/AI/tela/out/v06-final 同步；线上/包内不放母版），Web 版 720p/30 CRF28 外置。
+- ④ 双轨构建：build.py 默认 --video-mode external（dist/index.html 仅内嵌海报/VTT/文字稿，视频在 dist/v06/web/<id>.mp4，8 条总量 ≤45MB）；--video-mode single 才 base64 内嵌且总量 ≤60MB；离线包=dist 目录压缩。
+- ⑤ 训练/验证：`build.py`（默认 external）+ `node --check` 三 JS + `test_smoke.py`（v0.6 八阶段/新玩法/动画/迁移/响度/打印/截图）ERRORS=[] / PDF pages 4 / SMOKE OK；最终数字与截图见本文件下方回填与 README。
+- 最终实测（2026-12-17）：mvp/dist/index.html 1,520,077 字符 / 1,565,344 字节；8 条 Web 视频合计 37.87MB（39,714,751 字节）（rules 4.69MB · learn 4.78MB · deep 4.90MB · llm 5.00MB · genai 4.47MB · multimodal 4.47MB · agent 4.85MB · future 4.72MB）；离线包 dist/ai-family-lab-v06-offline.zip 43,246,694 字节（含 index.html + PDF + v06/web）；test_smoke.py 301 checks 全绿（ERRORS=[] / PDF 4 页 / SMOKE OK），41 张截图；dist sha256 5e5be5b37aabde801f52fe69e0c1cd15b25d9b585d6ba6a509c6555f32587060、PDF sha256 af876c50d0c6a12d46c08f905de5be6e9d47af1d872cc9faf46ad0aa79ea6ed1。
+

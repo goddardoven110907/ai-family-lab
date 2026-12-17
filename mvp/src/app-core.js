@@ -5,6 +5,7 @@
 
   function fresh(){
     return {
+      ver: 2,
       mode: 'family',
       leader: false,
       sparkIdx: null,
@@ -19,6 +20,9 @@
       classifierPreset: D.classifier.presets[0].id,
       nextWord: {},
       hallucination: {},
+      deepAnswers: {},
+      multiAnswers: {},
+      llmTab: 'guess',
       verifyChecked: [false,false,false],
       sentencePractice: '',
       magicTried: {},
@@ -31,23 +35,45 @@
       stats: { classifierTried: [], copied: 0, sparkUsed: 0 },
       seenBadges: [],
       videoSkipped: {},
-      fabMin: false
+      fabMin: false,
+      pocketOpen: false
     };
   }
 
   function load(){
-    var s = fresh();
+    var f = fresh();
     try{
       var raw = localStorage.getItem(KEY);
-      if(!raw) return s;
+      if(!raw) return f;
       var o = JSON.parse(raw);
-      if(!o || typeof o !== 'object') return s;
-      for(var k in s){
-        if(Object.prototype.hasOwnProperty.call(s,k) && Object.prototype.hasOwnProperty.call(o,k)) s[k] = o[k];
+      if(!o || typeof o !== 'object') return f;
+      var s = f;
+      for(var k in f){
+        if(Object.prototype.hasOwnProperty.call(f, k) && Object.prototype.hasOwnProperty.call(o, k)) s[k] = o[k];
       }
-      if(!Array.isArray(s.done) || s.done.length!==8) s.done = fresh().done;
-      if(!Array.isArray(s.agreement) || s.agreement.length!==5) s.agreement = fresh().agreement;
-      if(!Array.isArray(s.classifierFeed) || !s.classifierFeed.length) { s.classifierFeed = fresh().classifierFeed; s.classifierPreset = fresh().classifierPreset; }
+      var oldDone = (Array.isArray(o.done) && o.done.length===8) ? o.done.map(Boolean) : null;
+      var oldStamps = (Array.isArray(o.stamps) && o.stamps.length===8) ? o.stamps.map(Boolean) : null;
+      // legacy archives may carry an "evaluations" array instead of done; keep it as a done/stamp source
+      var oldEvals = (Array.isArray(o.evaluations) && o.evaluations.length===8) ? o.evaluations.map(Boolean) : null;
+      if(o.ver !== 2){
+        // migrate v0.5.x 8 stations to the 8 AI stages
+        var doneSrc = oldDone || oldEvals;
+        if(doneSrc){
+          s.done = [doneSrc[0]||doneSrc[1], doneSrc[2], false, doneSrc[3]||doneSrc[4], doneSrc[5], false, doneSrc[6], doneSrc[7]];
+        } else s.done = f.done.slice();
+        var stampSrc = oldStamps || doneSrc;
+        if(stampSrc){
+          s.stamps = [stampSrc[0]||stampSrc[1], stampSrc[2], false, stampSrc[3]||stampSrc[4], stampSrc[5], false, stampSrc[6], stampSrc[7]];
+        } else s.stamps = s.done.slice();
+      } else {
+        if(!Array.isArray(s.done) || s.done.length!==8) s.done = f.done.slice();
+        if(!Array.isArray(s.stamps) || s.stamps.length!==8) s.stamps = s.done.slice();
+      }
+      s.ver = 2;
+      s.done = s.done.map(Boolean);
+      s.stamps = s.stamps.map(Boolean);
+      if(!Array.isArray(s.agreement) || s.agreement.length!==5) s.agreement = f.agreement.slice();
+      if(!Array.isArray(s.classifierFeed) || !s.classifierFeed.length) { s.classifierFeed = f.classifierFeed.slice(); s.classifierPreset = f.classifierPreset; }
       if(!s.project || typeof s.project!=='object') s.project = fresh().project;
       var p0 = fresh().project;
       for(var pk in p0) if(s.project[pk] == null) s.project[pk] = '';
@@ -59,7 +85,11 @@
       if(!s.magicTried || typeof s.magicTried!=='object' || Array.isArray(s.magicTried)) s.magicTried = {};
       if(!s.theater || typeof s.theater!=='object' || Array.isArray(s.theater)) s.theater = {};
       if(!s.videoSkipped || typeof s.videoSkipped!=='object' || Array.isArray(s.videoSkipped)) s.videoSkipped = {};
+      if(!s.deepAnswers || typeof s.deepAnswers!=='object' || Array.isArray(s.deepAnswers)) s.deepAnswers = {};
+      if(!s.multiAnswers || typeof s.multiAnswers!=='object' || Array.isArray(s.multiAnswers)) s.multiAnswers = {};
+      if(['guess','hall'].indexOf(s.llmTab) < 0) s.llmTab = 'guess';
       if(typeof s.fabMin !== 'boolean') s.fabMin = false;
+      if(typeof s.pocketOpen !== 'boolean') s.pocketOpen = false;
       if(!(s.sparkIdx===null || typeof s.sparkIdx==='number')) s.sparkIdx = null;
       if(!(s.quizIdx===null || typeof s.quizIdx==='number')) s.quizIdx = null;
       var validPick = function(p){ return !!(p && typeof p==='object' && typeof p.day==='string' && typeof p.i==='number' && isFinite(p.i)); };
@@ -84,11 +114,9 @@
       if(typeof s.stats.copied !== 'number') s.stats.copied = 0;
       if(typeof s.stats.sparkUsed !== 'number') s.stats.sparkUsed = 0;
       if(!Array.isArray(s.seenBadges)) s.seenBadges = [];
-      if(Array.isArray(o.stamps) && o.stamps.length===8 && o.stamps.every(function(x){ return typeof x==='boolean'; })) s.stamps = o.stamps.slice();
-      else s.stamps = s.done.map(Boolean);
       if(['family','child','adult','elder'].indexOf(s.mode)<0) s.mode = 'family';
-    }catch(e){ return fresh(); }
-    return s;
+      return s;
+    }catch(e){ return f; }
   }
 
   var S = load();
@@ -116,17 +144,26 @@
 
   var view = 'home';
   var curStep = 0;
-  var temp = { tlSeq:[], tlWrong:0, tlInit:false, hallTab:0, nw:null, theaterIdx:0 };
+  var temp = { tlSeq:[], tlWrong:0, tlInit:false, hallTab:0, nw:null, theaterIdx:0, deepIdx:0, multiIdx:0 };
   var newBadges = [];
   var newStamps = [];
 
   function initTempForStep(n){
-    if(n===1 && !temp.tlInit){ temp.tlSeq = []; temp.tlWrong = 0; temp.tlInit = true; }
+    var total = (D.timelineCards || []).length;
+    if(n===0){
+      if(S.timelineSolved){
+        if(temp.tlSeq.length < total){ temp.tlSeq = []; for(var ti=0; ti<total; ti++) temp.tlSeq.push(ti); }
+      } else if(temp.tlInit !== 'v6'){
+        temp.tlSeq = []; temp.tlWrong = 0; temp.tlInit = 'v6';
+      }
+    }
     if(n===3 && !temp.nw){
       var aud = S.mode === 'family' ? 'child' : S.mode;
       if(!D.nextWord.items[aud]) aud = 'child';
       temp.nw = { aud: aud, itemIdx: 0, sub: 0 };
     }
+    if(n===2 && (temp.deepIdx||0) >= ((D.deepLearn && D.deepLearn.rounds) || []).length) temp.deepIdx = 0;
+    if(n===5 && (temp.multiIdx||0) >= ((D.multimodal && D.multimodal.rounds) || []).length) temp.multiIdx = 0;
     if(temp.theaterIdx >= ((D.theater && D.theater.episodes) || []).length) temp.theaterIdx = 0;
   }
   function stepContent(n){
@@ -185,6 +222,30 @@
     var list = D.badges || [];
     for(var i=0;i<list.length;i++) if(list[i].id === id) return list[i];
     return null;
+  }
+  function deepRounds(){ return (D.deepLearn && D.deepLearn.rounds) || []; }
+  function multiRounds(){ return (D.multimodal && D.multimodal.rounds) || []; }
+  function deepAnsweredCount(s){
+    s = s || S;
+    var rs = deepRounds(), n = 0;
+    rs.forEach(function(r){
+      if(s.deepAnswers && Object.prototype.hasOwnProperty.call(s.deepAnswers, r.id)){
+        var i = s.deepAnswers[r.id];
+        if(typeof i === 'number' && i >= 0 && i < (r.options || []).length) n++;
+      }
+    });
+    return n;
+  }
+  function multiAnsweredCount(s){
+    s = s || S;
+    var rs = multiRounds(), n = 0;
+    rs.forEach(function(r){
+      if(s.multiAnswers && Object.prototype.hasOwnProperty.call(s.multiAnswers, r.id)){
+        var i = s.multiAnswers[r.id];
+        if(typeof i === 'number' && i >= 0 && i < (r.options || []).length) n++;
+      }
+    });
+    return n;
   }
   function badgeChecks(s){
     var proj = s.project || {};
@@ -254,12 +315,12 @@
     var t = s.task || {};
     var p = s.project || {};
     switch(n){
-      case 0: return !!String(s.familyProblem || '').trim();
-      case 1: return !!s.timelineSolved;
-      case 2: return Array.isArray(st.classifierTried) && st.classifierTried.length > 0;
-      case 3: return Object.keys(s.nextWord || {}).some(function(k){ return !!(s.nextWord[k] && s.nextWord[k].choice); });
-      case 4: return Object.keys(s.hallucination || {}).some(function(k){ return !!(s.hallucination[k] && s.hallucination[k].opened); });
-      case 5: return Object.keys(s.magicTried || {}).some(function(k){ return !!s.magicTried[k]; }) || (st.copied || 0) > 0 || !!String(s.sentencePractice || '').trim();
+      case 0: return !!String(s.familyProblem || '').trim() || !!s.timelineSolved;
+      case 1: return Array.isArray(st.classifierTried) && st.classifierTried.length > 0;
+      case 2: return deepAnsweredCount(s) > 0;
+      case 3: return Object.keys(s.nextWord || {}).some(function(k){ return !!(s.nextWord[k] && s.nextWord[k].choice); }) || Object.keys(s.hallucination || {}).some(function(k){ return !!(s.hallucination[k] && s.hallucination[k].opened); });
+      case 4: return Object.keys(s.magicTried || {}).some(function(k){ return !!s.magicTried[k]; }) || (st.copied || 0) > 0 || !!String(s.sentencePractice || '').trim();
+      case 5: return multiAnsweredCount(s) > 0;
       case 6: return !!(t.viewed || (t.checks && t.checks.some(Boolean)) || t.decision) || ['idea','asked','verified','reason'].some(function(k){ return !!String(p[k] || '').trim(); });
       case 7: return theaterAnsweredCount(s) >= 3;
     }
@@ -272,23 +333,22 @@
     var ends = function(v){ return String(v==null?'':v).trim(); };
     switch(n){
       case 0:
-        return ends(s.familyProblem) ? '' : '还没写家庭问题也没关系～先往前逛，随时可以回第 1 站补一句。';
+        return (ends(s.familyProblem) || s.timelineSolved) ? '' : '第 1 站还没写下想请 AI 帮的事也没关系～先往前逛，随时可以回来补一句，或者排对时间线卡也算。';
       case 1:
-        return s.timelineSolved ? '' : '时间线还没排完也没关系～想排了随时回来，先看下一站。';
+        return (Array.isArray(st.classifierTried) && st.classifierTried.length > 0) ? '' : '还没喂它例子也没关系～下次回来挑一组例子，看看它怎么认错、怎么认对。';
       case 2:
-        return (Array.isArray(st.classifierTried) && st.classifierTried.length > 0) ? '' : '还没喂它例子也没关系～下次回来挑几组例子，看看它怎么认错、怎么认对。';
+        return deepAnsweredCount(s) > 0 ? '' : '还没做「层层看特征」也没关系～下次回来点一轮，看看它怎么一层层认。';
       case 3: {
         var guessed = Object.keys(s.nextWord || {}).some(function(k){ return !!(s.nextWord[k] && s.nextWord[k].choice); });
-        return guessed ? '' : '还没先猜也没关系～下次可以点一个词，再对比 AI 给的概率。';
+        var opened = Object.keys(s.hallucination || {}).some(function(k){ return !!(s.hallucination[k] && s.hallucination[k].opened); });
+        return (guessed || opened) ? '' : '还没猜词、也没翻事实卡也没关系～下次回来点一个词，再看它怎么把故事说圆。';
       }
       case 4: {
-        var opened = Object.keys(s.hallucination || {}).some(function(k){ return s.hallucination[k] && s.hallucination[k].opened; });
-        return opened ? '' : '还没翻事实卡也没关系～下次回来看看它怎么把不存在的东西说得像真的。';
-      }
-      case 5: {
         var hasMagic = Object.keys(s.magicTried || {}).some(function(k){ return !!s.magicTried[k]; });
         return (hasMagic || (st.copied || 0) > 0 || ends(s.sentencePractice)) ? '' : '还没试魔法口令也没关系～下次回来念一句，看看预置演示 AI 的回答有什么不一样。';
       }
+      case 5:
+        return multiAnsweredCount(s) > 0 ? '' : '还没答「看图 + 听声 + 读字」也没关系～下次回来点一轮，看看三条线索怎么合起来。';
       case 6: {
         var t = s.task || {};
         var taskAny = !!(t.viewed || (t.checks && t.checks.some(Boolean)) || t.decision);
@@ -298,8 +358,8 @@
       case 7: {
         var nAns = theaterAnsweredCount(s);
         if(nAns >= 3) return '';
-        if(nAns > 0) return '小剧场已答 '+nAns+' 集，再答 '+(3-nAns)+' 集就自动盖约定守护章～不想答也随时可以走。';
-        return '第 8 站还没做判断小剧场～点一集选个答案，答完 3 集就自动盖约定守护章。';
+        if(nAns > 0) return '小剧场已答 '+nAns+' 集，再答 '+(3-nAns)+' 集就自动盖未来约定章～不想答也随时可以走。';
+        return '第 8 站还没做判断小剧场～点一集选个答案，答完 3 集就自动盖未来约定章。';
       }
     }
     return '';
@@ -349,11 +409,11 @@
       return '<div class="videoskipped no-print" data-vid="'+esc(id)+'"><span>🎬 动画「'+esc(v.title)+'」已跳过（'+secs+' 秒）</span><button class="btn small ghost" data-act="show-video" data-vid="'+esc(id)+'">▶ 再看动画</button></div>';
     }
     var h = '<section class="videofeature no-print" data-vid="'+esc(id)+'">';
-    h += '<div class="vfhead"><span class="vfmark">🎬 预置演示动画</span><strong>'+esc(v.title)+'</strong><span class="vfdur">'+secs+' 秒 · 点一下再播放，不自动出声</span></div>';
+    h += '<div class="vfhead"><span class="vfmark">🎬 预置演示动画</span><strong>'+esc(v.title)+'</strong><span class="vfdur">'+secs+' 秒 · 点击才播放</span></div>';
     h += '<div class="vfplayer"><video id="video-'+esc(id)+'" class="vfvideo" controls playsinline preload="none" poster="'+esc(v.poster)+'" data-vid="'+esc(id)+'" aria-label="'+esc(v.title)+'"></video>';
     h += '<div class="vfloading hidden" role="status" aria-live="polite">⏳ 动画加载中…</div>';
     h += '<button class="btn primary vfplay" data-act="play-video" data-vid="'+esc(id)+'">▶ 播放动画</button></div>';
-    h += '<div class="vfactions"><button class="btn small ghost" data-act="skip-video" data-vid="'+esc(id)+'">跳过动画，直接开始</button><span class="vfnote">不强制看完；想再看可以回首页或这里重播。</span>'+(v.vtt ? '<a class="vttdl" download="'+esc(id)+'.vtt" href="'+esc(v.vtt)+'">字幕文件（.vtt）</a>' : '')+'</div>';
+    h += '<div class="vfactions"><button class="btn small ghost" data-act="skip-video" data-vid="'+esc(id)+'">跳过动画，直接开始</button><span class="vfnote">不强制看完，可跳过</span>'+(v.vtt ? '<a class="vttdl" download="'+esc(id)+'.vtt" href="'+esc(v.vtt)+'">字幕文件（.vtt）</a>' : '')+'</div>';
     var tr = v.transcript || [];
     h += '<details class="vftrans"><summary>看文字稿（'+tr.length+' 句）</summary><div class="vftransbody">';
     tr.forEach(function(line){
@@ -364,49 +424,61 @@
     return h;
   }
 
+  function heroArt(){
+    var a = window.LAB_ART || {};
+    if(a.hero) return '<img class="hero6img" src="'+a.hero+'" alt="团团和蓝蓝在魔法书屋里，抬头看八阶段的金色光旋" width="1280" height="720">';
+    return resultHeroSVG();
+  }
+
   function renderHome(){
-    var mode = null;
+    var mode = D.modes[0];
     for(var mi=0; mi<D.modes.length; mi++) if(D.modes[mi].id===S.mode) mode = D.modes[mi];
-    if(!mode) mode = D.modes[0];
     var dc = doneCount();
     var sc = stampCount();
     var primaryAct = (!S.started && dc===0) ? 'start' : 'continue';
     var primaryText = (!S.started && dc===0) ? '开始探索 →' : (dc>=8 ? '再逛一站 →' : '继续探索 →');
     var h = '';
-    h += '<section class="mast">';
-    h += '<div class="mast-main"><div class="eyebrow">像学一门语言一样 · 人和 AI 的第一句话</div>';
-    h += '<h1>家庭 AI <span class="box">实验室</span></h1>';
-    h += '<p class="sub"><span>不考谁懂得多，也不赶时间：全家一起做四个小实验——</span>喂它例子、猜下一个词、捉幻觉、把话说清楚。从起源到未来，带走一张家庭 AI 约定。</p>';
-    h += '<div class="nowmode"><strong>当前入口：'+esc(mode.name)+'</strong> · '+esc(mode.desc)+'</div>';
-    h += '<div class="mast-actions"><button class="btn primary big" data-act="'+primaryAct+'">'+primaryText+'</button>';
-    h += '<button class="btn ghost big" data-act="jump-step" data-i="3">先玩猜词实验</button>';
-    h += '<button class="btn ghost big" data-act="goto-result">看成果卡</button>';
-    h += '<button class="btn ghost big" data-act="open-print">🖨 打印卡包</button></div>';
+    h += '<section class="hero6">';
+    h += '<div class="hero6copy"><span class="eyebrow">团团和蓝蓝的 AI 成长故事</span>';
+    h += '<h1>小AI<span class="box">学问家</span></h1>';
+    h += '<p class="hero6lead">不考谁懂得多，也不赶时间：一家人在 8 个 AI 阶段边玩边弄懂它。</p>';
+    h += '<p class="hero6sub">每个阶段 1 段动画 + 1 个小实验 · 离线可玩 · 可打印 · 零注册</p>';
+    h += '<div class="hero6cta"><button class="btn primary big" data-act="'+primaryAct+'">'+primaryText+'</button></div>';
+    h += '<p class="hero6links"><button class="linkbtn" data-act="open-print">🖨 打印卡包</button><span aria-hidden="true">·</span><button class="linkbtn" data-act="goto-result">看成果卡 / 毕业卡</button></p>';
+    h += '<p class="hero6mode">当前入口：<strong>'+esc(mode.name)+'</strong> · '+esc(mode.desc)+'</p>';
     h += '</div>';
-    h += '<aside class="issue-box"><div class="big">∞<small style="font-size:16px"> 不赶时间</small></div><div class="small">8 个探索站 · 4 个实验<br>孩子操作 / 家长记录 / 长辈核查</div><div class="bar"></div><div class="small" style="margin-top:8px">0 注册 · 离线可玩 · 可打印</div></aside>';
+    h += '<div class="hero6art">'+heroArt()+'<span class="hero6badge">8 阶段 · 8 印章</span></div>';
     h += '</section>';
 
-    h += videoFeature('overview');
-
-    h += '<section class="panel route"><div class="rowhead"><div class="panel-title">探索地图 · 从哪一站开始都行</div><span class="tag">已完成 '+dc+' / 8 站 · 已集 '+sc+' / 8 枚印章</span></div><div class="timeline">';
+    h += '<section class="panel stagemapsec"><div class="rowhead"><div class="panel-title">🗺 8 个阶段 · 从哪一站开始都行</div><span class="tag">已完成 '+dc+' / 8 站 · 已集 <strong id="homeStampN">'+sc+'</strong> / 8 枚印章</span></div>';
+    h += '<div class="stagemap">';
     for(var i=0; i<D.route60.length; i++){
       var r = D.route60[i];
       var stp = stampByStation(i);
       var got = !!S.stamps[i];
-      h += '<button class="step'+(S.done[i]?' done':'')+'" data-act="jump-step" data-i="'+i+'"><span class="t">第 '+(i+1)+' 站</span><span class="ch">'+esc(r.chapter||'')+'</span><span class="n">'+esc(r.title)+'</span><span class="a">'+esc(r.action)+'</span>'+(stp?'<span class="stampmark'+(got?' on':'')+'">'+esc(stp.icon)+(got?' 已盖章':' 待集章')+' · '+esc(stp.name)+'</span>':'')+(S.done[i]?'<span class="okmark">✓ 完成</span>':'')+'</button>';
+      h += '<button class="stagecard'+(got?' stamped':'')+(S.done[i]?' done':'')+'" data-act="jump-step" data-i="'+i+'" aria-label="第 '+(i+1)+' 站 '+esc(r.short||r.title)+'">';
+      h += '<span class="scno">0'+(i+1)+'</span><span class="scicon" aria-hidden="true">'+(stp?esc(stp.icon):'✦')+'</span>';
+      h += '<strong class="sctitle">'+esc(r.short || r.title)+'</strong>';
+      h += '<span class="sctag">'+esc(r.tagline||r.action||'')+'</span>';
+      h += '<span class="scstate">'+(got?'🎖 已盖章':(S.done[i]?'✓ 已走完':'待探索'))+'</span></button>';
     }
-    h += '</div><div class="line-box">不用从第一站开始，也不用一次走完：挑一个现在想玩的，停在哪都算数；下次回来接着玩。每站完成小活动自动集一枚印章，集满 8 枚解锁毕业卡（在成果卡里）。跟着五章走也行——第一章起源、第二章它怎么学、第三章怎么说话、第四章会犯错与边界、第五章未来相处。</div></section>';
+    h += '</div><p class="homeline">任意顺序 · 不用赶完 · 每站完成小活动自动盖章，集满 8 枚解锁毕业卡。</p></section>';
 
-    var sparks = sparkItems();
+    var sparkN = sparkItems().length;
     var si = sparkIndex();
-    h += '<section class="panel spark"><div class="rowhead"><div class="panel-title">✨ 灵感签 · 今天想试哪一件？</div><span class="tag">第 '+(si+1)+' / '+sparks.length+' 签</span></div>';
+    var sparks = sparkItems();
+    var Q = quizItems();
+    var qi = Q.length ? quizIndex() : 0;
+    var earned = earnedBadgeList(S);
+    var earnedIds = earned.map(function(b){ return b.id; });
+    var badgeList = D.badges || [];
+    h += '<details class="pocket panel" id="pocket"'+(S.pocketOpen?' open':'')+'><summary>🎒 探索口袋 <span class="pocketmeta">灵感签 · 每日小侦探 · 发现册（已收集 '+earned.length+' / '+badgeList.length+' 徽章 · '+sc+' / 8 印章）</span></summary><div class="pocketbody">';
+    h += '<section class="panel spark"><div class="rowhead"><div class="panel-title">✨ 灵感签 · 今天想试哪一件？</div><span class="tag">第 '+(si+1)+' / '+sparkN+' 签</span></div>';
     h += '<div class="sparktext" id="sparkText">'+esc(sparks[si])+'</div>';
     h += '<div class="spark-actions"><button class="btn ghost small" data-act="spark-next" data-i="'+si+'">换一张灵感签</button><button class="btn primary small" data-act="spark-use" data-spark="'+esc(sparks[si])+'">就试这个，放进家庭小项目 →</button></div>';
-    h += '<p class="small" style="margin-top:8px">灵感签共 '+sparks.length+' 张，每天自动换一张，也可以点「换一张」；没有真 AI 也能先用句型卡和家人玩。</p></section>';
+    h += '<p class="small" style="margin-top:8px">灵感签共 '+sparkN+' 张，每天自动换一张，也可以点「换一张」；没有真 AI 也能先用句型卡和家人玩。</p></section>';
 
-    var Q = quizItems();
     if(Q.length){
-      var qi = quizIndex();
       var q = Q[qi];
       var answered = Object.prototype.hasOwnProperty.call(S.quizAnswers || {}, q.id);
       var ans = answered ? S.quizAnswers[q.id] : null;
@@ -430,9 +502,6 @@
       h += '<p class="small" style="margin-top:8px">每天会换一题，也可以点「换一题」多答几道；答对就收一枚「今日小侦探」徽章。</p></section>';
     }
 
-    var earned = earnedBadgeList(S);
-    var earnedIds = earned.map(function(b){ return b.id; });
-    var badgeList = D.badges || [];
     h += '<section class="panel collection" id="collection"><div class="rowhead"><div class="panel-title">🎒 我的发现册 · 慢慢收集</div><span class="tag">已获得 <strong id="badgeCount">'+earned.length+'</strong> / '+badgeList.length+' 枚</span></div>';
     h += '<p class="small">每玩一点就收一枚徽章，进度只存在这台设备上；没亮的徽章以后随时回来解锁。</p>';
     h += '<div id="stampTrack"><div class="rowhead"><h3>🎖 探索印章</h3><span class="tag">已集 <strong id="stampCount">'+sc+'</strong> / 8 枚</span></div><div class="stampgrid">';
@@ -450,12 +519,13 @@
     });
     h += '</div></section>';
 
-    h += '<section class="bottom3">';
+    h += '<details class="morefold rolefold"><summary>三种角色怎么分工？</summary><div class="bottom3">';
     for(var j=0; j<D.roles.length; j++){
       var ro = D.roles[j];
       h += '<div class="mini"><span class="mtag">角色 '+(j+1)+'</span><h3>'+esc(ro.name)+' · '+esc(ro.role)+'</h3><p>'+esc(ro.task)+'</p></div>';
     }
-    h += '</section>';
+    h += '</div></details>';
+    h += '</div></details>';
     $('#view-home').innerHTML = h;
   }
 
@@ -472,21 +542,30 @@
     var step = D.route60[curStep] || D.route60[0];
     var stp = stampByStation(curStep);
     var stOn = !!S.stamps[curStep];
+    var vidMap = {0:'rules',1:'learn',2:'deep',3:'llm',4:'genai',5:'multimodal',6:'agent',7:'future'};
+    var vid = vidMap[curStep];
     var h = '';
+    h += '<div class="stepbar6">';
+    h += '<button class="btn ghost small" data-act="go-home">← 首页</button>';
     h += '<div class="stepper">';
     for(var i=0;i<D.route60.length;i++){
       h += '<button class="dotbtn'+(i===curStep?' cur':'')+(S.done[i]?' done':'')+'" data-act="jump-step" data-i="'+i+'" aria-label="第 '+(i+1)+' 站 '+esc(D.route60[i].title)+'">'+(i+1)+'</button>';
     }
     h += '</div>';
-    h += '<div class="stephead"><button class="btn ghost small" data-act="go-home">← 首页</button>';
-    h += '<div><span class="timechip">第 '+(curStep+1)+' / 8 站 · 不用按顺序</span><span class="chapterchip">'+esc(step.chapter||'')+'</span><h2>'+esc(step.title)+'</h2></div>';
-    h += '<button class="btn ghost small" data-act="toggle-leader">带领者模式：'+(S.leader?'开':'关')+'</button></div>';
+    h += '<button class="btn ghost small" data-act="toggle-leader">带领者：'+(S.leader?'开':'关')+'</button></div>';
+    h += '<header class="stephead stagehead6">';
+    h += '<div class="stagekicker"><span class="timechip stagenum">第 '+(curStep+1)+' / 8 站 · 不用按顺序</span><span class="chapterchip">'+esc(step.chapter||'')+'</span><span class="erachip">'+esc(step.era||'')+'</span></div>';
+    h += '<h2>'+esc(step.title)+'</h2>';
+    h += '<p class="stagelead">'+esc(step.sub||step.line||'')+'</p>';
+    h += '</header>';
+    h += videoFeature(vid);
+    h += '<div class="stagefacts"><div class="stagecan"><div class="can"><strong>✓ 能做到</strong><span>'+esc(step.can||'')+'</span></div><div class="cant"><strong>✗ 还做不到</strong><span>'+esc(step.cant||'')+'</span></div></div>';
     if(stp){
       h += '<div class="stampbar'+(stOn?' on':'')+'" data-station="'+curStep+'"><span class="stampicon">'+esc(stOn?stp.icon:'🎯')+'</span><div><strong>第 '+(curStep+1)+' 站印章 · '+esc(stp.name)+'</strong><span class="stamphow">'+esc(stp.how)+'</span></div><span class="stampstate" id="stepStampState">'+(stOn?'✓ 已盖章':'完成本关小活动就自动集章')+'</span></div>';
     }
+    h += '</div>';
     if(S.leader) h += leaderPanel(step);
-    var vid = {1:'origin', 2:'learn', 3:'nextword', 4:'hallucination', 7:'boundaries'}[curStep];
-    h += '<div class="stepbody">'+ (vid ? videoFeature(vid) : '') + stepContent(curStep) +'</div>';
+    h += '<div class="stepbody">'+stepContent(curStep)+'</div>';
     h += '<div class="stepnav"><button class="btn ghost" data-act="step-prev"'+(curStep===0?' disabled':'')+'>← 上一步</button>';
     h += '<button class="btn primary" data-act="step-next">'+(curStep===7?'完成，生成成果卡 →':'完成这一步，下一步 →')+'</button></div>';
     $('#view-step').innerHTML = h;
@@ -535,10 +614,10 @@
     var sc = stampCount();
     var full = sc >= 8;
     var h = '<section id="gradCard" class="gradcard '+(full?'on':'locked')+'">';
-    h += '<div class="rowhead"><h3>🎓 家庭 AI 探索毕业卡</h3><span class="tag">已集 '+sc+' / 8 枚探索印章</span></div>';
+    h += '<div class="rowhead"><h3>🎓 小AI学问家 · 探索毕业卡</h3><span class="tag">已集 '+sc+' / 8 枚探索印章</span></div>';
     if(full){
-      h += '<div class="gradcert"><div class="gradmedalwrap">'+gradMedalSVG()+'</div><p class="gradkicker">FAMILY AI EXPLORER</p><h4 class="gradtitle">小小 AI 探索者</h4>';
-      h += '<p class="gradsub">和团团、蓝蓝一起走完 8 个探索站：会猜词、会核实、会把话说清楚。</p>';
+      h += '<div class="gradcert"><div class="gradmedalwrap">'+gradMedalSVG()+'</div><p class="gradkicker">XIAO AI SCHOLAR · FAMILY EXPLORER</p><h4 class="gradtitle">小小 AI 探索者</h4>';
+      h += '<p class="gradsub">和团团、蓝蓝一起走过 8 个 AI 阶段：会猜词、会核实、会把话说清楚。</p>';
       h += '<div class="gradstamps">';
       (D.stamps || []).forEach(function(st){
         h += '<span class="gradstamp on"><span class="gsi" aria-hidden="true">'+esc(st.icon)+'</span><span class="gsn">'+esc(st.name)+'</span></span>';
@@ -563,20 +642,21 @@
 
   function renderResult(){
     var gain = [
-      '猜词：AI 不是查答案，它在猜最可能接下去的词。',
-      '喂例子：它从我们喂的例子和特征里学，例子偏了就会自信地认错。',
-      '捉幻觉：说得流畅、肯定都不等于真实；重要的事问核实三问。',
-      '和它说话：解释、举例/分步、要依据、再检查；重要的事不让 AI 替我们负责。'
+      '规则与例子：AI 不是天生会；规则写不全，就从例子里学，例子偏了也会学歪。',
+      '层层看特征：深度学习能认图听声，却说不清每一步为什么，还会被假线索骗。',
+      '猜词与幻觉：大语言模型一个词一个词猜；说得流畅、肯定，也不等于真实。',
+      '会创作也有边界：看图听声读字、拆任务都很强；重要的事核实后还要自己拿主意。'
     ];
-    var gainIcons = ['🔍','🍎','🕵️','💬'];
+    var gainIcons = ['🧭','🧠','💬','🛡️'];
     var chIcons = ['🕰️','🍎','💬','🛡️','🤝'];
     var n = doneCount();
+    var sc = stampCount();
     var h = '';
-    h += '<div class="sheet resultv2" id="printSheet">';
-    h += '<div class="rhero">';
-    h += '<div class="rherotext"><span class="mark">FAMILY LAB</span><h2>家庭 AI 实验室 · 成果卡</h2><p class="rherosub">和 AI 说话：像学一门语言一样</p><div class="sheetmeta">完成 '+n+' / 8 站 · 预置演示 · 不联网也能玩</div><div class="rherostars" aria-hidden="true">★ ★ ★</div></div>';
-    h += '<div class="rheroartwrap">'+resultHeroSVG()+'</div>';
-    h += '<div class="rbigscore" aria-hidden="true"><span class="rnum">'+n+'</span><span class="rden">/ 8 站</span></div>';
+    h += '<div class="sheet resultv6" id="printSheet">';
+    h += '<div class="rhero rhero6">';
+    h += '<div class="rherotext"><span class="mark">小AI学问家 · XIAO AI SCHOLAR</span><h2>小AI学问家 · 成果卡</h2><p class="rherosub">团团和蓝蓝的 AI 成长故事</p><div class="sheetmeta">走完 '+n+' / 8 个 AI 阶段 · 已集 '+sc+' / 8 枚印章 · 离线预置演示</div><div class="rherostars" aria-hidden="true">★ ★ ★</div></div>';
+    h += '<div class="rheroartwrap">'+heroArt()+'</div>';
+    h += '<div class="rbigscore" aria-hidden="true"><span class="rnum">'+n+'</span><span class="rden">/ 8 阶段</span></div>';
     h += '</div>';
 
     var fp = (S.familyProblem || '').trim();
@@ -587,40 +667,45 @@
     h += '<p class="reflect" id="familyReflect"><span class="ricon" aria-hidden="true">🔎</span> 现在回头看：这件事，哪些能让 AI 帮忙，哪一步一定要核实？</p>';
     h += '</section>';
 
-    h += '<section id="sheetMap" class="rsec rmap"><h3><span class="rsecico" aria-hidden="true">🗺️</span>我们的探索地图（五章 · 8 站）</h3><ul class="sheetmap">';
+    h += '<details id="sheetMap" class="rsec rmap rfold"'+(n>0?' open':'')+'><summary><span class="rsecico" aria-hidden="true">🗺️</span><span class="rsumtitle">我们的八阶段探索地图</span><span class="rsummeta">'+(n>0?'已走完 '+n+' / 8 个阶段 · 已集 '+sc+' / 8 枚印章':'点开看 8 站地图 · 任意顺序')+'</span></summary><div class="rfoldbody"><p class="sheetbadgecount">已走完 '+n+' / 8 个阶段 · 已集 '+sc+' / 8 枚印章</p><div class="rmapgroups">';
     (D.chapters || []).forEach(function(ch, ci){
       var doneAll = ch.stations.every(function(i){ return S.done[i]; });
-      h += '<li class="rch rch'+ci+'"><div class="rchhead"><span class="chno" aria-hidden="true">0'+(ci+1)+'</span><span class="chico" aria-hidden="true">'+(chIcons[ci]||'🧭')+'</span><strong>'+esc(ch.label)+'</strong><span class="mchk'+(doneAll?' on':'')+'">'+(doneAll?'✓ 已走完':'○ 还没走完')+'</span></div><div class="mstn">';
+      h += '<div class="rchgroup rch'+ci+'"><div class="rchhead"><span class="chno" aria-hidden="true">0'+(ci+1)+'</span><span class="chico" aria-hidden="true">'+(chIcons[ci]||'🧭')+'</span><strong>'+esc(ch.label)+'</strong><span class="mchk'+(doneAll?' on':'')+'">'+(doneAll?'✓ 已走完':'○ 还没走完')+'</span></div><div class="mstations">';
       ch.stations.forEach(function(i){
-        h += '<span class="mstation'+(S.done[i]?' on':'')+'">'+(S.done[i]?'✓':'○')+' 第 '+(i+1)+' 站 '+esc(D.route60[i].title)+'</span>';
+        var stp = stampByStation(i);
+        var got = !!S.done[i];
+        h += '<div class="mstation'+(got?' on':'')+'" data-station="'+i+'"><span class="msno">第 '+(i+1)+' 站</span><span class="msicon" aria-hidden="true">'+(stp?esc(stp.icon):'✦')+'</span><strong class="msname">'+esc(D.route60[i].short || D.route60[i].title)+'</strong><span class="mstag">'+esc(D.route60[i].tagline || '')+'</span><span class="msstate">'+(got?'✓ 已探索':'○ 还没走完')+'</span></div>';
       });
-      h += '</div></li>';
+      h += '</div></div>';
     });
-    h += '</ul><p class="sheetnote">出发站（第 1 站 '+esc(D.route60[0].title)+'）：'+(S.done[0]?'✓ 已完成':'○ 还没完成')+' · 已走完 '+n+' / 8 站。没走完的站随时可以回来玩。</p></section>';
+    h += '</div><p class="sheetnote">出发站（第 1 站 '+esc(D.route60[0].title)+'）：'+(S.done[0]?'✓ 已完成':'○ 还没完成')+' · 任意顺序都能逛，没走完的站随时可以回来。</p></div></details>';
 
     h += '<section class="rsec rgains"><h3><span class="rsecico" aria-hidden="true">💡</span>我们家的四句话</h3><ul class="gains">';
     for(var g=0; g<gain.length; g++) h += '<li><span class="gicon" aria-hidden="true">'+gainIcons[g]+'</span><span class="gtext">'+esc(gain[g])+'</span></li>';
     h += '</ul></section>';
 
-    h += '<section class="rsec rproject"><h3><span class="rsecico" aria-hidden="true">🛠️</span>我们的家庭小项目</h3>';
+    var projFilled = ['idea','asked','verified','reason'].some(function(k){ return !!(S.project && String(S.project[k] || '').trim()); });
+    h += '<details class="rsec rproject rfold" id="sheetProject"'+(projFilled?' open':'')+'><summary><span class="rsecico" aria-hidden="true">🛠️</span><span class="rsumtitle">我们的家庭小项目</span><span class="rsummeta">'+(projFilled?'点开看我们的小项目':'还没填，随时回第 7 站补')+'</span></summary><div class="rfoldbody">';
     if(S.project && S.project.idea) h += '<p class="rprojtask"><strong>任务：</strong>'+esc(S.project.idea)+'</p>';
-    h += '<p class="rprojline">'+esc(projSentence())+'</p></section>';
+    h += '<p class="rprojline">'+esc(projSentence())+'</p></div></details>';
 
-    h += '<section class="rsec rcards"><h3><span class="rsecico" aria-hidden="true">🪄</span>和 AI 说话的 4 张基础句型卡</h3><ol class="sheetcards">';
-    for(var c=0; c<D.sentenceCards.length; c++){
-      var sc = D.sentenceCards[c];
-      h += '<li><strong>'+esc(sc.action)+'：</strong>'+esc(sc.template)+'</li>';
+    var usedCards = !!(S.stats && S.stats.copied) || !!(S.magicTried && Object.keys(S.magicTried).length) || !!(S.sentencePractice && String(S.sentencePractice).trim());
+    h += '<details class="rsec rcards rfold" id="sheetCards"'+(usedCards?' open':'')+'><summary><span class="rsecico" aria-hidden="true">🪄</span><span class="rsumtitle">和 AI 说话的 4 张基础句型卡</span><span class="rsummeta">'+(usedCards?'点开看 4 张句型卡':'练过句型卡后展开看')+'</span></summary><div class="rfoldbody"><ol class="sheetcards">';
+    for(var ci=0; ci<D.sentenceCards.length; ci++){
+      var cardItem = D.sentenceCards[ci];
+      h += '<li><strong>'+esc(cardItem.action)+'：</strong>'+esc(cardItem.template)+'</li>';
     }
-    h += '</ol></section>';
+    h += '</ol></div></details>';
 
-    h += '<section class="rsec ragree"><h3><span class="rsecico" aria-hidden="true">🤝</span>家庭 AI 约定</h3><ul class="sheetagree">';
+    var agreeN = (S.agreement || []).filter(Boolean).length;
+    h += '<details class="rsec ragree rfold" id="sheetAgree"'+(agreeN>0?' open':'')+'><summary><span class="rsecico" aria-hidden="true">🤝</span><span class="rsumtitle">家庭 AI 约定</span><span class="rsummeta">已勾 '+agreeN+' / '+D.agreement.length+' 条</span></summary><div class="rfoldbody"><ul class="sheetagree">';
     for(var a=0; a<D.agreement.length; a++){
       h += '<li><span class="boxmark" aria-hidden="true">'+(S.agreement[a]?'✓':'')+'</span><span>'+esc(D.agreement[a])+'</span></li>';
     }
-    h += '</ul></section>';
+    h += '</ul></div></details>';
 
     var earned = earnedBadgeList(S);
-    h += '<section id="sheetBadges" class="rsec rbadges"><h3><span class="rsecico" aria-hidden="true">🏅</span>我的发现册</h3>';
+    h += '<details id="sheetBadges" class="rsec rbadges rfold"'+(earned.length>0?' open':'')+'><summary><span class="rsecico" aria-hidden="true">🏅</span><span class="rsumtitle">我的发现册</span><span class="rsummeta">已收集 '+earned.length+' / '+(D.badges||[]).length+' 枚徽章</span></summary><div class="rfoldbody">';
     h += '<p class="sheetbadgecount">已收集 '+earned.length+' / '+(D.badges||[]).length+' 枚徽章</p>';
     if(earned.length){
       h += '<p class="sheetbadgelist">';
@@ -629,7 +714,7 @@
     } else {
       h += '<p class="miss">还没收集到徽章——回去随便逛一站就有。</p>';
     }
-    h += '</section>';
+    h += '</div></details>';
     h += gradCardHTML();
     h += '<div class="sheetfoot"><span class="rfootmark" aria-hidden="true">✦</span> 日期：'+todayStr()+' · 这是我们一家一起做出来的家庭卡</div>';
     h += '</div>';
@@ -648,13 +733,13 @@
     h += '<div class="printpack">';
 
     h += '<section class="a4sheet"><div class="screentip no-print">第 1 页 · 时间线卡（剪开，打乱顺序排一排）</div>';
-    h += '<h2 class="printtitle">和 AI 说话 · 时间线卡</h2><p class="printsub">剪开后打乱，按「哪件事先发生」排一排。答案在带领者脚本里。</p><div class="cutgrid cut6">';
+    h += '<h2 class="printtitle">小AI学问家 · 时间线卡</h2><p class="printsub">剪开后打乱，按「哪件事先发生」排一排。答案在带领者脚本里。</p><div class="cutgrid cut6">';
     D.timelineCards.forEach(function(c, i){
-      h += '<div class="cutcard"><span class="cutno">卡 '+(i+1)+'</span><strong>'+esc(c.label)+'</strong><p>'+esc(c.text)+'</p></div>';
+      h += '<div class="cutcard"><span class="cutno">卡 '+(i+1)+'</span><span class="cutyear">'+esc(c.year)+'</span><strong>'+esc(c.plain||c.label)+'</strong><p class="cutlabel">'+esc(c.label)+'</p></div>';
     });
     h += '</div></section>';
 
-    h += '<section class="a4sheet"><div class="screentip no-print">第 2 页 · 句型卡（沿虚线剪开）</div><h2 class="printtitle">和 AI 说话 · 句型卡</h2><p class="printsub">基础四张：解释、举例/分步、要依据、再检查；进阶四张：重述、说不确定、比较、分角色。读到哪张练哪张。</p><div class="cutgrid cut4">';
+    h += '<section class="a4sheet"><div class="screentip no-print">第 2 页 · 句型卡（沿虚线剪开）</div><h2 class="printtitle">小AI学问家 · 句型卡</h2><p class="printsub">基础四张：解释、举例/分步、要依据、再检查；进阶四张：重述、说不确定、比较、分角色。读到哪张练哪张。</p><div class="cutgrid cut4">';
     var cards = D.sentenceCards.concat(D.advancedSentenceCards || []);
     cards.forEach(function(c, i){
       h += '<div class="cutcard scut"><span class="cutno">'+(i < D.sentenceCards.length ? '基础' : '进阶')+' · '+esc(c.action)+'</span><p class="printtemplate">'+esc(c.template)+'</p><p class="printexample">例：'+esc(c.example)+'</p></div>';
@@ -662,7 +747,7 @@
     h += '</div></section>';
 
     h += '<section class="a4sheet"><div class="screentip no-print">第 3 页 · 核实三问卡 + 家庭 AI 约定卡</div>';
-    h += '<h2 class="printtitle">和 AI 说话 · 核实三问卡</h2><p class="printsub">重要的事（钱、健康、法律、安全）都问这三句，只走官方渠道或找真人核实。</p><div class="verifycard">';
+    h += '<h2 class="printtitle">小AI学问家 · 核实三问卡</h2><p class="printsub">重要的事（钱、健康、法律、安全）都问这三句，只走官方渠道或找真人核实。</p><div class="verifycard">';
     D.hallucination.verifyQuestions.forEach(function(v, i){
       h += '<div class="vitem"><span class="vnum">'+(i+1)+'</span><div><strong>'+esc(v.q)+'</strong><p>'+esc(v.hint)+'</p></div></div>';
     });
@@ -671,12 +756,12 @@
     D.agreement.forEach(function(a){ h += '<li><span class="pbox"></span><span>'+esc(a)+'</span></li>'; });
     h += '</ul><p class="printfoot">全家签名：________________　日期：____ 年 __ 月 __ 日</p></section>';
 
-    h += '<section class="a4sheet"><div class="screentip no-print">第 4 页 · 带领者一页脚本</div><h2 class="printtitle">家庭 AI 实验室 · 带领者一页脚本</h2>';
-    h += '<p class="printsub">不分先后、不规定时长：8 个探索站想从哪站开始都行，想玩几站就玩几站，随时停、随时再来。每站先让孩子自己猜，再看演示。</p><ol class="leaderscript">';
+    h += '<section class="a4sheet"><div class="screentip no-print">第 4 页 · 带领者一页脚本</div><h2 class="printtitle">小AI学问家 · 带领者一页脚本</h2>';
+    h += '<p class="printsub">不分先后、不规定时长：8 个 AI 阶段想从哪站开始都行，想玩几站就玩几站，随时停、随时再来。每站先让孩子自己猜，再看演示。</p><ol class="leaderscript">';
     D.route60.forEach(function(r, i){
-      h += '<li><div class="lhead"><strong>第 '+(i+1)+' 站 · '+esc(r.title)+'</strong><span>'+esc(r.chapter||'')+'</span></div><p class="laction">做什么：'+esc(r.action)+'</p><p class="lline">一句话：「'+esc(r.line)+'」</p></li>';
+      h += '<li><div class="lhead"><strong>第 '+(i+1)+' 站 · '+esc(r.title)+'</strong><span>'+(r.era?esc(r.era)+' · ':'')+esc(r.chapter||'')+'</span></div><p class="laction">做什么：'+esc(r.action)+'</p><p class="lline">一句话：「'+esc(r.line)+'」</p></li>';
     });
-    h += '</ol><div class="answerkey"><strong>时间线卡答案（按先后）：</strong>'+D.timelineCards.map(function(c){ return esc(c.year)+' '+esc(c.label); }).join(' → ')+'</div>';
+    h += '</ol><div class="answerkey"><strong>时间线卡答案（按先后）：</strong>'+D.timelineCards.map(function(c){ return esc(c.year)+' '+esc(c.plain||c.label); }).join(' → ')+'</div>';
     h += '<p class="printsmall">可选：一台设备投屏开一次真 AI（L1）；断网、出错或答偏时说：「'+esc(D.realAI.fallback)+'」</p></section>';
 
     h += '</div>';
@@ -735,6 +820,7 @@
     stamps:function(){ return S.stamps; }, stampCount:stampCount, stampByStation:stampByStation,
     magicItems:magicItems, taskCards:taskCards, theaterEpisodes:theaterEpisodes, videoData:videoData,
     theaterAnsweredCount:theaterAnsweredCount, theaterCorrectCount:theaterCorrectCount,
-    syncProgress:syncProgress, takeNewStamps:takeNewStamps, updateReadDock:updateReadDock, updateStepStampUI:updateStepStampUI
+    syncProgress:syncProgress, takeNewStamps:takeNewStamps, updateReadDock:updateReadDock, updateStepStampUI:updateStepStampUI,
+    deepRounds:deepRounds, multiRounds:multiRounds, deepAnsweredCount:deepAnsweredCount, multiAnsweredCount:multiAnsweredCount
   };
 })();

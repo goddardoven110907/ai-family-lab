@@ -84,31 +84,26 @@
     elder: ['帮我看看这条中奖短信是不是骗人的','写一条给老同学的聚会通知','明天降温，提醒我穿什么']
   };
 
-  /* ---------- step 0 ---------- */
-  function renderOpen(){
+  /* ---------- stage 0: rules + opening question ---------- */
+  function famHook(){
     var s = st();
     var chips = MODE_CHIPS[s.mode] || MODE_CHIPS.family;
-    var h = '';
-    h += '<p class="lead">先写一件你们家真的想让 AI 帮的事。没有标准答案，写下来就好——等会儿做完实验，再回头看它靠不靠谱。</p>';
-    h += '<label class="fieldlabel" for="famProb">我们家想让 AI 帮忙的一件事：</label>';
-    h += '<textarea id="famProb" data-input="familyProblem" rows="2" placeholder="例如：帮我整理明天的书包清单">' + esc(s.familyProblem) + '</textarea>';
+    var h = '<section class="panel openq"><div class="rowhead"><div class="panel-title">💬 开场问题 · 今天想请 AI 帮什么？</div><span class="tag">写不写都能继续</span></div>';
+    h += '<p class="small">写一件你们家真的想让 AI 帮的小事，最后在成果卡上回看它靠不靠谱。</p>';
+    h += '<textarea id="famProb" data-input="familyProblem" rows="2" aria-label="今天想请 AI 帮的事" placeholder="例如：帮我整理明天的书包清单">' + esc(s.familyProblem) + '</textarea>';
     h += '<div class="spark-actions"><button class="btn small ghost" id="famRandom" data-act="fam-random">🎲 不会写？随机给我一个</button><span class="small">点一下帮你起个头，之后想改随时改。</span></div>';
     h += '<div class="chips">';
     chips.forEach(function(c){ h += '<button class="chip" data-act="chip" data-target="familyProblem" data-text="' + esc(c) + '">' + esc(c) + '</button>'; });
-    h += '</div>';
-    h += '<div class="callout"><strong>分工建议：</strong>孩子当操作员（点选、猜词），家长当记录员（记下猜测和理由），长辈当核查员（判断像不像真的、拿核实三问追问）。两个人就合并角色，一个人也能玩。</div>';
+    h += '</div></section>';
     return h;
   }
-
-  /* ---------- step 1 ---------- */
-  function renderOrigin(){
+  function renderRules(){
     var cards = D.timelineCards;
     var poolOrder = [2,5,0,3,1,4];
     var seq = L.temp.tlSeq;
-    var h = '';
-    h += '<p class="lead">AI 不是这三年才有的。1950 年图灵问「机器能不能像人一样对话」，1955 年 Dartmouth 提案想让机器使用语言、形成概念；那时靠的是人把规则一条条写进去。七十多年里有过两次「AI 寒冬」：小世界里漂亮的演示，一到真实世界就露馅。2012 年以后换成「从例子里学」，2017 年 Transformer、2022 年 ChatGPT，AI 才以语言为主界面来到普通人面前。</p>';
-    h += '<div class="twocol">';
-    h += '<div class="panel"><div class="rowhead"><h3>① 排一排：AI 大事记</h3><span class="tag">点卡片按时间先后排</span></div>';
+    var h = famHook();
+    h += '<section class="panel originpanel"><div class="rowhead"><div class="panel-title">🧭 排一排 · AI 七十多年大事记</div><span class="tag">点卡片 · 从最早开始</span></div>';
+    h += '<p class="small">把 6 张卡按时间先后排出来；卡片正面只有年份和一句大白话，想看细节点「展开看说明」。</p>';
     h += '<div class="tlseq">';
     if(!seq.length) h += '<div class="tlhint">先点最早发生的那个（提示：从 1950 年代开始）。</div>';
     for(var p=0; p<seq.length; p++){
@@ -125,20 +120,16 @@
       }
       h += '</div>';
     } else {
-      h += '<div class="callout ok">排对了！从 1950 图灵的问题，到 2022 ChatGPT：AI 走了七十多年。</div>';
+      h += '<div class="callout ok">排对了！1950 图灵的问题 → 2022 ChatGPT，AI 走了七十多年。</div>';
     }
     h += '<div class="tlmsg">'+(L.temp.tlWrong ? '再想想：刚才那张不是剩下卡片里最早的。' : '')+'</div>';
-    h += '<button class="btn small ghost" data-act="tl-reset">重排</button></div>';
-    h += '<div class="panel"><div class="rowhead"><h3>② AI 还在哪里？</h3><span class="tag blue">不只会聊天</span></div><div class="elsegrid">';
-    D.aiElsewhere.forEach(function(a){
-      h += '<div class="elsecard"><strong>'+esc(a.name)+'</strong><p>'+esc(a.text)+'</p></div>';
-    });
-    h += '</div><p class="small" style="margin-top:10px">看看屋里、书包里、手机里，还能找到哪几个？</p></div>';
-    h += '</div>';
+    h += '<button class="btn small ghost" data-act="tl-reset">重排</button>';
+    h += '<details class="morefold"><summary>展开看说明 · 那时候的 AI 靠什么？</summary><div class="morebody"><p>最早人们给机器一条条写规则：能算数、能下棋、能在小世界里表演。可真实世界的例外太多，规则写不完——这就是两次「AI 寒冬」的教训。</p><p><strong>AI 还在哪里？</strong>不只聊天：' + D.aiElsewhere.map(function(a){ return esc(a.name); }).join('、') + '。屋里、书包里、手机里都能找到。</p></div></details>';
+    h += '<p class="takeaway">规则时代：人把知道的全写进去，机器照着做；遇到没写过的情况，它就不会了。</p></section>';
     return h;
   }
 
-  /* ---------- step 2: classifier ---------- */
+  /* ---------- stage 1: machine learning (classifier) ---------- */
   function vsHint(feed){
     var a=0, t=0;
     feed.forEach(function(id){ var e = exById(id); if(e){ if(e.classId==='apple') a++; else t++; } });
@@ -147,12 +138,12 @@
     if(feed.length < 4) return '苹果和番茄都喂了，但例子还少——番茄认对了，可苹果和番茄都有点犹豫：边界不稳。';
     return '四种都喂了，没喂过的青提也被硬猜成苹果：它不是在「懂」，是在找最像的例子。';
   }
-  function renderClassifier(){
+  function renderLearn(){
     var C = D.classifier;
     var s = st();
     var feed = s.classifierFeed;
     var h = '';
-    h += '<p class="lead">它怎么学？不是把规则一条条写进去，是看你喂给它的例子。挑挑看：只喂红苹果，它会怎么认番茄？</p>';
+    h += '<p class="lead">不写规则了，改喂例子：只喂红苹果，它会把番茄认成什么？</p>';
     h += '<div class="twocol">';
     h += '<div class="panel"><div class="rowhead"><h3>① 挑例子喂给它</h3><span class="tag">预置演示</span></div>';
     h += '<div class="presets">';
@@ -163,15 +154,13 @@
     C.examples.forEach(function(e){
       var on = feed.indexOf(e.id) >= 0;
       var cls = classObj(e.classId);
-      h += '<label class="excard'+(on?' on':'')+'"><input type="checkbox" data-change="cls-toggle" value="'+esc(e.id)+'"'+(on?' checked':'')+'>';
-      h += '<span class="exname">'+esc(e.name)+'</span><span class="excls">喂给：'+esc(cls.name)+'</span>';
-      h += '<span class="featchips">'+e.feats.map(function(f){ return '<span class="fchip">'+esc(featName(f))+'</span>'; }).join('')+'</span></label>';
+      h += '<label class="excard'+(on?' on':'')+'"><input type="checkbox" data-change="cls-toggle" value="'+esc(e.id)+'"'+(on?' checked':'')+'><span class="exname">'+esc(e.name)+'</span><span class="excls">喂给：'+esc(cls.name)+'</span><span class="featchips">'+e.feats.map(function(f){ return '<span class="fchip">'+esc(featName(f))+'</span>'; }).join('')+'</span></label>';
     });
     h += '</div>';
     var appleN = 0, tomatoN = 0;
     feed.forEach(function(id){ var e = exById(id); if(e){ if(e.classId==='apple') appleN++; else tomatoN++; } });
     h += '<p class="small" style="margin-top:8px">现在喂给它的例子：'+feed.length+' 张（苹果 '+appleN+' 张 / 番茄 '+tomatoN+' 张）</p></div>';
-    h += '<div class="panel"><div class="rowhead"><h3>② 让新例子来考试</h3><span class="tag blue">它说 / 其实</span></div><div class="testgrid">';
+    h += '<div class="panel"><div class="rowhead"><h3>② 让新例子来考试</h3><span class="tag blue">它猜 / 其实</span></div><div class="testgrid">';
     C.tests.forEach(function(t){
       var ps = predict(t.feats, feed);
       var best = 0;
@@ -200,7 +189,55 @@
     return h;
   }
 
-  /* ---------- step 3: next word ---------- */
+  /* ---------- stage 2: deep learning (layers) ---------- */
+  function renderDeep(){
+    var s = st();
+    var ds = D.deepLearn || { rounds: [] };
+    var rounds = ds.rounds || [];
+    var di = L.temp.deepIdx || 0;
+    if(di < 0 || di >= rounds.length) di = 0;
+    var r = rounds[di] || null;
+    var h = '';
+    h += '<p class="lead">机器不再只看一两个特征，而是一层一层地看：边线、眼睛、胡须……最后认出一张脸。</p>';
+    if(r){
+      var answered = Object.prototype.hasOwnProperty.call(s.deepAnswers || {}, r.id);
+      var picked = answered ? s.deepAnswers[r.id] : null;
+      h += '<section class="panel deeppanel" data-round="'+esc(r.id)+'"><div class="rowhead"><div class="panel-title">🧠 层层看特征 · 第 '+(di+1)+' / '+rounds.length+' 轮</div><span class="tag">预置演示</span></div>';
+      h += '<div class="deeprounds">';
+      rounds.forEach(function(x, i){
+        var got = Object.prototype.hasOwnProperty.call(s.deepAnswers || {}, x.id);
+        h += '<button class="tab deeproundtab'+(i===di?' active':'')+(got?' done':'')+'" data-act="deep-round" data-i="'+i+'" aria-pressed="'+(i===di?'true':'false')+'">'+esc(x.icon||'🔍')+' '+(i+1)+' '+esc(x.title||'')+(got?' ✓':'')+'</button>';
+      });
+      h += '</div>';
+      h += '<h4 class="deep-title">'+esc(r.icon||'')+' '+esc(r.title||'')+'</h4>';
+      h += '<div class="layergrid">';
+      (r.layers || []).forEach(function(ly, li){
+        h += '<div class="layercard"><span class="layerno">'+esc(ly.level || ('第 '+(li+1)+' 层'))+'</span><span class="layericon">'+esc(ly.icon||'🔎')+'</span><p>'+esc(ly.detail||'')+'</p></div>';
+      });
+      h += '</div>';
+      h += '<p class="deepq"><strong>'+esc(r.question||'')+'</strong></p><div class="deepopts">';
+      (r.options || []).forEach(function(op, oi){
+        var cls = 'optbtn deepopt';
+        if(answered){
+          if(oi === r.answer) cls += ' ok';
+          if(oi === picked && oi !== r.answer) cls += ' bad';
+        }
+        h += '<button class="'+cls+'" data-act="deep-answer" data-i="'+oi+'">'+esc(op)+'</button>';
+      });
+      h += '</div>';
+      if(answered){
+        var ok = picked === r.answer;
+        h += '<div class="callout '+(ok?'ok':'bad')+'"><strong>'+(ok?'✓ 选对了！':'再想想～正确答案是「'+esc(r.options[r.answer])+'」。')+'</strong> '+esc(r.why||'')+'</div>';
+        if(r.limit) h += '<p class="small stage-limit"><strong>它还做不到：</strong>'+esc(r.limit)+'</p>';
+      }
+      h += '</section>';
+    }
+    h += '<details class="morefold"><summary>展开看说明 · 为什么说它「黑箱」？</summary><div class="morebody"><p>深度学习把特征交给一层层网络自己找，认脸、听声音都很强；可它抓到的「特征」有时是捷径——比如只记住「雪地就可能是哈士奇」，换个背景就认错。它能认，却往往说不清为什么。</p></div></details>';
+    h += '<p class="takeaway">深度学习：从大量例子里自己长出层层特征；很强，也会被假捷径骗、说不清理由。</p>';
+    return h;
+  }
+
+  /* ---------- stage 3: next word + hallucination ---------- */
   function renderNextWord(){
     var s = st();
     if(!L.temp.nw){
@@ -219,11 +256,11 @@
     if(typeof ns.tval !== 'number') ns.tval = 50;
     var sub = nw.sub;
     var h = '';
-    h += '<p class="lead">AI 说话，是一步一步猜下一个词。先自己猜，再看它给的可能性怎么排队。</p>';
+    h += '<p class="lead">AI 说话，是一个词一个词猜下一个。先自己猜，再看它的概率条。</p>';
     h += '<div class="nwtabs"><div class="tabgroup">';
-    auds.forEach(function(a){ h += '<button class="tab'+(nw.aud===a?' active':'')+'" data-act="nw-aud" data-aud="'+a+'" aria-pressed="'+(nw.aud===a?'true':'false')+'">'+audNames[a]+'的例子</button>'; });
+    auds.forEach(function(a){ h += '<button class="tab'+(nw.aud===a?' active':'')+'" data-act="nw-aud" data-aud="'+a+'" aria-pressed="'+(nw.aud===a?'true':'false')+'">'+audNames[a]+'</button>'; });
     h += '</div><div class="tabgroup">';
-    items.forEach(function(it, i){ h += '<button class="tab'+(nw.itemIdx===i?' active':'')+'" data-act="nw-item" data-i="'+i+'" aria-pressed="'+(nw.itemIdx===i?'true':'false')+'">题目 '+(i+1)+'</button>'; });
+    items.forEach(function(it, i){ h += '<button class="tab'+(nw.itemIdx===i?' active':'')+'" data-act="nw-item" data-i="'+i+'" aria-pressed="'+(nw.itemIdx===i?'true':'false')+'">题 '+(i+1)+'</button>'; });
     h += '</div></div>';
     h += '<div class="substeps">';
     D.nextWord.steps.forEach(function(name, i){
@@ -244,7 +281,7 @@
       h += '<div class="stepinline"><button class="btn primary" data-act="nw-sub" data-sub="1">下一步：看概率条 →</button></div>';
     } else if(sub === 1){
       h += '<p class="prefix">'+esc(item.prefix)+' <span class="blank">'+esc(item.target)+'</span></p>';
-      h += '<div class="nwmeta">它可能在下面几个词里选；每个词旁边是它的「可能性」：</div>';
+      h += '<div class="nwmeta">它可能在下面几个词里选；旁边是它算出的可能性：</div>';
       h += candBars(item.candidates, ns.choice);
       h += '<p class="caption">它在给可能性排队，不是查字典。</p>';
       if(ns.choice){
@@ -265,14 +302,12 @@
       h += '<p class="prefix">'+esc(item.prefix)+' <span class="blank">'+esc(item.target)+'</span></p>';
       h += '<div class="sliderbox"><label for="tempRange">稳定（常见、稳） ←→ 发散（意外、敢冒险）</label><input type="range" id="tempRange" min="20" max="180" value="'+ns.tval+'" data-input="nw-temp" data-id="'+esc(item.id)+'"><div class="tempstate" id="tempState">'+tempStateText(ns.tval)+'</div></div>';
       h += '<div id="tempBars">'+candBars(tempCandidates(item.candidates, ns.tval), null)+'</div>';
-      h += '<div class="callout">它不是越高越聪明；温度只是让它更敢冒险。低一点更稳、更常见；高一点更容易说出意外甚至离谱的话。</div>';
+      h += '<div class="callout">它不是越高越聪明；温度只是让它更敢冒险：低一点更稳，高一点更容易说出意外甚至离谱的话。</div>';
     }
     h += '</div>';
-    h += '<p class="takeaway">复盘：「AI 不是在查答案，它在猜最可能接下去的词；它猜得准，是因为看过大量例子；它会变，是因为它在抽一个概率，而不是在『想』。」</p>';
+    h += '<p class="takeaway">AI 不是在查答案，它在猜最可能接下去的词；猜得准是因为看过大量例子，也会因为抽到一个不太可能的词而说偏。</p>';
     return h;
   }
-
-  /* ---------- step 4: hallucination ---------- */
   function renderHallucination(){
     var H = D.hallucination;
     var s = st();
@@ -281,7 +316,7 @@
     var task = H.tasks[idx];
     var opened = !!(s.hallucination[task.id] && s.hallucination[task.id].opened);
     var h = '';
-    h += '<p class="lead">AI 会自信地说错。这里有六关任选（只玩其中三关也行），一边看它怎么编，一边学会一套「核实三问」：谁说的？原文在哪？还有第二个来源吗？</p>';
+    h += '<p class="lead">它会一本正经地编。六关任选（玩三关也行）：看它怎么编，再学会核实三问。</p>';
     h += '<div class="tabgroup halltabs">';
     H.tasks.forEach(function(t, i){ h += '<button class="tab'+(i===idx?' active':'')+'" data-act="hall-tab" data-i="'+i+'" aria-pressed="'+(i===idx?'true':'false')+'">第 '+(i+1)+' 关</button>'; });
     h += '</div>';
@@ -300,38 +335,56 @@
       h += '<label class="verifyitem"><input type="checkbox" data-change="hall-verify" data-i="'+i+'"'+(s.verifyChecked[i]?' checked':'')+'><div><strong>'+esc(v.q)+'</strong><span>'+esc(v.hint)+'</span></div></label>';
     });
     h += '</div></div>';
-    h += '<div class="errorgrid">';
+    h += '<details class="morefold"><summary>展开看说明 · 它为什么会编、几种常见错法</summary><div class="morebody"><div class="errorgrid">';
     H.errorTypes.forEach(function(e){ h += '<div class="errcard"><strong>'+esc(e.name)+'</strong><span>→ '+esc(e.fix)+'</span></div>'; });
     h += '</div>';
     if(s.mode === 'family'){
-      h += '<p class="small" style="margin-top:10px"><strong>给不同年龄的例子：</strong>孩子——'+esc(H.audienceExamples.child)+' 成人——'+esc(H.audienceExamples.adult)+' 长辈——'+esc(H.audienceExamples.elder)+'</p>';
+      h += '<p class="small" style="margin-top:10px"><strong>分年龄的例子：</strong>孩子——'+esc(H.audienceExamples.child)+'；成人——'+esc(H.audienceExamples.adult)+'；长辈——'+esc(H.audienceExamples.elder)+'</p>';
     } else {
       var who = { child:'10 岁孩子', adult:'成人', elder:'长辈' }[s.mode] || '10 岁孩子';
-      var audEx = H.audienceExamples[s.mode] || H.audienceExamples.child;
-      h += '<p class="small" style="margin-top:10px"><strong>给'+who+'的例子：</strong>'+esc(audEx)+'</p>';
+      h += '<p class="small" style="margin-top:10px"><strong>给'+who+'的例子：</strong>'+esc(H.audienceExamples[s.mode] || H.audienceExamples.child)+'</p>';
     }
+    h += '</div></details>';
+    return h;
+  }
+  function renderLLM(){
+    var s = st();
+    var tab = s.llmTab === 'hall' ? 'hall' : 'guess';
+    var h = '<div class="llmtabs" role="tablist" aria-label="大语言模型的两个实验">';
+    h += '<button class="llmtab'+ (tab==='guess'?' active':'') +'" data-act="llm-tab" data-tab="guess" aria-pressed="'+(tab==='guess'?'true':'false')+'">🎲 猜下一个词</button>';
+    h += '<button class="llmtab'+ (tab==='hall'?' active':'') +'" data-act="llm-tab" data-tab="hall" aria-pressed="'+(tab==='hall'?'true':'false')+'">📚 它也会一本正经地编</button>';
+    h += '</div>';
+    h += tab === 'guess' ? renderNextWord() : renderHallucination();
     return h;
   }
 
-  /* ---------- step 5: sentence cards ---------- */
-  function renderSentence(){
+  /* ---------- stage 4: generative AI (magic sentence cards) ---------- */
+  function renderGenAI(){
     var s = st();
     var h = '';
     var M = D.magicLab || { items: [] };
     var items = M.items || [];
+    var mi = L.temp.magicIdx || 0;
+    if(mi < 0 || mi >= items.length) mi = 0;
     var lit = 0;
     items.forEach(function(it){ if(s.magicTried && s.magicTried[it.n]) lit++; });
-    h += '<p class="lead">像学一门语言一样，先练四个可迁移的基础句型：解释、举例/分步、要依据、再检查。念一句『魔法口令』，看看预置演示 AI 的回答有什么不一样。</p>';
+    h += '<p class="lead">AI 不光会认，还会写故事、画图。点一句「魔法口令」，看同一个问题得到的回答有什么不一样。</p>';
     h += '<div class="panel magicpanel"><div class="rowhead"><h3>✨ 魔法口令大挑战</h3><span class="tag">预置演示 · 不是真 AI</span></div>';
-    h += '<p class="small m-hide">同样是问 AI，普通问法和魔法口令，得到的回答可能完全不同。点一下口令，马上看对照；不强制每一句都念。</p>';
     h += '<p class="magicprog">已点亮 <strong id="magicLit">'+lit+'</strong> / '+items.length+' 句魔法口令 <span class="magicdots">';
     items.forEach(function(it){ h += '<span class="mdot'+(s.magicTried && s.magicTried[it.n] ? ' on':'')+'">'+(s.magicTried && s.magicTried[it.n] ? '✨':'○')+'</span>'; });
     h += '</span></p>';
-    h += '<div class="magicgrid">';
-    items.forEach(function(it){
+    h += '<div class="magicpickgrid" role="tablist" aria-label="四句魔法口令（一次看一句）">';
+    items.forEach(function(it, ii){
+      var got = !!(s.magicTried && s.magicTried[it.n]);
+      h += '<button class="magicpick'+(ii===mi?' active':'')+(got?' on':'')+'" role="tab" aria-selected="'+(ii===mi?'true':'false')+'" data-act="magic-pick" data-n="'+it.n+'"><span class="mpnum">'+esc(it.icon||'✨')+'</span><strong>'+esc(it.title)+'</strong><span class="mpstate">'+(got?'✨ 已点亮':'待点亮')+'</span></button>';
+    });
+    h += '</div>';
+    if(items.length){
+      var it = items[mi];
       var tried = !!(s.magicTried && s.magicTried[it.n]);
       var base = null;
       for(var b=0;b<D.sentenceCards.length;b++) if(D.sentenceCards[b].n === it.n) base = D.sentenceCards[b];
+      h += '<div class="magicgrid single" role="tabpanel">';
       h += '<div class="scard magicpass'+(tried?' on':'')+'" data-magic="'+it.n+'"><div class="scardhead"><span class="snum">'+it.n+'</span><strong>'+esc(it.icon)+' '+esc(it.title)+'</strong><span class="magicbadge">'+(tried?'✨ 已点亮':'待点亮')+'</span></div>';
       h += '<p class="magicscene">'+esc(it.scene)+'</p>';
       h += '<p class="miniPlain"><span class="minitag">普通问法</span>'+esc(it.plainPrompt)+'</p>';
@@ -348,36 +401,86 @@
         h += '<div class="magicbubble magic"><span class="magictag">魔法口令 · 预置演示 AI</span><p>'+esc(it.magicReply)+'</p></div>';
         h += '<p class="magicwin">✨ 魔法生效！'+esc(it.win)+'</p></div>';
       }
-      h += '</div>';
-    });
-    h += '</div>';
+      h += '</div></div>';
+    }
     if(items.length && lit >= items.length){
-      h += '<div class="magicdone">🎉 四句魔法口令全点亮！记住这四把钥匙：<strong>解释、举例/分步、要依据、再检查</strong>。下面四张进阶卡，想升级时再练。</div>';
+      h += '<div class="magicdone">🎉 四句魔法口令全点亮！记住四把钥匙：<strong>解释、举例/分步、要依据、再检查</strong>。</div>';
     }
     h += '</div>';
     var adv = D.advancedSentenceCards || [];
+    var practiceOpen = !!(s.sentencePractice && String(s.sentencePractice).trim());
+    h += '<details class="morefold optpanel practicefold"'+(practiceOpen?' open':'')+'><summary>✏️ 还想多练：进阶句型卡 + 写下你想问的（可选）</summary><div class="morebody">';
     if(adv.length){
-      h += '<div class="panel optpanel"><div class="rowhead"><h3>进阶句型卡 · 想升级时再练</h3><span class="tag">'+adv.length+' 张 · 可玩可不玩</span></div><div class="sentencegrid">';
+      h += '<div class="sentencegrid">';
       adv.forEach(function(c){
         h += '<div class="scard adv"><div class="scardhead"><span class="snum">'+esc(String(c.n).replace('a','A'))+'</span><strong>'+esc(c.action)+'</strong></div>';
         h += '<p class="stemplate">'+esc(c.template)+'</p><p class="sexample">例：'+esc(c.example)+'</p>';
         h += '<div class="scardbtns"><button class="btn small primary" data-act="copy" data-n="'+esc(c.n)+'">复制句型</button><button class="btn small ghost" data-act="copy-ex" data-n="'+esc(c.n)+'">复制例句</button><button class="btn small ghost" data-act="speak" data-text="'+esc(c.example)+'">🔊 朗读</button></div></div>';
       });
-      h += '</div></div>';
+      h += '</div>';
     }
-    h += '<div class="panel"><div class="rowhead"><h3>把它变成你想问的</h3><span class="tag">可写可不写</span></div><textarea data-input="sentencePractice" rows="2" placeholder="例如：请解释一下什么叫『预测下一个词』，像第一次听的人那样说。">'+esc(s.sentencePractice)+'</textarea></div>';
-    h += '<div class="panel optional"><div class="rowhead"><h3>带领者投屏 · 真 AI 演示（可选）</h3><span class="tag">L1 · 不做也能完成</span></div>';
-    h += '<ol class="l1list">'+D.realAI.L1Steps.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ol>';
-    h += '<div class="callout"><strong>没网 / 出错 / 它答偏了，就说这一句：</strong>「'+esc(D.realAI.fallback)+'」</div>';
-    h += '</div>';
+    h += '<div class="panel"><div class="rowhead"><h3>把它变成你想问的</h3><span class="tag">可写可不写</span></div><textarea data-input="sentencePractice" rows="2" aria-label="写下你想问的句子" placeholder="例如：请解释一下什么叫『预测下一个词』，像第一次听的人那样说。">'+esc(s.sentencePractice)+'</textarea></div>';
+    h += '</div></details>';
+    h += '<details class="morefold"><summary>展开看说明 · 会创作，也要你来做主</summary><div class="morebody"><p>生成式 AI 按你说的话，把学过的模式重新组合成文字、图片、音乐。可组合出来的细节不一定真；训练材料偏了，它也可能带着偏见。</p><p><strong>真 AI 演示（可选，L1）：</strong>'+D.realAI.L1Steps.map(function(x){ return esc(x); }).join(' ')+'</p><p><strong>没网 / 出错 / 它答偏了，就说：</strong>'+esc(D.realAI.fallback)+'</p></div></details>';
+    h += '<p class="takeaway">它每次画出来的、写出来的都不太一样：像样不等于真实，重要的事要人来把关。</p>';
     return h;
   }
 
-  /* ---------- step 6: family project ---------- */
+  /* ---------- stage 5: multimodal ---------- */
+  function clueKind(k){
+    return { image:'看图', sound:'听声', text:'读字' }[k] || (k || '线索');
+  }
+  function renderMulti(){
+    var s = st();
+    var ms = D.multimodal || { rounds: [] };
+    var rounds = ms.rounds || [];
+    var mi = L.temp.multiIdx || 0;
+    if(mi < 0 || mi >= rounds.length) mi = 0;
+    var r = rounds[mi] || null;
+    var h = '';
+    h += '<p class="lead">AI 还能同时看图、听声、读字，把几条线索合在一起——这叫多模态。</p>';
+    if(r){
+      var answered = Object.prototype.hasOwnProperty.call(s.multiAnswers || {}, r.id);
+      var picked = answered ? s.multiAnswers[r.id] : null;
+      h += '<section class="panel multipanel" data-round="'+esc(r.id)+'"><div class="rowhead"><div class="panel-title">🎧 看图 + 听声 + 读字 · 第 '+(mi+1)+' / '+rounds.length+' 轮</div><span class="tag">预置演示</span></div>';
+      h += '<div class="multitabs">';
+      rounds.forEach(function(x, i){
+        var got = Object.prototype.hasOwnProperty.call(s.multiAnswers || {}, x.id);
+        h += '<button class="tab multitab'+(i===mi?' active':'')+(got?' done':'')+'" data-act="multi-round" data-i="'+i+'" aria-pressed="'+(i===mi?'true':'false')+'">'+esc(x.icon||'🎧')+' '+(i+1)+' '+esc(x.title||'')+(got?' ✓':'')+'</button>';
+      });
+      h += '</div>';
+      h += '<h4 class="multi-title">'+esc(r.icon||'')+' '+esc(r.title||'')+'</h4><div class="cluegrid">';
+      (r.clues || []).forEach(function(cl, ci){
+        h += '<div class="cluecard clue-'+esc(cl.kind||'')+'"><span class="cluekind">'+esc(clueKind(cl.kind))+'</span><span class="clueicon">'+esc(cl.icon||'📌')+'</span><p>'+esc(cl.text||'')+'</p></div>';
+      });
+      h += '</div>';
+      h += '<p class="multiq"><strong>'+esc(r.question||'')+'</strong></p><div class="multioptions">';
+      (r.options || []).forEach(function(op, oi){
+        var cls = 'optbtn multiopt';
+        if(answered){
+          if(oi === r.answer) cls += ' ok';
+          if(oi === picked && oi !== r.answer) cls += ' bad';
+        }
+        h += '<button class="'+cls+'" data-act="multi-answer" data-i="'+oi+'">'+esc(op)+'</button>';
+      });
+      h += '</div>';
+      if(answered){
+        var ok = picked === r.answer;
+        h += '<div class="callout '+(ok?'ok':'bad')+'"><strong>'+(ok?'✓ 判断正确！':'再想想～正确答案是「'+esc(r.options[r.answer])+'」。')+'</strong> '+esc(r.why||'')+'</div>';
+        if(r.limit) h += '<p class="small stage-limit"><strong>要小心：</strong>'+esc(r.limit)+'</p>';
+      }
+      h += '</section>';
+    }
+    h += '<details class="morefold"><summary>展开看说明 · 多模态强在哪、会错在哪？</summary><div class="morebody"><p>把图、声音、文字放在一起看，它就能回答「画面里发生了什么、声音说明了什么」。但图片糊了、声音杂了，它也可能听错看错；随手发出去的照片和录音，还可能泄露隐私。</p></div></details>';
+    h += '<p class="takeaway">多模态：把图、声、字合起来理解，是它厉害的地方；看错听错、泄露隐私时要停下来。</p>';
+    return h;
+  }
+
+  /* ---------- stage 6: reasoning + agents (task cards + project) ---------- */
   function field(label, key, val, ph){
     return '<label class="field"><span>'+esc(label)+'</span><input type="text" data-input="'+key+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'"></label>';
   }
-  function renderProject(){
+  function renderAgent(){
     var s = st();
     var P = s.project;
     var T = s.task || {};
@@ -387,9 +490,8 @@
     for(var ci=0; ci<cards.length; ci++) if(cards[ci].id === curId) cur = cards[ci];
     if(!cur && cards.length){ cur = cards[0]; curId = cur.id; }
     var h = '';
-    h += '<p class="lead">用 AI 帮家里做一件小事。先选一张任务卡：按 ① 选题 → ② 问 AI → ③ 核实 → ④ 决定 走一遍，重点不是做得多漂亮，是你们怎么问、怎么核实。</p>';
+    h += '<p class="lead">遇到大任务，AI 可以先拆成一小步一小步。挑一张任务卡，走一遍：① 选题 → ② 问 AI → ③ 核实 → ④ 决定。</p>';
     h += '<div class="panel taskpanel"><div class="rowhead"><div><h3>🧰 家庭任务卡 · 分步挑战</h3><span class="tag">预置演示 · 不是真 AI</span></div><span class="tag blue">已核实 '+((T.checks||[]).filter(Boolean).length)+' / 3</span></div>';
-    h += '<p class="small m-hide">'+esc((D.taskLab && D.taskLab.notice) || '')+'</p>';
     h += '<div class="tasktabs">';
     cards.forEach(function(c){
       var doneC = (c.id===curId) && !!(T.viewed || T.decision || (T.checks||[]).some(Boolean));
@@ -402,7 +504,7 @@
       h += '<div class="tasksteps">';
       h += '<div class="tstep on"><span>①</span><div><strong>选题</strong><p>'+esc(cur.title)+'</p></div></div>';
       h += '<div class="tstep'+(T.viewed?' on':'')+'"><span>②</span><div><strong>问 AI</strong><p>点一下看预置演示回答</p></div></div>';
-      h += '<div class="tstep'+(((T.checks||[]).filter(Boolean).length)>=3?' on':'')+'"><span>③</span><div><strong>核实</strong><p>把三个核实问题都查一遍</p></div></div>';
+      h += '<div class="tstep'+((T.checks||[]).filter(Boolean).length>=3?' on':'')+'"><span>③</span><div><strong>核实</strong><p>把三个核实问题都查一遍</p></div></div>';
       h += '<div class="tstep'+(T.decision?' on':'')+'"><span>④</span><div><strong>决定</strong><p>采用 / 先核实 / 不采用</p></div></div>';
       h += '</div>';
       h += '<div class="stepinline"><button class="btn primary" data-act="task-ask" data-id="'+esc(cur.id)+'">🤖 '+(T.viewed?'🙈 收起预置 AI 回答':'看预置 AI 回答（点开前先自己想想）')+'</button></div>';
@@ -430,24 +532,26 @@
       h += '</div>';
     }
     h += '</div>';
-    h += '<div class="panel"><div class="rowhead"><h3>或者：写下你们自己的家庭小任务</h3><span class="tag">可写可不写</span></div>';
+    var pAny = ['idea','asked','verified','reason'].some(function(k){ return String(P[k]||'').trim(); });
+    h += '<details class="morefold projfold" id="projFold"'+(pAny?' open':'')+'><summary>✍️ 或者：写下你们家的家庭小任务（9 个点子 + 四格记录）</summary><div class="morebody"><div class="panel projectpanel">';
+    h += '<p class="small">没有网也能做；还没填完也能继续，想到再回来补全就行。</p>';
     h += '<div class="chips">';
     D.familyProject.ideas.forEach(function(it){ h += '<button class="chip" data-act="chip" data-target="proj-idea" data-text="'+esc(it)+'">'+esc(it)+'</button>'; });
-    h += '</div>';
-    h += '<div class="formgrid">';
+    h += '</div><div class="formgrid">';
     h += field('我们选的家庭小任务', 'proj-idea', P.idea, '例如：给周末安排一条半日行程');
     h += field('① 我们问了什么', 'proj-asked', P.asked, '把问题写清楚：请解释…… / 请举一个例子…… / 依据是什么……');
     h += field('② 我们怎么核实', 'proj-verified', P.verified, '谁说的？原文在哪？还有第二个官方来源吗？');
     h += field('③ 最后采用 / 没采用的原因', 'proj-reason', P.reason, '为什么信 / 为什么不信 / 怎么改');
     h += '</div>';
     h += '<div class="previewbox"><span class="tag">展示句预览</span><p id="projPreview">'+esc(L.projSentence())+'</p></div>';
-    h += '<p class="small m-hide" style="margin-top:8px">没有网也能做。还没填完也能继续，想到再回来补全就行；填了任意一项、或玩过上面的任务卡，这一站就自动记进度。</p>';
-    h += '</div>';
+    h += '</div></div></details>';
+    h += '<details class="morefold"><summary>展开看说明 · 智能体也会走错</summary><div class="morebody"><p>会拆任务、会用工具的 AI，像一个能动手的小助手。可一步没踩稳，后面就可能跟着偏；用错工具、理解偏了也会出错。所以每一步都要能停下来核实、由人做决定。</p></div></details>';
+    h += '<p class="takeaway">推理与智能体：会拆步骤、会试错；也会一步走错步步偏，重要决定仍要人来拿。</p>';
     return h;
   }
 
-  /* ---------- step 7: agreement ---------- */
-  function renderAgreement(){
+  /* ---------- stage 7: future & boundaries (theater + agreement) ---------- */
+  function renderFuture(){
     var s = st();
     var eps = (D.theater && D.theater.episodes) || [];
     var ti = L.temp.theaterIdx || 0;
@@ -457,11 +561,10 @@
     if(ti < 0 || ti >= eps.length) ti = 0;
     var ep = eps[ti] || null;
     var h = '';
-    h += '<p class="lead">先当小侦探：看看下面的小剧场，哪句话不能听、哪一步做错了？再一起定下我们家的 5 条 AI 约定。</p>';
+    h += '<p class="lead">AI 会越来越强，但有些事要我们自己拿主意。先当小侦探看小剧场，再定下我们家的 5 条约定。</p>';
     if(ep){
       h += '<div class="panel theaterpanel"><div class="rowhead"><div><h3>🎭 判断小剧场 · 找找哪里不对</h3><span class="tag">预置演示 · 不联网也能玩</span></div><span class="tag blue">已答 '+ansN+' / '+eps.length+' 集 · 答对 '+okN+' 集</span></div>';
-      h += '<p class="small m-hide">'+esc((D.theater && D.theater.notice) || '')+'</p>';
-      h += '<p class="small theatergoal"><strong>约定守护章：</strong>'+(stampOn ? '✓ 已盖约定守护章（答完 3 集）' : '再答 '+(3-Math.min(3,ansN))+' 集就自动盖章，答错可以改') + '；5 集全对还能解锁「小剧场通关」徽章。</p>';
+      h += '<p class="small theatergoal"><strong>未来约定章：</strong>'+(stampOn ? '✓ 已盖未来约定章（答完 3 集）' : '再答 '+(3-Math.min(3,ansN))+' 集就自动盖章，答错可以改') + '；5 集全对还能解锁「小剧场通关」徽章。</p>';
       h += '<div class="theatertabs">';
       eps.forEach(function(e, i){
         var answered = Object.prototype.hasOwnProperty.call(s.theater || {}, e.id);
@@ -488,26 +591,28 @@
       }
       h += '</div></div>';
     }
-    h += '<div class="agreebox">';
+    h += '<div class="panel agreebox"><div class="rowhead"><h3>🤝 我们家的 5 条 AI 约定</h3><span class="tag">勾上你们同意的</span></div>';
     D.agreement.forEach(function(a, i){
       h += '<label class="agreeitem'+(s.agreement[i]?' on':'')+'"><input type="checkbox" data-change="agreement" data-i="'+i+'"'+(s.agreement[i]?' checked':'')+'><span>'+esc(a)+'</span></label>';
     });
-    h += '</div>';
     h += '<div class="stepinline"><button class="btn ghost" data-act="agree-all">全部同意 ✓</button></div>';
-    h += '<p class="small" style="margin-top:8px">这条约定不是给 AI 的，是给我们自己的。</p>';
+    h += '<p class="small" style="margin-top:8px">这条约定不是给 AI 的，是给我们自己的。勾选本身不算完成；答完 3 集小剧场会自动盖未来约定章。</p></div>';
+    if((s.familyProblem || '').trim()){
+      h += '<details class="morefold familyback"><summary>回看开场问题：我们最初想请 AI 帮什么？</summary><div class="morebody"><p class="fquote">「'+esc(s.familyProblem)+'」</p><p>现在回头看：哪些能让 AI 帮忙，哪一步一定要核实、要自己拿主意？</p></div></details>';
+    }
     return h;
   }
 
   L.stepContent = function(n){
     switch(n){
-      case 0: return renderOpen();
-      case 1: return renderOrigin();
-      case 2: return renderClassifier();
-      case 3: return renderNextWord();
-      case 4: return renderHallucination();
-      case 5: return renderSentence();
-      case 6: return renderProject();
-      case 7: return renderAgreement();
+      case 0: return renderRules();
+      case 1: return renderLearn();
+      case 2: return renderDeep();
+      case 3: return renderLLM();
+      case 4: return renderGenAI();
+      case 5: return renderMulti();
+      case 6: return renderAgent();
+      case 7: return renderFuture();
       default: return '';
     }
   };
