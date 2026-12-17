@@ -1,0 +1,51 @@
+[
+  {
+    "id": "genai",
+    "line": 4,
+    "text": "同一个题目，它每次画出来的，都不太一样。",
+    "rate": 6,
+    "path": "C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp/v06/anim/audio/raw/genai-04.wav"
+  },
+  {
+    "id": "genai",
+    "line": 5,
+    "text": "可它画出来的，不一定是真的：细节也可能错。",
+    "rate": 6,
+    "path": "C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp/v06/anim/audio/raw/genai-05.wav"
+  },
+  {
+    "id": "genai",
+    "line": 6,
+    "text": "训练材料偏了，它也会带着偏见——需要人来把关。",
+    "rate": 6,
+    "path": "C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp/v06/anim/audio/raw/genai-06.wav"
+  },
+  {
+    "id": "genai",
+    "line": 7,
+    "text": "说清要求、多改几遍、再检查；会创作，也要你来做主。",
+    "rate": 6,
+    "path": "C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp/v06/anim/audio/raw/genai-07.wav"
+  },
+  {
+    "id": "multimodal",
+    "line": 2,
+    "text": "比如看到一只小鸟，它先看清照片里的样子。",
+    "rate": 6,
+    "path": "C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp/v06/anim/audio/raw/multimodal-02.wav"
+  },
+  {
+    "id": "multimodal",
+    "line": 3,
+    "text": "再听听它的叫声，把照片和声音放在一起。",
+    "rate": 6,
+    "path": "C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp/v06/anim/audio/raw/multimodal-03.wav"
+  },
+  {
+    "id": "agent",
+    "line": 4,
+    "text": "它也会走错：一步没踩稳，后面就可能跟着偏。",
+    "rate": 6,
+    "path": "C:/Users/黎昊/.pi/telegram/workspace/ai-family-lab/mvp/v06/anim/audio/raw/agent-04.wav"
+  }
+]

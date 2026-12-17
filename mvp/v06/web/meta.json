@@ -1,0 +1,85 @@
+{
+ "version": "0.6",
+ "episodes": {
+  "llm": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 5239910,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T13:53:03"
+  },
+  "rules": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 4915126,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T15:01:30"
+  },
+  "learn": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 5015276,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T15:31:18"
+  },
+  "deep": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 5135283,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T16:01:07"
+  },
+  "genai": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 4685890,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T17:13:11"
+  },
+  "multimodal": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 4686019,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T17:17:40"
+  },
+  "agent": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 5083563,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T18:27:44"
+  },
+  "future": {
+   "duration": 26.37,
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "bytes": 4953684,
+   "crf": 28,
+   "voice": "OmniVoice D child clone, speed 2.3",
+   "built_at": "2026-12-17T18:52:35"
+  }
+ }
+}

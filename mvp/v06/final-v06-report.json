@@ -1,0 +1,24 @@
+{
+ "dist_index_chars": 1520077,
+ "dist_index_bytes": 1565344,
+ "dist_index_sha256": "5e5be5b37aabde801f52fe69e0c1cd15b25d9b585d6ba6a509c6555f32587060",
+ "web_bytes": {
+  "rules": 4915126,
+  "learn": 5015276,
+  "deep": 5135283,
+  "llm": 5239910,
+  "genai": 4685890,
+  "multimodal": 4686019,
+  "agent": 5083563,
+  "future": 4953684
+ },
+ "web_total_bytes": 39714751,
+ "web_total_mb": 37.87,
+ "web_list": "rules 4.69MB · learn 4.78MB · deep 4.90MB · llm 5.00MB · genai 4.47MB · multimodal 4.47MB · agent 4.85MB · future 4.72MB",
+ "pdf_bytes": 1173184,
+ "pdf_sha256": "af876c50d0c6a12d46c08f905de5be6e9d47af1d872cc9faf46ad0aa79ea6ed1",
+ "zip_bytes": 43246694,
+ "zip_sha256": "16b48d0fe24f4009956026de605e75ee0175789f92d1af618b12fe87ce57eaf0",
+ "checks": 301,
+ "screenshots": 41
+}
