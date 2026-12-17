@@ -31,7 +31,7 @@
   - 条目大小：rules 4.69MB · learn 4.78MB · deep 4.90MB · llm 5.00MB · genai 4.47MB · multimodal 4.47MB · agent 4.85MB · future 4.72MB
 - **成长线**：8 枚站印章（规则启程/机器学习/深度学习/大语言模型/生成式AI/多模态/智能体/未来约定）+ 发现册 13 枚徽章（含 5 集全对小剧场通关）+ 集满 8 站解锁毕业卡；空步骤不记完成、不盖章，各站提示不同；旧 v0.5.x localStorage 自动迁移到新 8 站。
 - **打印 4 页 A4 卡包**：1 时间线 6 卡 / 2 句型 8 张 / 3 核实三问+错误类型+5 约定+签名 / 4 带领者 8 站脚本+答案。
-- **验证**：`build.py`（external）+ `node --check` 三 JS + `test_smoke.py` → ERRORS=[] / PDF pages 4 / SMOKE OK（301 checks；单文件版 293 checks；离线包 26 文件真跑通过）；独立审计（真点击 8 站/13 徽章/8 条视频/打印/空态/迁移/多宽度/无语音兜底/外链与控制台）PASS=336 FAIL=0；截图刷新至 `mvp/screenshots/`（41 张：1440 桌面 14 张 + 768/390/360 各 9 张）；dist sha256 `5e5be5b37aabde801f52fe69e0c1cd15b25d9b585d6ba6a509c6555f32587060`、PDF sha256 `af876c50d0c6a12d46c08f905de5be6e9d47af1d872cc9faf46ad0aa79ea6ed1`。
+- **验证**：`build.py`（external）+ `node --check` 三 JS + `test_smoke.py` → ERRORS=[] / PDF pages 4 / SMOKE OK（301 checks；单文件版 293 checks；离线包 26 文件真跑通过）；独立审计（真点击 8 站/13 徽章/8 条视频/打印/空态/迁移/多宽度/无语音兜底/外链与控制台）PASS=336 FAIL=0；截图刷新至 `mvp/screenshots/`（41 张：1440 桌面 14 张 + 768/390/360 各 9 张）；dist sha256 `5e5be5b37aabde801f52fe69e0c1cd15b25d9b585d6ba6a509c6555f32587060`、PDF sha256 `c12671cd8395fbaf17fdd89ebf0ea47ce2477b6298d1240dfeb981c094ac7f7f`。
 
 ## 目录
 
