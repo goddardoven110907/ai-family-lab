@@ -334,14 +334,14 @@ def scene_origin(p, ctx, clip):
     # timeline strip inside the board
     years = ["1950", "1955", "1970s", "2012", "2017", "2022"]
     xs = [356, 470, 598, 716, 822, 924]
-    p.line([(340, 366), (940, 366)], fill=(196, 186, 220), width=5, cap=True)
+    p.line([(336, 356), (944, 356)], fill=(196, 186, 220), width=6, cap=True)
     act = {"old": -1, "turing": 0, "dartmouth": 1, "rules": 1, "winter": 2, "learn": 3, "modern": 5}.get(state, -1)
     for i, (yy, xx) in enumerate(zip(years, xs)):
         on = act >= 0 and i <= act
         hot = i == act
         c = INK if on else (210, 200, 230)
-        p.circle(xx, 366, 11 if hot else 9, fill=(PINK if hot else c), outline=INK, width=2.5)
-        p.text(xx, 392, yy, size=13, bold=True, fill=(INK if on else (140, 128, 165)))
+        p.circle(xx, 356, 12 if hot else 10, fill=(PINK if hot else c), outline=INK, width=3)
+        p.text(xx, 390, yy, size=20, bold=True, fill=(INK if on else (140, 128, 165)))
     if state == "old":
         p.text(640, 205, "七十多年啦！", size=42, bold=True)
         pill(p, 500, 278, 150, 46, "1950", fill=LILAC_SOFT, size=24)
@@ -897,7 +897,7 @@ def write_manifest(timelines, outdir, force_all=True):
             "audio": "原创本地合成：轻音乐底 + 每镜提示音效（无外部素材）",
             "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt",
         })
-    manifest = {"version": "0.5.1", "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "episodes": eps, "total_bytes": total_bytes}
+    manifest = {"version": "0.5.2", "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "episodes": eps, "total_bytes": total_bytes}
     with open(os.path.join(outdir, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     return manifest

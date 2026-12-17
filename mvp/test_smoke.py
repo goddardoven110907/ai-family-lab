@@ -73,6 +73,18 @@ def shot(pg, name, **kwargs):
 def main():
     errs = []
     ext_reqs = []
+    favicon_reqs = []
+    anim_dir = ROOT / 'animation'
+    ma_src = (anim_dir / 'make_anims.py').read_text(encoding='utf-8')
+    ae_src = (anim_dir / 'anim_engine.py').read_text(encoding='utf-8')
+    assert 'p.text(xx, 390, yy, size=20' in ma_src and 'p.line([(336, 356), (944, 356)]' in ma_src, 'origin timeline year font not enlarged'
+    assert 'wrap_cn(text, 32)' in ae_src and 'band_h = 64 if len(lines) == 1 else 98' in ae_src, 'subtitle spacing not relaxed'
+    manifest = json.loads((anim_dir / 'out' / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest.get('version') == '0.5.2' and len(manifest.get('episodes', [])) == 6, manifest.get('version')
+    exp_dur = [45.0, 34.81, 29.4, 28.64, 35.41, 34.45]
+    assert all(abs(e['duration'] - d) < 0.02 for e, d in zip(manifest['episodes'], exp_dur)), 'animation durations must stay unchanged'
+    assert all(e['bytes'] == (anim_dir / 'out' / (e['id'] + '.mp4')).stat().st_size for e in manifest['episodes']), 'manifest bytes out of sync'
+    assert manifest['total_bytes'] == sum(e['bytes'] for e in manifest['episodes']) < 20 * 1024 * 1024
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True)
 
@@ -83,8 +95,11 @@ def main():
         page.on('console', lambda m: errs.append('console:' + m.text) if m.type == 'error' else None)
         page.on('pageerror', lambda e: errs.append('pageerror:' + str(e)))
         page.on('request', lambda r: ext_reqs.append(r.url) if not r.url.startswith(('file://', 'data:', 'blob:')) else None)
+        page.on('request', lambda r: favicon_reqs.append(r.url) if 'favicon.ico' in r.url else None)
         page.goto(URL)
         page.wait_for_timeout(300)
+        fav_info = page.evaluate("""(() => { var l = document.querySelector('link[rel="icon"]'); return l ? { href: (l.getAttribute('href') || '').slice(0, 40), hrefLen: (l.getAttribute('href') || '').length } : null; })()""")
+        assert fav_info and fav_info['href'].startswith('data:image/svg+xml') and fav_info['hrefLen'] > 200, 'inline data URI favicon missing: %s' % fav_info
 
         # ---- data pools (clearly bigger than one 8-station run) ----
         meta = page.evaluate("""(() => {
@@ -108,7 +123,7 @@ def main():
         assert meta['hall'] >= 6 and meta['adv'] >= 4 and meta['ideas'] >= 9 and meta['baseCards'] == 4, meta
         assert meta['stamps'] == 8 and meta['magic'] == 4 and meta['task'] >= 3 and meta['theater'] == 5, meta
         assert meta['pool'] >= 8 and meta['theaterOpts3'] and meta['theaterOneOk'], meta
-        assert meta['plain'] == 6 and meta['version'] == '0.5.1', meta
+        assert meta['plain'] == 6 and meta['version'] == '0.5.2', meta
         assert any(b['id'] == 'theater' for b in page.evaluate("window.LAB_DATA.badges")), '13th theater badge missing'
         route_ch = page.evaluate("window.LAB_DATA.route60.map(r => r.chapter)")
         assert all(route_ch), 'every station needs a chapter label'
@@ -463,6 +478,18 @@ def main():
         assert '小小 AI 探索者' in grad_txt and '已集 8 / 8 枚探索印章' in grad_txt, grad_txt[:200]
         assert '帮我把明天的书包清单整理好' in grad_txt, 'graduation card missing family problem'
         assert page.locator('#gradCard .gradstamp.on').count() == 8 and page.locator('#gradCard .gradsign').count() == 1
+        # v0.5.2 playful result card: inline SVG art, colour sections, big number, sticker stamps/badges
+        assert page.locator('#printSheet.resultv2').count() == 1, 'resultv2 wrapper missing'
+        assert page.locator('#printSheet .rheroart').count() == 1
+        assert page.evaluate("document.querySelector('#printSheet .rheroart').tagName.toLowerCase() === 'svg' && document.querySelector('#printSheet .rheroart').getAttribute('viewBox') === '0 0 280 160'"), 'hero illustration must be inline SVG'
+        assert page.inner_text('.rbigscore .rnum') == '8', 'big score number missing'
+        assert page.locator('#printSheet .rsec').count() >= 7, 'colour result sections missing'
+        assert page.locator('#printSheet .rch').count() == 5 and page.locator('#printSheet .rch .chico').count() == 5, 'chapter cards missing'
+        assert page.locator('#printSheet .rgains .gains li').count() == 4 and page.locator('#printSheet .rcards .sheetcards li').count() == 4, 'result grids missing'
+        assert page.locator('#printSheet .sheetbadge').count() == 12, 'badge stickers missing'
+        assert page.locator('#printSheet svg').count() >= 2, 'inline SVG illustrations missing'
+        assert page.evaluate("document.querySelectorAll('#printSheet svg image, #printSheet img').length") == 0, 'result card must not use raster/external images'
+        assert page.evaluate("Array.prototype.every.call(document.querySelectorAll('#printSheet [href], #printSheet [src]'), function(el){ var v = el.getAttribute('href') || el.getAttribute('src') || ''; return !/^https?:/i.test(v); })"), 'result card must not use external URLs'
         shot(page, 'result-1440.png')
         assert_fab_clear(page, 'desktop result')
 
@@ -531,6 +558,7 @@ def main():
             txt = page.inner_text('#view-step')
             assert '60' not in txt and '分钟' not in txt and '计时' not in txt, 'time-limited copy in step %d' % (i + 1)
             assert page.locator('#timerDisplay, #timerState').count() == 0
+        assert not favicon_reqs, 'browser still requested /favicon.ico despite inline data URI: %s' % favicon_reqs
 
         ctx.close()
 
@@ -566,6 +594,8 @@ def main():
         assert vp.locator('.videoskipped[data-vid="overview"]').count() == 1
         assert vp.locator('.videofeature[data-vid="overview"]').count() == 0
         assert vp.locator('#view-home .step').count() == 8, 'skipping animation must not block exploration'
+        dtoast = vp.evaluate("(() => { var t = document.getElementById('toast'); return t ? { txt: t.innerText, top: t.style.top, bottom: t.style.bottom } : null; })()")
+        assert dtoast and '跳过' in dtoast['txt'] and dtoast['top'] == '' and dtoast['bottom'] == '', 'desktop toast positioning regressed: %s' % dtoast
         vp.reload()
         vp.wait_for_timeout(220)
         assert vp.locator('.videoskipped[data-vid="overview"]').count() == 1, 'video skip not persisted'
@@ -752,6 +782,24 @@ def main():
             mp.wait_for_timeout(80)
             assert mp.locator('#readFab').is_visible(), 'read button should return after expanding'
             assert 'min' not in (mp.get_attribute('#readDock', 'class') or '')
+            # v0.5.2: a mobile toast triggered while the animation player/controls are on screen must avoid them
+            mp.evaluate("window.__lab.view = 'step'; window.__lab.curStep = 1; window.__lab.render(); window.scrollTo(0, 0);")
+            mp.wait_for_timeout(120)
+            for pi in range(6):
+                mp.evaluate("""(i) => { var b = document.querySelector('[data-act="tl-pick"][data-i="' + i + '"]'); if(b) b.click(); }""", pi)
+                mp.wait_for_timeout(70)
+            tinfo = mp.evaluate("""(() => {
+              var t = document.getElementById('toast');
+              if(!t) return null;
+              var tr = t.getBoundingClientRect();
+              var vids = Array.prototype.map.call(document.querySelectorAll('video, .vfplayer'), function(v){ var r = v.getBoundingClientRect(); return { left:r.left, top:r.top, right:r.right, bottom:r.bottom, w:r.width, h:r.height }; }).filter(function(r){ return r.w > 0 && r.h > 0 && r.bottom > 0 && r.top < window.innerHeight; });
+              function overlap(a, b){ return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom); }
+              return { txt: t.innerText, top: tr.top, bottom: tr.bottom, left: tr.left, right: tr.right, pe: getComputedStyle(t).pointerEvents, hits: vids.filter(function(r){ return overlap(tr, r); }), cls: t.className, vh: window.innerHeight, vids: vids.length };
+            })()""")
+            assert tinfo and '集章成功' in tinfo['txt'], 'mobile stamp toast missing: %s' % tinfo
+            assert tinfo['vids'] >= 1, 'mobile video should be on screen for toast avoidance test: %s' % tinfo
+            assert tinfo['hits'] == [], 'mobile toast overlaps video controls: %s' % tinfo
+            assert tinfo['pe'] == 'none' and 0 <= tinfo['top'] and tinfo['bottom'] <= tinfo['vh'], 'mobile toast not visible/click-through: %s' % tinfo
             for i in range(8):
                 mp.evaluate("window.__lab.curStep = %d; window.__lab.view = 'step'; window.__lab.render();" % i)
                 mp.wait_for_timeout(40)

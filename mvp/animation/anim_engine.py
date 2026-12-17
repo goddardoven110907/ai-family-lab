@@ -72,12 +72,16 @@ def kf(t, pts):
 
 def wrap_cn(text, max_chars):
     out, line = [], ""
+    closing = "。，、；：？！）》」』”’…,.;:?!)]}"
     for ch in str(text):
         if ch == "\n":
             out.append(line)
             line = ""
             continue
         if len(line) >= max_chars:
+            if ch in closing and len(line) < max_chars + 2:
+                line += ch
+                continue
             out.append(line)
             line = ""
         line += ch
@@ -704,16 +708,16 @@ def draw_subtitle(ui, clip, t):
     if not cue or t >= clip["outro_start"] - 0.12:
         return
     text = cue["text"]
-    lines = wrap_cn(text, 36)
+    lines = wrap_cn(text, 32)
     lines = lines[:2]
-    band_h = 56 if len(lines) == 1 else 86
-    by = 702 - band_h
-    ui.rounded_rect(44, by, 1192, band_h, 18, fill=INK)
+    band_h = 64 if len(lines) == 1 else 98
+    by = 700 - band_h
+    ui.rounded_rect(44, by, 1192, band_h, 20, fill=INK)
     if len(lines) == 1:
-        ui.text(640, by + 29, lines[0], size=27, fill=(255, 247, 251), bold=True)
+        ui.text(640, by + 32, lines[0], size=28, fill=(255, 247, 251), bold=True)
     else:
-        ui.text(640, by + 27, lines[0], size=24, fill=(255, 247, 251), bold=True)
-        ui.text(640, by + 59, lines[1], size=24, fill=(255, 247, 251), bold=True)
+        ui.text(640, by + 32, lines[0], size=25, fill=(255, 247, 251), bold=True)
+        ui.text(640, by + 70, lines[1], size=25, fill=(255, 247, 251), bold=True)
     name = {"lan": "蓝蓝", "tuan": "团团", "both": "合", "narr": "旁白"}.get(cue.get("speaker"), "")
     if name:
         pill(ui, 76, by - 20, 66, 30, name, fill=YELLOW, size=17, outline=INK, width=3)

@@ -1,6 +1,6 @@
 {
- "version": "0.5.1",
- "generated_at": "2026-12-17 02:33:22",
+ "version": "0.5.2",
+ "generated_at": "2026-12-17 08:39:42",
  "episodes": [
   {
    "id": "overview",
@@ -16,7 +16,7 @@
    "mp4": "overview.mp4",
    "poster": "poster-overview.jpg",
    "vtt": "overview.vtt",
-   "bytes": 2615462,
+   "bytes": 2618909,
    "poster_bytes": 75082,
    "intro": 1.65,
    "outro_start": 41.49,
@@ -90,8 +90,8 @@
    "mp4": "origin.mp4",
    "poster": "poster-origin.jpg",
    "vtt": "origin.vtt",
-   "bytes": 2229049,
-   "poster_bytes": 89375,
+   "bytes": 2247816,
+   "poster_bytes": 92249,
    "intro": 1.3,
    "outro_start": 33.01,
    "transcript": [
@@ -158,8 +158,8 @@
    "mp4": "learn.mp4",
    "poster": "poster-learn.jpg",
    "vtt": "learn.vtt",
-   "bytes": 1935264,
-   "poster_bytes": 89022,
+   "bytes": 1922464,
+   "poster_bytes": 88681,
    "intro": 1.3,
    "outro_start": 27.6,
    "transcript": [
@@ -220,7 +220,7 @@
    "mp4": "nextword.mp4",
    "poster": "poster-nextword.jpg",
    "vtt": "nextword.vtt",
-   "bytes": 1755544,
+   "bytes": 1753101,
    "poster_bytes": 77259,
    "intro": 1.3,
    "outro_start": 26.89,
@@ -282,7 +282,7 @@
    "mp4": "hallucination.mp4",
    "poster": "poster-hallucination.jpg",
    "vtt": "hallucination.vtt",
-   "bytes": 2167629,
+   "bytes": 2166759,
    "poster_bytes": 81818,
    "intro": 1.3,
    "outro_start": 33.56,
@@ -350,7 +350,7 @@
    "mp4": "boundaries.mp4",
    "poster": "poster-boundaries.jpg",
    "vtt": "boundaries.vtt",
-   "bytes": 2207075,
+   "bytes": 2197191,
    "poster_bytes": 84830,
    "intro": 1.3,
    "outro_start": 32.65,
@@ -403,5 +403,5 @@
    "captions": "全程中文字幕已烧录进画面，并附 transcript 文字稿与 .vtt"
   }
  ],
- "total_bytes": 12910023
+ "total_bytes": 12906240
 }

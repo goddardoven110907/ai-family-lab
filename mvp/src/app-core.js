@@ -498,17 +498,50 @@
     return '我们问了什么：'+(p.asked||'____')+'；我们怎么核实：'+(p.verified||'____')+'；我们最后采用/没采用的原因：'+(p.reason||'____')+'。';
   }
 
+  function gradMedalSVG(){
+    return '<svg class="gmedal" viewBox="0 0 92 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M28 36 L14 70 L32 62 L40 74 L46 38 Z" fill="#B99CFF" stroke="#2B2145" stroke-width="3.5" stroke-linejoin="round"/><path d="M64 36 L78 70 L60 62 L52 74 L46 38 Z" fill="#FF8FBF" stroke="#2B2145" stroke-width="3.5" stroke-linejoin="round"/><circle cx="46" cy="30" r="25" fill="#FFE0EF" stroke="#2B2145" stroke-width="4"/><path d="M46 14 L51 23 L61.5 24.5 L54 32 L56 42.5 L46 37.5 L36 42.5 L38 32 L30.5 24.5 L41 23 Z" fill="#FF8FBF" stroke="#2B2145" stroke-width="2.8" stroke-linejoin="round"/></svg>';
+  }
+
+  function resultHeroSVG(){
+    return '<svg class="rheroart" viewBox="0 0 280 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="团团和蓝蓝举着毕业奖章庆祝">'
+      + '<defs><linearGradient id="rheroGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0F8"/><stop offset=".55" stop-color="#F0E9FF"/><stop offset="1" stop-color="#E3F6FF"/></linearGradient></defs>'
+      + '<circle cx="140" cy="82" r="76" fill="url(#rheroGrad)" stroke="#2B2145" stroke-width="4"/>'
+      + '<g fill="#FFD166" stroke="#2B2145" stroke-width="2" stroke-linejoin="round"><path d="M24 42 l4 9 10 1.5 -7.5 7 2 10 -8.5 -5.5 -8.5 5.5 2 -10 -7.5 -7 10 -1.5 z"/><path d="M252 92 l3 7 8 1 -6 5.5 1.5 8 -6.5 -4 -6.5 4 1.5 -8 -6 -5.5 8 -1 z"/><path d="M140 6 l3 6 7 1 -5 5 1.2 7 -6.2 -3.6 -6.2 3.6 1.2 -7 -5 -5 7 -1 z"/></g>'
+      + '<circle cx="34" cy="112" r="5" fill="#FF8FBF" stroke="#2B2145" stroke-width="2.5"/><circle cx="246" cy="40" r="5" fill="#7FD3FF" stroke="#2B2145" stroke-width="2.5"/><circle cx="84" cy="20" r="4" fill="#B99CFF" stroke="#2B2145" stroke-width="2.5"/><circle cx="202" cy="136" r="5" fill="#FFE0EF" stroke="#2B2145" stroke-width="2.5"/><circle cx="118" cy="146" r="4" fill="#7FD3FF" stroke="#2B2145" stroke-width="2.5"/>'
+      + '<g transform="translate(68 78) rotate(-8)">'
+      + '<path d="M-34 -6 L-27 -44 L-7 -25 Z" fill="#FF8FBF" stroke="#2B2145" stroke-width="4" stroke-linejoin="round"/><path d="M34 -6 L27 -44 L7 -25 Z" fill="#FF8FBF" stroke="#2B2145" stroke-width="4" stroke-linejoin="round"/>'
+      + '<path d="M-28 -35 L-25 -31 L-18 -30 Z" fill="#FFF0F7"/><path d="M28 -35 L25 -31 L18 -30 Z" fill="#FFF0F7"/>'
+      + '<ellipse cx="0" cy="4" rx="38" ry="34" fill="#FF8FBF" stroke="#2B2145" stroke-width="4"/><ellipse cx="0" cy="17" rx="22" ry="15" fill="#FFF7FB"/>'
+      + '<circle cx="-14" cy="-2" r="4.6" fill="#2B2145"/><circle cx="14" cy="-2" r="4.6" fill="#2B2145"/><circle cx="-12.5" cy="-3.5" r="1.6" fill="#fff"/><circle cx="15.5" cy="-3.5" r="1.6" fill="#fff"/>'
+      + '<path d="M-6 11 Q0 17 6 11" fill="none" stroke="#2B2145" stroke-width="3" stroke-linecap="round"/><path d="M0 10 v4" stroke="#2B2145" stroke-width="3" stroke-linecap="round"/>'
+      + '<circle cx="-25" cy="11" r="4" fill="#FFD1E6"/><circle cx="25" cy="11" r="4" fill="#FFD1E6"/>'
+      + '</g>'
+      + '<g transform="translate(212 76) rotate(8)">'
+      + '<path d="M-27 -31 L-38 -45 L-15 -41 Z" fill="#7FD3FF" stroke="#2B2145" stroke-width="4" stroke-linejoin="round"/><path d="M27 -31 L38 -45 L15 -41 Z" fill="#7FD3FF" stroke="#2B2145" stroke-width="4" stroke-linejoin="round"/>'
+      + '<ellipse cx="0" cy="5" rx="36" ry="37" fill="#7FD3FF" stroke="#2B2145" stroke-width="4"/><ellipse cx="0" cy="16" rx="22" ry="21" fill="#F3FCFF"/>'
+      + '<circle cx="-15" cy="-3" r="13" fill="#fff" stroke="#2B2145" stroke-width="3.5"/><circle cx="15" cy="-3" r="13" fill="#fff" stroke="#2B2145" stroke-width="3.5"/>'
+      + '<circle cx="-15" cy="-3" r="5" fill="#2B2145"/><circle cx="15" cy="-3" r="5" fill="#2B2145"/><circle cx="-13.5" cy="-4.5" r="1.7" fill="#fff"/><circle cx="16.5" cy="-4.5" r="1.7" fill="#fff"/>'
+      + '<path d="M-7 11 L0 19 L7 11 Z" fill="#FFD166" stroke="#2B2145" stroke-width="3" stroke-linejoin="round"/>'
+      + '</g>'
+      + '<g transform="translate(140 86)">'
+      + '<path d="M-13 20 L-22 54 L-5 44 L2 52 L7 19 Z" fill="#B99CFF" stroke="#2B2145" stroke-width="4" stroke-linejoin="round"/><path d="M13 20 L22 54 L5 44 L-2 52 L-7 19 Z" fill="#FF8FBF" stroke="#2B2145" stroke-width="4" stroke-linejoin="round"/>'
+      + '<circle cx="0" cy="-2" r="26" fill="#FFE0EF" stroke="#2B2145" stroke-width="4"/><path d="M0 -18 L5.5 -7 L17.5 -5.5 L8.5 3 L10.5 15 L0 9 L-10.5 15 L-8.5 3 L-17.5 -5.5 L-5.5 -7 Z" fill="#FF8FBF" stroke="#2B2145" stroke-width="3" stroke-linejoin="round"/>'
+      + '</g>'
+      + '<path d="M46 136 Q140 154 234 136" fill="none" stroke="#B99CFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/>'
+      + '</svg>';
+  }
+
   function gradCardHTML(){
     var sc = stampCount();
     var full = sc >= 8;
     var h = '<section id="gradCard" class="gradcard '+(full?'on':'locked')+'">';
     h += '<div class="rowhead"><h3>🎓 家庭 AI 探索毕业卡</h3><span class="tag">已集 '+sc+' / 8 枚探索印章</span></div>';
     if(full){
-      h += '<div class="gradcert"><p class="gradkicker">FAMILY AI EXPLORER</p><h4 class="gradtitle">小小 AI 探索者</h4>';
+      h += '<div class="gradcert"><div class="gradmedalwrap">'+gradMedalSVG()+'</div><p class="gradkicker">FAMILY AI EXPLORER</p><h4 class="gradtitle">小小 AI 探索者</h4>';
       h += '<p class="gradsub">和团团、蓝蓝一起走完 8 个探索站：会猜词、会核实、会把话说清楚。</p>';
       h += '<div class="gradstamps">';
       (D.stamps || []).forEach(function(st){
-        h += '<span class="gradstamp on">'+esc(st.icon)+' '+esc(st.name)+'</span>';
+        h += '<span class="gradstamp on"><span class="gsi" aria-hidden="true">'+esc(st.icon)+'</span><span class="gsn">'+esc(st.name)+'</span></span>';
       });
       h += '</div>';
       var fp = (S.familyProblem || '').trim();
@@ -517,10 +550,10 @@
       h += '<p class="gradline">我们勾下了 '+ag+' / 5 条家庭 AI 约定；这份毕业卡和成果卡一起，可以打印贴在家里。</p>';
       h += '<p class="gradsign">日期：'+todayStr()+'　签名：________________</p></div>';
     } else {
-      h += '<div class="gradlocked"><p class="gradsub">还差 '+(8-sc)+' 枚印章，就能解锁毕业卡。任意顺序，想去哪站点哪站；每站完成小活动就自动盖章。</p><div class="gradstamps">';
+      h += '<div class="gradlocked"><div class="gradmedalwrap">'+gradMedalSVG()+'</div><p class="gradsub">还差 '+(8-sc)+' 枚印章，就能解锁毕业卡。任意顺序，想去哪站点哪站；每站完成小活动就自动盖章。</p><div class="gradstamps">';
       (D.stamps || []).forEach(function(st){
         var on = !!S.stamps[st.station];
-        h += '<span class="gradstamp'+(on?' on':'')+'">'+(on?esc(st.icon)+' '+esc(st.name):'🔒 '+esc(st.name))+'</span>';
+        h += '<span class="gradstamp'+(on?' on':'')+'"><span class="gsi" aria-hidden="true">'+(on?esc(st.icon):'🔒')+'</span><span class="gsn">'+esc(st.name)+'</span></span>';
       });
       h += '</div></div>';
     }
@@ -535,60 +568,70 @@
       '捉幻觉：说得流畅、肯定都不等于真实；重要的事问核实三问。',
       '和它说话：解释、举例/分步、要依据、再检查；重要的事不让 AI 替我们负责。'
     ];
+    var gainIcons = ['🔍','🍎','🕵️','💬'];
+    var chIcons = ['🕰️','🍎','💬','🛡️','🤝'];
+    var n = doneCount();
     var h = '';
-    h += '<div class="sheet" id="printSheet">';
-    h += '<div class="sheethead"><span class="mark">FAMILY LAB</span><div><h2>家庭 AI 实验室 · 成果卡</h2><p>和 AI 说话：像学一门语言一样</p></div></div>';
-    h += '<div class="sheetmeta">完成 '+doneCount()+' / 8 站 · 预置演示 · 不联网也能玩</div>';
+    h += '<div class="sheet resultv2" id="printSheet">';
+    h += '<div class="rhero">';
+    h += '<div class="rherotext"><span class="mark">FAMILY LAB</span><h2>家庭 AI 实验室 · 成果卡</h2><p class="rherosub">和 AI 说话：像学一门语言一样</p><div class="sheetmeta">完成 '+n+' / 8 站 · 预置演示 · 不联网也能玩</div><div class="rherostars" aria-hidden="true">★ ★ ★</div></div>';
+    h += '<div class="rheroartwrap">'+resultHeroSVG()+'</div>';
+    h += '<div class="rbigscore" aria-hidden="true"><span class="rnum">'+n+'</span><span class="rden">/ 8 站</span></div>';
+    h += '</div>';
 
     var fp = (S.familyProblem || '').trim();
-    h += '<section id="sheetFamilyProblem"><h3>我们开场写下的家庭问题</h3>';
-    if(fp) h += '<p><strong>「'+esc(fp)+'」</strong></p>';
+    h += '<section id="sheetFamilyProblem" class="rsec rproblem">';
+    h += '<h3><span class="rsecico" aria-hidden="true">💬</span>我们开场写下的家庭问题</h3>';
+    if(fp) h += '<p class="rquotebox"><strong>「'+esc(fp)+'」</strong></p>';
     else h += '<p class="miss">还没写家庭问题——随时回第 1 站补一句也行，成果卡会跟着更新。</p>';
-    h += '<p class="reflect" id="familyReflect">现在回头看：这件事，哪些能让 AI 帮忙，哪一步一定要核实？</p>';
+    h += '<p class="reflect" id="familyReflect"><span class="ricon" aria-hidden="true">🔎</span> 现在回头看：这件事，哪些能让 AI 帮忙，哪一步一定要核实？</p>';
     h += '</section>';
 
-    h += '<section id="sheetMap"><h3>我们的探索地图（五章 · 8 站）</h3><ul class="sheetmap">';
-    (D.chapters || []).forEach(function(ch){
+    h += '<section id="sheetMap" class="rsec rmap"><h3><span class="rsecico" aria-hidden="true">🗺️</span>我们的探索地图（五章 · 8 站）</h3><ul class="sheetmap">';
+    (D.chapters || []).forEach(function(ch, ci){
       var doneAll = ch.stations.every(function(i){ return S.done[i]; });
-      h += '<li><strong>'+esc(ch.label)+'</strong> <span class="mchk">'+(doneAll?'✓ 已走完':'○ 还没走完')+'</span><div class="mstn">';
+      h += '<li class="rch rch'+ci+'"><div class="rchhead"><span class="chno" aria-hidden="true">0'+(ci+1)+'</span><span class="chico" aria-hidden="true">'+(chIcons[ci]||'🧭')+'</span><strong>'+esc(ch.label)+'</strong><span class="mchk'+(doneAll?' on':'')+'">'+(doneAll?'✓ 已走完':'○ 还没走完')+'</span></div><div class="mstn">';
       ch.stations.forEach(function(i){
         h += '<span class="mstation'+(S.done[i]?' on':'')+'">'+(S.done[i]?'✓':'○')+' 第 '+(i+1)+' 站 '+esc(D.route60[i].title)+'</span>';
       });
       h += '</div></li>';
     });
-    h += '</ul><p class="sheetnote">出发站（第 1 站 '+esc(D.route60[0].title)+'）：'+(S.done[0]?'✓ 已完成':'○ 还没完成')+' · 已走完 '+doneCount()+' / 8 站。没走完的站随时可以回来玩。</p></section>';
+    h += '</ul><p class="sheetnote">出发站（第 1 站 '+esc(D.route60[0].title)+'）：'+(S.done[0]?'✓ 已完成':'○ 还没完成')+' · 已走完 '+n+' / 8 站。没走完的站随时可以回来玩。</p></section>';
 
-    h += '<section><h3>我们家的四句话</h3><ul class="gains">';
-    for(var g=0; g<gain.length; g++) h += '<li>'+esc(gain[g])+'</li>';
+    h += '<section class="rsec rgains"><h3><span class="rsecico" aria-hidden="true">💡</span>我们家的四句话</h3><ul class="gains">';
+    for(var g=0; g<gain.length; g++) h += '<li><span class="gicon" aria-hidden="true">'+gainIcons[g]+'</span><span class="gtext">'+esc(gain[g])+'</span></li>';
     h += '</ul></section>';
-    h += '<section><h3>我们的家庭小项目</h3>';
-    if(S.project && S.project.idea) h += '<p><strong>任务：</strong>'+esc(S.project.idea)+'</p>';
-    h += '<p>'+esc(projSentence())+'</p></section>';
-    h += '<section><h3>和 AI 说话的 4 张基础句型卡</h3><ol class="sheetcards">';
+
+    h += '<section class="rsec rproject"><h3><span class="rsecico" aria-hidden="true">🛠️</span>我们的家庭小项目</h3>';
+    if(S.project && S.project.idea) h += '<p class="rprojtask"><strong>任务：</strong>'+esc(S.project.idea)+'</p>';
+    h += '<p class="rprojline">'+esc(projSentence())+'</p></section>';
+
+    h += '<section class="rsec rcards"><h3><span class="rsecico" aria-hidden="true">🪄</span>和 AI 说话的 4 张基础句型卡</h3><ol class="sheetcards">';
     for(var c=0; c<D.sentenceCards.length; c++){
       var sc = D.sentenceCards[c];
       h += '<li><strong>'+esc(sc.action)+'：</strong>'+esc(sc.template)+'</li>';
     }
     h += '</ol></section>';
-    h += '<section><h3>家庭 AI 约定</h3><ul class="sheetagree">';
+
+    h += '<section class="rsec ragree"><h3><span class="rsecico" aria-hidden="true">🤝</span>家庭 AI 约定</h3><ul class="sheetagree">';
     for(var a=0; a<D.agreement.length; a++){
-      h += '<li><span class="boxmark">'+(S.agreement[a]?'✓':'')+'</span><span>'+esc(D.agreement[a])+'</span></li>';
+      h += '<li><span class="boxmark" aria-hidden="true">'+(S.agreement[a]?'✓':'')+'</span><span>'+esc(D.agreement[a])+'</span></li>';
     }
     h += '</ul></section>';
 
     var earned = earnedBadgeList(S);
-    h += '<section id="sheetBadges"><h3>我的发现册</h3>';
+    h += '<section id="sheetBadges" class="rsec rbadges"><h3><span class="rsecico" aria-hidden="true">🏅</span>我的发现册</h3>';
     h += '<p class="sheetbadgecount">已收集 '+earned.length+' / '+(D.badges||[]).length+' 枚徽章</p>';
     if(earned.length){
       h += '<p class="sheetbadgelist">';
-      earned.forEach(function(b){ h += '<span class="sheetbadge">'+esc(b.icon)+' '+esc(b.name)+'</span>'; });
+      earned.forEach(function(b){ h += '<span class="sheetbadge"><span class="sbico" aria-hidden="true">'+esc(b.icon)+'</span><span class="sbname">'+esc(b.name)+'</span></span>'; });
       h += '</p>';
     } else {
       h += '<p class="miss">还没收集到徽章——回去随便逛一站就有。</p>';
     }
     h += '</section>';
     h += gradCardHTML();
-    h += '<div class="sheetfoot">日期：'+todayStr()+' · 这是我们一家一起做出来的家庭卡</div>';
+    h += '<div class="sheetfoot"><span class="rfootmark" aria-hidden="true">✦</span> 日期：'+todayStr()+' · 这是我们一家一起做出来的家庭卡</div>';
     h += '</div>';
     h += '<div class="result-actions no-print"><button class="btn primary big" data-act="print">打印 / 保存为 PDF</button>';
     h += '<button class="btn ghost big" data-act="open-print">🖨 打印卡包（时间线卡 / 句型卡 / 约定卡 / 带领者脚本）</button>';
