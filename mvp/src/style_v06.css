@@ -670,3 +670,26 @@ body[data-mode=elder] .brandname{font-size:20px;}
   .resultv6 details.rfold > summary{display:none !important;}
   .resultv6 details.rfold > .rfoldbody{display:block !important; padding:0 12px 10px !important;}
 }
+
+/* v0.6 LAN-first-visit guide + theater next episode */
+.theaternextrow{display:flex; justify-content:flex-end; gap:8px; margin-top:10px;}
+.theaternext{min-height:46px; font-size:14.5px; padding:9px 16px; border-radius:999px;}
+.lanhelp{margin-top:14px; border:2px dashed rgba(43,33,69,.20); border-radius:18px; background:rgba(255,255,255,.74); padding:10px 14px; box-shadow:var(--v6-shadow-sm); min-width:0;}
+.lanhelp>summary{cursor:pointer; font-weight:800; font-size:14px; line-height:1.5; color:#3C2B63;}
+.lanhelp>summary::marker{color:#9A6BFF;}
+.lanhelpbody{margin-top:8px; min-width:0;}
+.lanhelpbody .small{margin:0; line-height:1.65;}
+.lansteps{margin:8px 0 0 20px; padding:0; display:grid; gap:6px; font-size:13px; line-height:1.65; color:#4A396F; overflow-wrap:anywhere;}
+.lansteps li{padding-left:2px;}
+.lansteps a{color:#5B45D6; font-weight:800; text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere;}
+.lanurl{font-family:ui-monospace,Consolas,monospace; font-size:12px; background:rgba(124,92,252,.08); border-radius:6px; padding:1px 5px; word-break:break-all;}
+.lanhelpnote{margin-top:8px !important; color:#6C5C8C;}
+body[data-mode=elder] .lanhelp>summary{font-size:16px;}
+body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
+@media (max-width:560px){
+  .lanhelp{padding:9px 11px;}
+  .lansteps{margin-left:17px;}
+  .theaternextrow{justify-content:stretch;}
+  .theaternext{width:100%;}
+}
+@media print{ .lanhelp{display:none !important;} }

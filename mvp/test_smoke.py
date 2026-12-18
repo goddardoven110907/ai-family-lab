@@ -325,6 +325,14 @@ def main():
             pg.locator('.theatertab[data-i="%d"]' % ei).click(); pg.wait_for_timeout(100)
             okidx = pg.evaluate("window.LAB_DATA.theater.episodes[%d].options.findIndex(o=>o.ok)" % ei)
             pg.locator('.theateropt[data-i="%d"]' % okidx).click(); pg.wait_for_timeout(120)
+            ok("done" in (pg.locator('.theatertab[data-i="%d"]' % ei).get_attribute('class') or ''), "theater ep %d marked done" % (ei + 1))
+            if ei < 4:
+                ok(pg.locator('.theaternext[data-i="%d"]' % (ei + 1)).count() == 1, "theater next button after ep %d" % (ei + 1))
+                pg.locator('.theaternext').click(); pg.wait_for_timeout(450)
+                ok(pg.locator('.theatertab.active[data-i="%d"]' % (ei + 1)).count() == 1 and pg.evaluate("window.__lab.temp.theaterIdx") == ei + 1, "theater next opens ep %d" % (ei + 2))
+            else:
+                ok(pg.locator('.theaternext').count() == 0, "no theater next button after last ep")
+                ok("最后一集" in pg.locator(".theaterhint").inner_text(), "last theater ep hint")
         ok(pg.evaluate("window.__lab.theaterCorrectCount()") == 5 and pg.evaluate("window.__lab.theaterAnsweredCount()") == 5, "theater 5/5 correct answered")
         ok(pg.evaluate("window.__lab.S.stamps[7]") is True and "已盖" in pg.locator(".theatergoal").inner_text() and "约定章" in pg.locator(".theatergoal").inner_text(), "stage7 stamp after 3+ answers")
         ok("theater" in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "theater badge unlocked on 5 correct")

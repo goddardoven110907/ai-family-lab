@@ -11,6 +11,7 @@ V06 = os.path.join(ROOT, 'v06')
 ANIM = os.path.join(V06, 'anim')
 WEB = os.path.join(V06, 'web')
 OUT = os.path.join(ROOT, 'dist', 'index.html')
+SINGLE_OUT = os.path.join(ROOT, 'dist-single', 'index.html')
 ALLOW_PARTIAL = os.environ.get('LAB_ALLOW_PARTIAL_VIDEOS') == '1'
 MAX_EXTERNAL_BYTES = 45 * 1024 * 1024
 MAX_SINGLE_BYTES = 60 * 1024 * 1024
@@ -189,10 +190,11 @@ def main():
         assert ph not in html, 'unreplaced placeholder: ' + ph
     html_bytes = len(html.encode('utf-8'))
     assert html_bytes <= MAX_HTML_BYTES, 'html too large: %d' % html_bytes
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, 'w', encoding='utf-8') as f:
+    out_path = SINGLE_OUT if mode == 'single' else OUT
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, 'w', encoding='utf-8') as f:
         f.write(html)
-    print('BUILD OK', mode, OUT, len(html), 'chars', '| videos', len(videos), '%.2fMB' % (total_bytes / 1048576.0),
+    print('BUILD OK', mode, out_path, len(html), 'chars', '| videos', len(videos), '%.2fMB' % (total_bytes / 1048576.0),
           '| html %.2fMB' % (html_bytes / 1048576.0), '| hero %dKB' % (hero_n // 1024),
           '| partial=' + str(ALLOW_PARTIAL) + (' missing=' + ','.join(missing) if missing else ''),
           '|', datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))

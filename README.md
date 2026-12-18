@@ -4,16 +4,17 @@
 
 交付单位：**一条不规定时长的家庭探索路线**：8 个探索站，想从哪站开始、想玩几站都行，随时停、随时回来（响应式单页，纯前端离线可跑，保留 4 页 A4 打印卡包与 8 条 H3 动画）。
 
-> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（v0.6；历史版本见 [Releases](https://github.com/goddardoven110907/ai-family-lab/releases)）
+> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（v0.6.1；历史版本见 [Releases](https://github.com/goddardoven110907/ai-family-lab/releases)）
 > 名称暂用工作名「小AI学问家」；候选与建议见 [docs/06-命名提案.md](docs/06-命名提案.md)（正式定名前需做商标/同名复核）
-> **下载**：[离线包 v0.6](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6/ai-family-lab-v06-offline.zip)（43.2MB，解压双击 index.html 离线玩）· [单文件版 v0.6](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6/ai-family-lab-v06-single.html)（54.5MB，内嵌 8 条动画）· 本地成品 `mvp/dist/index.html`（Web 外置版，配 `mvp/dist/v06/web/` 使用）
-> **A4 打印卡包**：[family-print-pack-A4.pdf](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6/family-print-pack-A4.pdf)（4 页）· **许可**：MIT；不收集个人信息、无账号无后端，进度只存在本机 localStorage。
+> **下载**：[离线包 v0.6.1](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6.1/ai-family-lab-v061-offline.zip)（42.2MB，解压双击 index.html 离线玩）· [单文件版 v0.6.1](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6.1/ai-family-lab-v061-single.html)（54.5MB，内嵌 8 条动画）· 本地成品 `mvp/dist/index.html`（Web 外置版，配 `mvp/dist/v06/web/` 使用）
+> **A4 打印卡包**：[family-print-pack-A4.pdf](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6.1/family-print-pack-A4.pdf)（4 页）· **许可**：MIT；不收集个人信息、无账号无后端，进度只存在本机 localStorage。
 
 ![首页截图](mvp/screenshots/home-1440.png)
 
-## 当前状态（2026-12-17 · v0.6 八阶段、H3 电影感动画、减字高级视觉）
+## 当前状态（2026-12-18 · v0.6.1 八阶段、H3 电影感动画、减字高级视觉）
 
-- **v0.6 已构建**：`mvp/dist/index.html` 1,520,077 字符 / 1,565,344 字节；`mvp/dist/v06/web/` 8 条 720p 动画合计 37.87MB（39,714,751 字节）（≤45MB 硬限额）；`--video-mode single` 可把 8 条 base64 内嵌成单文件（≤60MB 上限，HTML ≤90MB，仅备选）；离线包 `ai-family-lab-v06-offline.zip` 含 index.html + A4 PDF + `v06/web/` 全部视频/海报/VTT，解压后双击 index.html 即离线运行。
+- **v0.6.1 已构建**：`mvp/dist/index.html` 1,570,289 字节（Web 外置版，配 `mvp/dist/v06/web/` 使用）；`mvp/dist/v06/web/` 8 条 720p 动画合计 37.87MB（39,714,751 字节）（≤45MB 硬限额）；`mvp/dist-single/index.html` 54,523,338 字节（`--video-mode single`，8 条 base64 内嵌，≤60MB 上限，HTML ≤90MB，仅备选）；离线包 `ai-family-lab-v061-offline.zip` 42,180,256 字节，含 index.html + A4 PDF + `v06/web/` 全部视频/海报/VTT，解压后双击 index.html 即离线运行。
+- **v0.6.1 两处更新**：第 8 站答对后显示「下一集：第 N 集 →」按钮（末集不显示，点击后滚回小剧场并聚焦该集页签）；局域网 HTTPS 首次打开时首页底部出现可折叠「局域网证书」安装引导（仅 `https://` 且本机/局域网主机名下显示，GitHub Pages 公网版与 `file://` 不显示，证书文件位于服务根 `/lan-cert.crt`）；`build.py --video-mode single` 现在写入 `mvp/dist-single/index.html`。
 - **不回退**：粉 #FF8FBF / 紫 #B99CFF / 天蓝 #7FD3FF；8 阶段任意顺序、不规定时长、无 60 分钟与计时器；不给完成时长；家庭问题钩子保留并进成果卡；四入口（全家/孩子/成人/长辈）；长辈 19px / 朗读 0.8；无中文语音或不支持朗读显示可见兜底；360/390/1440 无横向溢出；console 0 错、无外部请求、离线可跑。
 - **8 个 AI 发展阶段（首页地图 + 每站首屏一个主互动）**：
   0. **规则时代**（1950s–1980s）：图灵之问、1955 提案、人写规则、规则写不完、两次寒冬 → 主互动 **时间线 6 卡排序**；首页保留家庭问题小输入与随机问题。
@@ -31,7 +32,7 @@
   - 条目大小：rules 4.69MB · learn 4.78MB · deep 4.90MB · llm 5.00MB · genai 4.47MB · multimodal 4.47MB · agent 4.85MB · future 4.72MB
 - **成长线**：8 枚站印章（规则启程/机器学习/深度学习/大语言模型/生成式AI/多模态/智能体/未来约定）+ 发现册 13 枚徽章（含 5 集全对小剧场通关）+ 集满 8 站解锁毕业卡；空步骤不记完成、不盖章，各站提示不同；旧 v0.5.x localStorage 自动迁移到新 8 站。
 - **打印 4 页 A4 卡包**：1 时间线 6 卡 / 2 句型 8 张 / 3 核实三问+错误类型+5 约定+签名 / 4 带领者 8 站脚本+答案。
-- **验证**：`build.py`（external）+ `node --check` 三 JS + `test_smoke.py` → ERRORS=[] / PDF pages 4 / SMOKE OK（301 checks；单文件版 293 checks；离线包 26 文件真跑通过）；独立审计（真点击 8 站/13 徽章/8 条视频/打印/空态/迁移/多宽度/无语音兜底/外链与控制台）PASS=336 FAIL=0；截图刷新至 `mvp/screenshots/`（41 张：1440 桌面 14 张 + 768/390/360 各 9 张）；dist sha256 `5e5be5b37aabde801f52fe69e0c1cd15b25d9b585d6ba6a509c6555f32587060`、PDF sha256 `c12671cd8395fbaf17fdd89ebf0ea47ce2477b6298d1240dfeb981c094ac7f7f`。
+- **验证**：`build.py`（external/single）+ `node --check` 三 JS + `test_smoke.py` → external **SMOKE OK 316 checks** / single **SMOKE OK 308 checks**，均为 ERRORS=[] / PDF pages 4；离线包 26 文件 `testzip` 通过并与 dist 逐文件一致；局域网修复验证 PASS 46 / FAIL 0（证书引导仅 LAN 显示、`/lan-cert.crt` 可下载、5 集「下一集」链路、390/360 无溢出、0 console/pageerror）；v0.6 基线独立审计（真点击 8 站/13 徽章/8 条视频/打印/空态/迁移/多宽度/无语音兜底/外链与控制台）PASS=336 FAIL=0 仍适用；截图刷新至 `mvp/screenshots/`（41 张：1440 桌面 14 张 + 768/390/360 各 9 张）；dist sha256 `3c48a8b3eb70360b39079d3cba215f67624390879511be82bb27041d5beb2331`、单文件 sha256 `433f7dbcb62b537c61a60984a63a032413b3fae225684eeacbdc9449f1159ecc`、离线包 sha256 `2670873a6ff9a32d8cedeed266f08fb3d4e267bef71fed8027ecd3517126453a`、PDF sha256 `c12671cd8395fbaf17fdd89ebf0ea47ce2477b6298d1240dfeb981c094ac7f7f`。
 
 ## 目录
 
@@ -46,6 +47,7 @@ ai-family-lab/
     04-样片v06交付记录.md       样片 v2 与 8 集最终交付/实测记录
     05-v06最终交付清单.md        v0.6 最终交付清单（母版/Web/窗口/测试/截图/命名候选）
     06-命名提案.md               软件命名提案（小特候选与风险 + 小π页面备选 + 建议）
+    07-v0.6.1更新记录.md          v0.6.1 两处更新、产物 SHA-256 与验证记录
   mvp/
     build.py                    默认 external：dist/index.html + dist/v06/web/*；--video-mode single 内嵌 ≤60MB；硬校验 8 视频/数据
     src/style.css               基础糖果色视觉与旧组件
@@ -73,9 +75,10 @@ ai-family-lab/
     dist/index.html             构建产物（Web 外置版）
     dist/v06/web/               构建复制的 8 条 Web 视频/海报/VTT
     dist/family-print-pack-A4.pdf  4 页 A4 打印卡包
-    dist/ai-family-lab-v06-offline.zip  离线包（index.html + A4 PDF + v06/web/*，解压双击 index.html）
+    dist/ai-family-lab-v06-offline.zip  v0.6 离线包（历史保留）
+    dist/ai-family-lab-v061-offline.zip v0.6.1 离线包（index.html + A4 PDF + v06/web/*，解压双击 index.html）
     dist-single/index.html      单文件备选（内嵌 8 条 720p 视频，≤60MB）
-    test_smoke.py               Playwright 全流程冒烟（301 checks）
+    test_smoke.py               Playwright 全流程冒烟（external 316 / single 308 checks）
     screenshots/                最新截图 41 张
 ```
 
@@ -108,6 +111,6 @@ D:/Python311/python.exe test_smoke.py
 1. 家庭试用反馈后的交互微调（孩子/长辈卡点）。
 2. L1 真 AI 演示的可选引导与风险提示完善；L2 不在首版。
 3. 内容池按月扩充（灵感签/每日小侦探/新关卡/新小剧场）；按真实打印机微调 4 页 A4。
-4. 发布 v0.6 到 GitHub Pages / Releases 由主人决定（本交付不 commit/push）。
+4. v0.6.1 已发布到 GitHub Pages / Releases；后续版本按同流程更新在线版、离线包、单文件版与 A4 卡包。
 
 > v0.5.2 及更早历史：成果卡童趣化、移动 toast 避让、旧 6 条 Pillow 动画（12.31MB）等记录保留在 `docs/01-60分钟流程.md` 与 `direction-approved.md`；v0.6 已整体替换为 H3 8 集动画与八阶段页面。

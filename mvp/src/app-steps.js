@@ -586,8 +586,16 @@
       h += '</div>';
       if(answer !== null && ep.options[answer]){
         var chosen = ep.options[answer];
+        var nextIdx = ti + 1;
+        var nextEp = nextIdx < eps.length ? eps[nextIdx] : null;
         h += '<div class="theaterfb '+(chosen.ok?'right':'wrong')+'"><strong>'+(chosen.ok?'✓ 判断正确！':'再想想～')+'</strong><span>'+esc(chosen.reply)+'</span><p class="theaterwhy">'+esc(ep.why)+'</p>';
-        h += '<p class="theaterhint">'+(chosen.ok?'这一集过了，换下一集或读下面的约定。':'可以再点另一个选项试试。')+'</p></div>';
+        h += '<p class="theaterhint">'+(chosen.ok
+          ? (nextEp ? '这一集过了，点「下一集」接着看。' : '这一集是最后一集啦，去勾下面的约定吧。')
+          : '可以再点另一个选项试试。')+'</p>';
+        if(chosen.ok && nextEp){
+          h += '<div class="theaternextrow"><button class="btn primary theaternext" data-act="theater-next" data-i="'+nextIdx+'" aria-label="下一集：第 '+(nextIdx+1)+' 集 '+esc(nextEp.title)+'">下一集：'+esc(nextEp.icon)+' 第 '+(nextIdx+1)+' 集 →</button></div>';
+        }
+        h += '</div>';
       }
       h += '</div></div>';
     }

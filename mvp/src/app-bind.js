@@ -512,6 +512,21 @@
           }
           break;
         }
+        case 'theater-next': {
+          var epsNext = L.theaterEpisodes ? L.theaterEpisodes() : [];
+          var nt = parseInt(el.getAttribute('data-i'), 10);
+          if(isNaN(nt) || nt < 0 || nt >= epsNext.length) break;
+          L.temp.theaterIdx = nt;
+          L.render();
+          var tpanel = document.querySelector('.theaterpanel');
+          if(tpanel){
+            var ty = tpanel.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 92;
+            try{ window.scrollTo(0, Math.max(0, ty)); }catch(_e){}
+            var tab = tpanel.querySelector('.theatertab.active');
+            if(tab && tab.focus){ try{ tab.focus({ preventScroll: true }); }catch(_e2){} }
+          }
+          break;
+        }
         case 'chip': {
           var target = el.getAttribute('data-target');
           var text = el.getAttribute('data-text') || '';

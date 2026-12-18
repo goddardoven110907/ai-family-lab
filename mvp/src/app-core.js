@@ -430,6 +430,26 @@
     return resultHeroSVG();
   }
 
+  function lanCertGuideHTML(){
+    try{
+      var host = location.hostname || '';
+      if(location.protocol !== 'https:') return '';
+      var isLan = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || /\.local$/i.test(host) || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+      if(!isLan) return '';
+      var certUrl = location.origin + '/lan-cert.crt';
+      var pageUrl = location.origin + location.pathname;
+      var h = '<details class="lanhelp no-print" id="lanHelp"><summary>📱 手机 / 平板第一次打开？先装一次「局域网证书」</summary><div class="lanhelpbody">';
+      h += '<p class="small"><strong>同一个 Wi-Fi、这台电脑开着时才能打开。</strong>第一次提示「证书不受信任」是正常的：装一次证书并信任它就好。</p>';
+      h += '<ol class="lansteps">';
+      h += '<li><strong>iPhone / iPad：</strong>用 Safari 打开 <a href="'+esc(certUrl)+'" download>下载局域网证书（lan-cert.crt）</a>；到「设置 → 通用 → VPN 与设备管理」安装描述文件，再到「设置 → 通用 → 关于本机 → 证书信任设置」打开 <strong>sh-phonics-lan</strong> 的完全信任。若本页打不开，在 Safari 地址栏直接输入 <code class="lanurl">'+esc(certUrl)+'</code>，点「显示详细信息 → 访问此网站」再下载。</li>';
+      h += '<li><strong>Android：</strong>点上面的链接下载 <strong>lan-cert.crt</strong>；到「设置 → 安全 → 加密与凭据 → 安装证书 → CA 证书」选择它安装（不同品牌菜单名略有不同）。</li>';
+      h += '<li><strong>电脑：</strong>首次提示不安全时点「高级 → 继续前往」即可，不装证书也能用。</li>';
+      h += '<li>装好后重新打开 <a href="'+esc(pageUrl)+'">'+esc(pageUrl)+'</a>，以后同一部手机不用再装。</li>';
+      h += '</ol><p class="small lanhelpnote">证书只用于家里的局域网地址；本应用不上传任何信息。</p></div></details>';
+      return h;
+    }catch(e){ return ''; }
+  }
+
   function renderHome(){
     var mode = D.modes[0];
     for(var mi=0; mi<D.modes.length; mi++) if(D.modes[mi].id===S.mode) mode = D.modes[mi];
@@ -449,6 +469,7 @@
     h += '</div>';
     h += '<div class="hero6art">'+heroArt()+'<span class="hero6badge">8 阶段 · 8 印章</span></div>';
     h += '</section>';
+    h += lanCertGuideHTML();
 
     h += '<section class="panel stagemapsec"><div class="rowhead"><div class="panel-title">🗺 8 个阶段 · 从哪一站开始都行</div><span class="tag">已完成 '+dc+' / 8 站 · 已集 <strong id="homeStampN">'+sc+'</strong> / 8 枚印章</span></div>';
     h += '<div class="stagemap">';

@@ -32,6 +32,7 @@ mvp/v06/web/*.jpg
 mvp/v06/web/*.vtt
 mvp/dist-single/
 mvp/dist/ai-family-lab-v06-offline.zip
+mvp/dist/ai-family-lab-v061-offline.zip
 
 # OS / editor
 .DS_Store
