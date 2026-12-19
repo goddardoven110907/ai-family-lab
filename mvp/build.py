@@ -67,10 +67,14 @@ def main():
     need = ['meta', 'modes', 'roles', 'route60', 'chapters', 'timelineCards', 'classifier', 'nextWord',
             'hallucination', 'sentenceCards', 'advancedSentenceCards', 'familyProject', 'agreement',
             'realAI', 'aiElsewhere', 'sparks', 'dailyQuiz', 'badges', 'stamps', 'magicLab', 'taskLab',
-            'theater', 'deepLearn', 'multimodal']
+            'theater', 'deepLearn', 'multimodal', 'camp']
     for k in need:
         assert k in data, 'missing data key: ' + k
-    assert data['meta'].get('version') == '0.6', 'data meta.version must be 0.6'
+    assert data['meta'].get('version') == '0.7', 'data meta.version must be 0.7'
+    if ROOT not in sys.path: sys.path.insert(0, ROOT)
+    import validate_camp
+    camp_errs = validate_camp.validate(data['camp'])
+    assert not camp_errs, 'camp data invalid: %r' % (camp_errs[:5],)
     assert len(data['route60']) == 8, 'route60 must have 8 stages'
     assert [r['id'] for r in data['route60']] == WANT_IDS, 'route60 stage ids/order mismatch'
     for r in data['route60']:
@@ -178,8 +182,8 @@ def main():
 
     data_js = json.dumps(data, ensure_ascii=False, indent=1).replace('</', '<\\/')
     videos_js = json.dumps(videos, ensure_ascii=False).replace('</', '<\\/')
-    style = rd(os.path.join(SRC, 'style.css')) + '\n' + rd(os.path.join(SRC, 'style_v06.css'))
-    app = '\n'.join(rd(os.path.join(SRC, n)) for n in ['app-core.js', 'app-steps.js', 'app-bind.js'])
+    style = rd(os.path.join(SRC, 'style.css')) + '\n' + rd(os.path.join(SRC, 'style_v06.css')) + '\n' + rd(os.path.join(SRC, 'style_v07.css'))
+    app = '\n'.join(rd(os.path.join(SRC, n)) for n in ['app-core.js', 'app-steps.js', 'app-camp.js', 'app-bind.js'])
     body = rd(os.path.join(SRC, 'body.html'))
     html = (body.replace('/*__STYLE__*/', style)
                 .replace('/*__ART__*/null', art_js)

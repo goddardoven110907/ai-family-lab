@@ -458,6 +458,7 @@
     var primaryAct = (!S.started && dc===0) ? 'start' : 'continue';
     var primaryText = (!S.started && dc===0) ? '开始探索 →' : (dc>=8 ? '再逛一站 →' : '继续探索 →');
     var h = '';
+    if(window.__lab && window.__lab.campHomeHTML) h += window.__lab.campHomeHTML();
     h += '<section class="hero6">';
     h += '<div class="hero6copy"><span class="eyebrow">团团和蓝蓝的 AI 成长故事</span>';
     h += '<h1>小AI<span class="box">学问家</span></h1>';
@@ -811,15 +812,17 @@
   function render(){
     syncProgress();
     document.body.setAttribute('data-mode', S.mode);
-    var vh = $('#view-home'), vs = $('#view-step'), vr = $('#view-result'), vp = $('#view-print');
+    var vh = $('#view-home'), vs = $('#view-step'), vr = $('#view-result'), vp = $('#view-print'), vc = $('#view-camp');
     vh.classList.toggle('hidden', view !== 'home');
     vs.classList.toggle('hidden', view !== 'step');
     vr.classList.toggle('hidden', view !== 'result');
     if(vp) vp.classList.toggle('hidden', view !== 'print');
+    if(vc) vc.classList.toggle('hidden', view !== 'camp');
     updateModeBar();
     if(view === 'home') renderHome();
     else if(view === 'step') renderStep();
     else if(view === 'print'){ if(vp) vp.innerHTML = renderPrint(); }
+    else if(view === 'camp'){ if(window.__lab && window.__lab.renderCamp) window.__lab.renderCamp(); else renderResult(); }
     else renderResult();
     var newly = syncBadges();
     if(newly.length){ newBadges = newBadges.concat(newly); save(); }
@@ -842,6 +845,7 @@
     magicItems:magicItems, taskCards:taskCards, theaterEpisodes:theaterEpisodes, videoData:videoData,
     theaterAnsweredCount:theaterAnsweredCount, theaterCorrectCount:theaterCorrectCount,
     syncProgress:syncProgress, takeNewStamps:takeNewStamps, updateReadDock:updateReadDock, updateStepStampUI:updateStepStampUI,
+    initTempForStep:initTempForStep,
     deepRounds:deepRounds, multiRounds:multiRounds, deepAnsweredCount:deepAnsweredCount, multiAnsweredCount:multiAnsweredCount
   };
 })();

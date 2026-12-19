@@ -69,7 +69,8 @@ def set_step(pg, i):
 def main():
     # ---------------- 1. 数据 ----------------
     d = json.loads(DATA.read_text(encoding="utf-8"))
-    ok(d["meta"]["version"] == "0.6", "data meta.version == 0.6")
+    ok(d["meta"]["version"] == "0.7", "data meta.version == 0.7")
+    ok(d.get("camp", {}).get("version") == "0.7" and len(d["camp"]["days"]) == 14, "camp v0.7 14 days present")
     ids = [r["id"] for r in d["route60"]]
     ok(ids == ["rules","learn","deep","llm","genai","multimodal","agent","future"], "8 stage ids/order")
     ok(d["route60"][7].get("era") == "2025 至今" and all(x.get("era") and x["era"] != "Next" for x in d["route60"]), "no placeholder era; future 2025 至今")
@@ -540,6 +541,165 @@ def main():
             loc.click(); pg.wait_for_timeout(160)
             after = pg.evaluate("window.scrollY")
             ok(before > 0 and abs(after - before) <= 30, f"{label} keeps scroll ({before}->{after})")
+        ctx.close()
+
+        # ---------------- 10. v0.7 14 天成长营：Day1-Day2 独立完成 / 续玩 / 受众 / 朗读 ----------------
+        def camp_qid(pg):
+            return pg.evaluate("(function(){var s=window.__lab.camp.state.session;if(!s)return '';if(s.screen==='review')return s.reviewIds[s.qIdx.review||0]||'';var ids=s.screen==='lab'?s.labIds:s.judgeIds;return ids[s.qIdx[s.screen]||0]||'';})()")
+        def camp_walk(pg, max_steps=60, no_overflow_check=False, label=""):
+            for _ in range(max_steps):
+                sc = pg.evaluate("window.__lab.camp.screen()")
+                if(sc == 'done'): return True
+                if(no_overflow_check): no_overflow(pg, f"{label} camp {sc}")
+                if(sc == 'story'):
+                    pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(110)
+                elif(sc == 'use'):
+                    ok(pg.locator('[data-cact="next"]').first.is_disabled(), f"{label} use-next disabled before check")
+                    pg.locator('[data-cact="usecheck"]').click(); pg.wait_for_timeout(120)
+                    pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(110)
+                else:
+                    qid = camp_qid(pg)
+                    ans = pg.evaluate("(q)=>window.__lab.camp.question(q).answer", qid)
+                    pg.locator('[data-cact="answer"][data-qid="%s"][data-i="%d"]' % (qid, ans)).click()
+                    pg.wait_for_timeout(120)
+                    ok(pg.locator(".campwhy").count() >= 1, f"{label} immediate why after answer {qid}")
+                    pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(110)
+            return False
+
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "camp"); pg.goto(URL); pg.wait_for_timeout(300)
+        ok(pg.locator(".campentry").count() == 1, "home has 14-day camp entry")
+        ok("今天第 1 天" in pg.locator(".campentry").inner_text(), "camp entry shows day 1")
+        pg.locator('[data-cact="camp-open"]').click(); pg.wait_for_timeout(220)
+        ok(pg.evaluate("window.__lab.view") == "camp", "camp-open enters camp view")
+        ok(pg.evaluate("window.__lab.camp.screen()") == "story", "camp starts at story screen")
+        ok("aud-child" in pg.locator("#view-camp").get_attribute("class"), "camp default audience child")
+        ok(len(pg.evaluate("window.__spoken")) >= 1, "camp auto reads story aloud")
+        pg.locator('[data-cact="aud"][data-aud="elder"]').click(); pg.wait_for_timeout(150)
+        ok("aud-elder" in pg.locator("#view-camp").get_attribute("class"), "elder audience class applied")
+        fs = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#view-camp .campstoryline')).fontSize)")
+        ok(fs >= 22, f"elder story font large ({fs})")
+        pg.locator('[data-cact="speak"]').first.click(); pg.wait_for_timeout(120)
+        sp = pg.evaluate("window.__spoken[window.__spoken.length-1]")
+        ok(sp and abs(float(sp.get("rate") or 0) - 0.72) < 0.01, f"elder camp speech rate 0.72 ({sp and sp.get('rate')})")
+        pg.locator('[data-cact="aud"][data-aud="adult"]').click(); pg.wait_for_timeout(150)
+        ok("aud-adult" in pg.locator("#view-camp").get_attribute("class"), "adult audience class applied")
+        pg.locator('[data-cact="aud"][data-aud="child"]').click(); pg.wait_for_timeout(150)
+        ok("aud-child" in pg.locator("#view-camp").get_attribute("class"), "child audience class applied")
+        pg.locator('[data-cact="mute"]').click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.camp.state.muted") is True, "camp mute on")
+        pg.locator('[data-cact="mute"]').click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.camp.state.muted") is False, "camp mute off")
+        ok(camp_walk(pg, label="day1"), "day1 completes without parent area")
+        ok(pg.evaluate("window.__lab.camp.state.done['1']") is True and pg.evaluate("window.__lab.camp.state.day") == 2, "day1 stamped, day2 unlocked")
+        ok(pg.locator("#campOverlay").evaluate("e=>e.classList.contains('hidden')"), "parent overlay hidden by default")
+        ok(d["camp"]["days"][0]["parentCard"] not in pg.inner_text("body"), "day1 parent card text hidden from child flow")
+        pg.locator('[data-cact="nextday"]').click(); pg.wait_for_timeout(180)
+        ok(pg.evaluate("window.__lab.camp.state.session.day") == 2, "nextday opens day2")
+        pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(120)
+        ok(pg.evaluate("window.__lab.camp.screen()") == "review", "day2 starts with review question")
+        rq = camp_qid(pg); ra = pg.evaluate("(q)=>window.__lab.camp.question(q).answer", rq)
+        roptn = pg.evaluate("(q)=>window.__lab.camp.question(q).options.length", rq)
+        pg.locator('[data-cact="answer"][data-qid="%s"][data-i="%d"]' % (rq, (ra + 1) % roptn)).click()
+        pg.wait_for_timeout(140)
+        ok(pg.evaluate("(q)=>window.__lab.camp.state.wrong.indexOf(q)>=0", rq) is True, "wrong answer enters wrong pool")
+        ok(pg.locator(".campwhy.bad").count() == 1, "wrong answer shows immediate why")
+        pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(120)
+        ok(camp_walk(pg, label="day2"), "day2 completes without parent area")
+        ok(pg.evaluate("window.__lab.camp.state.done['2']") is True and pg.evaluate("window.__lab.camp.state.day") == 3, "day2 stamped, day3 unlocked")
+        pg.locator('[data-cact="home"]').first.click(); pg.wait_for_timeout(140)
+        ok("今天第 3 天" in pg.locator(".campentry").inner_text(), "home camp entry advances to day 3")
+        pg.reload(); pg.wait_for_timeout(320)
+        ok("今天第 3 天" in pg.locator(".campentry").inner_text(), "reload keeps camp progress (day 3)")
+        pg.locator('[data-cact="camp-map"]').click(); pg.wait_for_timeout(180)
+        ok(pg.locator(".campdaycell").count() == 14, "camp map has 14 days")
+        ok(pg.locator(".campdaycell.done").count() == 2, "camp map marks 2 done days")
+        ok(pg.locator('.campdaycell[data-day="4"]').is_disabled(), "future day locked in map")
+        pg.locator('[data-cact="home"]').first.click(); pg.wait_for_timeout(120)
+        pg.locator('[data-cact="camp-open"]').click(); pg.wait_for_timeout(160)
+        pg.locator('[data-cact="parent"]').first.click(); pg.wait_for_timeout(120)
+        ok(pg.locator("#campOverlay").evaluate("e=>!e.classList.contains('hidden')"), "parent card opens in overlay")
+        ok(len(pg.inner_text("#campOverlay")) > 10, "parent card shows content")
+        pg.locator('[data-cact="closeoverlay"]').click(); pg.wait_for_timeout(100)
+        ok(len(reqs) == 0, "no external requests camp")
+        ctx.close()
+
+        ctx = browser.new_context(viewport={"width":390,"height":844})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "camp390"); pg.goto(URL); pg.wait_for_timeout(280)
+        no_overflow(pg, "390 camp entry")
+        pg.locator('[data-cact="camp-open"]').click(); pg.wait_for_timeout(180)
+        ok(camp_walk(pg, label="390", no_overflow_check=True), "390 day1 walk completes")
+        no_overflow(pg, "390 camp done")
+        shot(pg, "camp-done-390.png")
+        ok(len(reqs) == 0, "no external requests camp390")
+        ctx.close()
+
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(EMPTY_VOICES_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "camp-novoice"); pg.goto(URL); pg.wait_for_timeout(280)
+        pg.locator('[data-cact="camp-open"]').click(); pg.wait_for_timeout(200)
+        fb = pg.locator("#campVoiceFb")
+        ok(fb.is_visible() and "没有检测到中文朗读语音" in fb.inner_text(), "camp shows visible no-voice fallback")
+        pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(140)
+        ok(pg.evaluate("window.__lab.camp.screen()") == "lab", "no-voice device still progresses to lab")
+        ctx.close()
+
+        # full 14-day walk + day13 wrong pool + day14 certificate
+        ctx = browser.new_context(viewport={"width":1440,"height":900})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "camp14"); pg.goto(URL); pg.wait_for_timeout(280)
+        pg.locator('[data-cact="camp-open"]').click(); pg.wait_for_timeout(180)
+        wrong_done = False
+        for dnum in range(1, 15):
+            if dnum > 1:
+                pg.locator('[data-cact="nextday"]').click(); pg.wait_for_timeout(160)
+            ok(pg.evaluate("window.__lab.camp.state.session.day") == dnum, f"camp reaches day {dnum}")
+            for _ in range(80):
+                sc = pg.evaluate("window.__lab.camp.screen()")
+                if sc == 'done': break
+                if sc == 'story':
+                    pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(90)
+                elif sc == 'use':
+                    pg.locator('[data-cact="usecheck"]').click(); pg.wait_for_timeout(90)
+                    pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(90)
+                else:
+                    qid = camp_qid(pg)
+                    nopt = pg.evaluate("(q)=>window.__lab.camp.question(q).options.length", qid)
+                    ans = pg.evaluate("(q)=>window.__lab.camp.question(q).answer", qid)
+                    pick = ans
+                    if not wrong_done and sc == 'lab' and qid.startswith('d1'):
+                        pick = (ans + 1) % nopt; wrong_done = True
+                    pg.locator('[data-cact="answer"][data-qid="%s"][data-i="%d"]' % (qid, pick)).click()
+                    pg.wait_for_timeout(90)
+                    pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(90)
+            ok(pg.evaluate("window.__lab.camp.state.done[String(%d)]" % dnum) is True, f"camp day {dnum} done stamped")
+            if dnum == 13:
+                ok(any(q.startswith('d1') for q in pg.evaluate("window.__lab.camp.state.session.labIds")), "day13 lab includes earlier wrong question")
+            if dnum == 14:
+                ok(pg.locator(".campcert").count() == 1, "day14 certificate shown")
+                ok(pg.locator(".campselfeval .campse").count() == 4, "day14 self-eval 4 questions")
+                pg.locator('[data-cact="selfeval"]').first.click(); pg.wait_for_timeout(100)
+                ok(pg.evaluate("window.__lab.camp.state.selfEval[0]") == 0, "self-eval answer saved")
+        ok(pg.evaluate("window.__lab.camp.doneDays()") == 14, "all 14 days done")
+        ok(pg.evaluate("window.__lab.camp.state.wrong.length") >= 1, "wrong pool retains unmastered wrong q")
+        pg.locator('[data-cact="home"]').first.click(); pg.wait_for_timeout(150)
+        ok("14 天全部完成" in pg.locator(".campentry").inner_text(), "home entry shows all 14 done")
+        pg.reload(); pg.wait_for_timeout(300)
+        ok("14 天全部完成" in pg.locator(".campentry").inner_text(), "reload keeps 14-day completion")
+        ok(len(reqs) == 0, "no external requests camp14")
+        ctx.close()
+
+        # elder 390 overflow check
+        ctx = browser.new_context(viewport={"width":390,"height":844})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "camp390elder"); pg.goto(URL); pg.wait_for_timeout(280)
+        pg.locator('[data-cact="camp-open"]').click(); pg.wait_for_timeout(160)
+        pg.locator('[data-cact="aud"][data-aud="elder"]').click(); pg.wait_for_timeout(160)
+        no_overflow(pg, "390 elder story")
+        pg.locator('[data-cact="next"]').click(); pg.wait_for_timeout(140)
+        no_overflow(pg, "390 elder lab")
         ctx.close()
         browser.close()
 

@@ -117,7 +117,7 @@
     if(readHasChineseVoice()){ showReadFallback(''); return; }
     showReadFallback(READ_FALLBACK_TEXT);
   }
-  function speak(txt){
+  function speak(txt, rateOverride){
     txt = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim();
     if(!txt){ toast('这一页还没有可朗读的内容'); return false; }
     if(!speechReady()){ showReadFallback(READ_UNSUPPORTED_TEXT); toast('这台设备不能朗读，请家人读出来'); return false; }
@@ -125,7 +125,7 @@
       window.speechSynthesis.cancel();
       var u = new window.SpeechSynthesisUtterance(txt);
       u.lang = 'zh-CN';
-      u.rate = L.S.mode === 'elder' ? 0.8 : 0.95;
+      u.rate = rateOverride ? rateOverride : (L.S.mode === 'elder' ? 0.8 : 0.95);
       window.speechSynthesis.speak(u);
       if(!readHasChineseVoice()) showReadFallback(READ_FALLBACK_TEXT);
       return true;
@@ -139,6 +139,11 @@
   function clean(s){
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
+  L.speak = speak;
+  L.toast = toast;
+  L.speechReady = speechReady;
+  L.readHasChineseVoice = readHasChineseVoice;
+  L.showReadFallback = showReadFallback;
   function collectTexts(sel){
     var out = [];
     var els = document.querySelectorAll(sel);
@@ -217,6 +222,7 @@
   }
   function pageReadText(){
     var s = L.S, view = L.view;
+    if(view === 'camp') return (L.campScreenText ? L.campScreenText() : '') || '14 天 AI 成长营。';
     if(view === 'home'){
       var dc = L.doneCount(), sc = L.stampCount();
       var out = ['小AI学问家，团团和蓝蓝的 AI 成长故事。'];

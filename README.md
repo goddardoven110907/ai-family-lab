@@ -11,6 +11,15 @@
 
 ![首页截图](mvp/screenshots/home-1440.png)
 
+## v0.7 · 14 天 AI 成长营（2026-12-19）
+
+- 定位：**小朋友 + 长辈两大主力受众，兼顾成人**。首页顶部新增「今天第 N 天」成长营入口；旧 8 站地图、动画、打印卡包、成果卡全部保留（从地图/旧入口进入）。
+- 成长营：14 天 × 每天 30 分钟（故事 5′ + 背后逻辑实验 15′ + 用 AI 任务 5′ + 判断卡 5′）；共 91 题（含 hint/why）；1/3/7 天间隔复习、错题池进 Day13、Day14 结营挑战 10 题 + 自评 + 结业证书。
+- 独立模式：一屏一步、自动朗读 + 静音开关、读题/读选项/听提示、选完立刻 why、刷新续玩、每日盖章解锁下一天、家长卡独立 dialog 隔离。
+- 三类受众：小朋友（默认，大按钮自动朗读）/ 长辈（大字慢读，正文 24px、选项 23px、语速 0.72×）/ 成人（紧凑排版 + 完整解析 + 家长卡）。
+- v0.7 产物：`mvp/dist/index.html`（1,664,455 B，sha256 `c2c131c3…1cbd3`）、`mvp/dist-single/index.html`（54,617,504 B）、`mvp/dist/ai-family-lab-v07-offline.zip`（42,206,350 B，26 文件）；局域网 `D:/SH-Phonics/dist/ai-family-lab/index.html` 已同步。
+- 验证：`mvp/validate_camp.py` OK（days=14, questions=91）；`mvp/test_smoke.py` → **SMOKE OK 424 checks，ERRORS=[]**。详见 `docs/10-v0.7-14天成长营交付记录.md`。
+
 ## 当前状态（2026-12-18 · v0.6.1 八阶段、H3 电影感动画、减字高级视觉）
 
 - **v0.6.1 已构建**：`mvp/dist/index.html` 1,570,289 字节（Web 外置版，配 `mvp/dist/v06/web/` 使用）；`mvp/dist/v06/web/` 8 条 720p 动画合计 37.87MB（39,714,751 字节）（≤45MB 硬限额）；`mvp/dist-single/index.html` 54,523,338 字节（`--video-mode single`，8 条 base64 内嵌，≤60MB 上限，HTML ≤90MB，仅备选）；离线包 `ai-family-lab-v061-offline.zip` 42,180,256 字节，含 index.html + A4 PDF + `v06/web/` 全部视频/海报/VTT，解压后双击 index.html 即离线运行。
