@@ -5525,33 +5525,33 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'deep-round': {
           L.temp.deepIdx = parseInt(el.getAttribute('data-i'), 10) || 0;
-          R(); L.render(); break;
+          R(); renderKeepScroll(); break;
         }
         case 'deep-answer': {
           var dr = L.deepRounds ? L.deepRounds() : [];
           var di = L.temp.deepIdx || 0; if(di < 0 || di >= dr.length) di = 0;
           if(dr[di]){
             S.deepAnswers[dr[di].id] = parseInt(el.getAttribute('data-i'), 10) || 0;
-            L.save(); R(); L.render();
+            L.save(); R(); renderKeepScroll();
           }
           break;
         }
         case 'multi-round': {
           L.temp.multiIdx = parseInt(el.getAttribute('data-i'), 10) || 0;
-          R(); L.render(); break;
+          R(); renderKeepScroll(); break;
         }
         case 'multi-answer': {
           var mr = L.multiRounds ? L.multiRounds() : [];
           var mi = L.temp.multiIdx || 0; if(mi < 0 || mi >= mr.length) mi = 0;
           if(mr[mi]){
             S.multiAnswers[mr[mi].id] = parseInt(el.getAttribute('data-i'), 10) || 0;
-            L.save(); R(); L.render();
+            L.save(); R(); renderKeepScroll();
           }
           break;
         }
         case 'llm-tab': {
           var tab = el.getAttribute('data-tab') === 'hall' ? 'hall' : 'guess';
-          S.llmTab = tab; L.save(); R(); L.render();
+          S.llmTab = tab; L.save(); R(); renderKeepScroll();
           break;
         }
         case 'tl-pick': {
@@ -5566,12 +5566,12 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
             L.temp.tlWrong = 1;
             actionTip = '这张还不是剩下卡片里最早的，再看看年份。';
           }
-          L.save(); L.render();
+          L.save(); renderKeepScroll();
           break;
         }
         case 'tl-reset': {
           L.temp.tlSeq = []; L.temp.tlWrong = 0; S.timelineSolved = false;
-          L.save(); L.render();
+          L.save(); renderKeepScroll();
           break;
         }
         case 'cls-preset': {
@@ -5591,7 +5591,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
           var aud = el.getAttribute('data-aud');
           if(D.nextWord.items[aud]){
             L.temp.nw = { aud: aud, itemIdx: 0, sub: 0 };
-            R(); L.render();
+            R(); renderKeepScroll();
           }
           break;
         }
@@ -5599,14 +5599,14 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
           var ni = parseInt(el.getAttribute('data-i'), 10) || 0;
           if(!L.temp.nw) L.temp.nw = { aud: S.mode === 'elder' ? 'elder' : (S.mode === 'adult' ? 'adult' : 'child'), itemIdx: 0, sub: 0 };
           var arr = D.nextWord.items[L.temp.nw.aud] || D.nextWord.items.child;
-          if(ni >= 0 && ni < arr.length){ L.temp.nw.itemIdx = ni; L.temp.nw.sub = 0; R(); L.render(); }
+          if(ni >= 0 && ni < arr.length){ L.temp.nw.itemIdx = ni; L.temp.nw.sub = 0; R(); renderKeepScroll(); }
           break;
         }
         case 'nw-sub': {
           var nsb = parseInt(el.getAttribute('data-sub'), 10) || 0;
           if(!L.temp.nw) L.temp.nw = { aud: 'child', itemIdx: 0, sub: 0 };
           L.temp.nw.sub = nsb;
-          R(); L.render();
+          R(); renderKeepScroll();
           break;
         }
         case 'nw-choice': {
@@ -5622,7 +5622,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'hall-tab': {
           L.temp.hallTab = parseInt(el.getAttribute('data-i'), 10) || 0;
-          L.render(); break;
+          renderKeepScroll(); break;
         }
         case 'hall-open': {
           var hid = el.getAttribute('data-id');
@@ -5667,7 +5667,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'theater-tab': {
           L.temp.theaterIdx = parseInt(el.getAttribute('data-i'), 10) || 0;
-          L.render(); break;
+          renderKeepScroll(); break;
         }
         case 'theater-answer': {
           var eps = L.theaterEpisodes ? L.theaterEpisodes() : [];
@@ -5792,12 +5792,12 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'skip-video': {
           var vid2 = el.getAttribute('data-vid');
-          if(vid2){ S.videoSkipped[vid2] = true; L.save(); R(); L.render(); toast('已跳过动画，直接开始。'); alreadyMsg = true; }
+          if(vid2){ S.videoSkipped[vid2] = true; L.save(); R(); renderKeepScroll(); toast('已跳过动画，直接开始。'); alreadyMsg = true; }
           break;
         }
         case 'show-video': {
           var vid3 = el.getAttribute('data-vid');
-          if(vid3 && S.videoSkipped){ delete S.videoSkipped[vid3]; L.save(); R(); L.render(); }
+          if(vid3 && S.videoSkipped){ delete S.videoSkipped[vid3]; L.save(); R(); renderKeepScroll(); }
           break;
         }
         case 'go-home': { L.view = 'home'; L.render(); break; }
@@ -5815,7 +5815,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
           break;
         }
         case 'goto-result': { L.view = 'result'; L.render(); break; }
-        case 'toggle-leader': { S.leader = !S.leader; L.save(); R(); L.render(); break; }
+        case 'toggle-leader': { S.leader = !S.leader; L.save(); R(); renderKeepScroll(); break; }
         case 'step-prev': {
           if(L.curStep > 0){ L.curStep--; L.render(); }
           break;
@@ -5894,8 +5894,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
       S.classifierPreset = 'custom';
       if(S.stats.classifierTried.indexOf('custom') < 0) S.stats.classifierTried.push('custom');
       L.save(); L.syncProgress(); L.updateStepStampUI();
-      L.render();
-      repositionToast();
+      renderKeepScroll();
       var nb = L.takeNewBadges(), ns = L.takeNewStamps();
       if(ns.length) toast('🎖 集章成功：' + ns.join('、') + (nb.length ? '　🎉 解锁发现徽章：' + nb.map(function(b){ return b.name; }).join('、') : ''));
       else if(nb.length) toast('🎉 解锁发现徽章：' + nb.map(function(b){ return b.name; }).join('、'));

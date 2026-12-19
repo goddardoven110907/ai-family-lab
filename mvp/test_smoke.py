@@ -524,6 +524,23 @@ def main():
         ok("theater" not in pg.evaluate("window.__lab.earnedBadges().map(b=>b.id)"), "wrong answers do not earn theater badge")
         ok(len(reqs) == 0, "no external requests stage7 rule")
         ctx.close()
+
+        # ---------------- 9. 选答案不跳回页面顶部（2026-12-19 修） ----------------
+        ctx = browser.new_context(viewport={"width":390,"height":700})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); pg.goto(URL); pg.wait_for_timeout(260)
+        for step_i, sel, label in [(2, '[data-act="deep-answer"][data-i="0"]', "deep-answer"),
+                                   (5, '[data-act="multi-answer"][data-i="0"]', "multi-answer")]:
+            set_step(pg, step_i)
+            pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+            pg.wait_for_timeout(90)
+            loc = pg.locator(sel).first
+            loc.scroll_into_view_if_needed(); pg.wait_for_timeout(60)
+            before = pg.evaluate("window.scrollY")
+            loc.click(); pg.wait_for_timeout(160)
+            after = pg.evaluate("window.scrollY")
+            ok(before > 0 and abs(after - before) <= 30, f"{label} keeps scroll ({before}->{after})")
+        ctx.close()
         browser.close()
 
     # PDF pages report
