@@ -4,10 +4,10 @@
 
 交付单位：**一条不规定时长的家庭探索路线**：8 个探索站，想从哪站开始、想玩几站都行，随时停、随时回来（响应式单页，纯前端离线可跑，保留 4 页 A4 打印卡包与 8 条 H3 动画）。
 
-> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（v0.6.1；历史版本见 [Releases](https://github.com/goddardoven110907/ai-family-lab/releases)）
+> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（v0.7 锁版；历史版本见 [Releases](https://github.com/goddardoven110907/ai-family-lab/releases)）
 > 名称暂用工作名「小AI学问家」；候选与建议见 [docs/06-命名提案.md](docs/06-命名提案.md)（正式定名前需做商标/同名复核）
-> **下载**：[离线包 v0.6.1](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6.1/ai-family-lab-v061-offline.zip)（42.2MB，解压双击 index.html 离线玩）· [单文件版 v0.6.1](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6.1/ai-family-lab-v061-single.html)（54.5MB，内嵌 8 条动画）· 本地成品 `mvp/dist/index.html`（Web 外置版，配 `mvp/dist/v06/web/` 使用）
-> **A4 打印卡包**：[family-print-pack-A4.pdf](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.6.1/family-print-pack-A4.pdf)（4 页）· **许可**：MIT；不收集个人信息、无账号无后端，进度只存在本机 localStorage。
+> **下载**：[离线包 v0.7](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.7/ai-family-lab-v07-offline.zip)（42.2MB，解压双击 index.html 离线玩）· [单文件版 v0.7](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.7/ai-family-lab-v07-single.html)（54.6MB，内嵌 8 条动画）· 本地成品 `mvp/dist/index.html`（Web 外置版，配 `mvp/dist/v06/web/` 使用）
+> **A4 打印卡包**：[family-print-pack-A4.pdf](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.7/family-print-pack-A4.pdf)（4 页）· **许可**：MIT；不收集个人信息、无账号无后端，进度只存在本机 localStorage。
 
 ![首页截图](mvp/screenshots/home-1440.png)
 
@@ -17,10 +17,11 @@
 - 成长营：14 天 × 每天 30 分钟（故事 5′ + 背后逻辑实验 15′ + 用 AI 任务 5′ + 判断卡 5′）；共 91 题（含 hint/why）；1/3/7 天间隔复习、错题池进 Day13、Day14 结营挑战 10 题 + 自评 + 结业证书。
 - 独立模式：一屏一步、自动朗读 + 静音开关、读题/读选项/听提示、选完立刻 why、刷新续玩、每日盖章解锁下一天、家长卡独立 dialog 隔离。
 - 三类受众：小朋友（默认，大按钮自动朗读）/ 长辈（大字慢读，正文 24px、选项 23px、语速 0.72×）/ 成人（紧凑排版 + 完整解析 + 家长卡）。
-- v0.7 产物：`mvp/dist/index.html`（1,664,455 B，sha256 `c2c131c3…1cbd3`）、`mvp/dist-single/index.html`（54,617,504 B）、`mvp/dist/ai-family-lab-v07-offline.zip`（42,206,350 B，26 文件）；局域网 `D:/SH-Phonics/dist/ai-family-lab/index.html` 已同步。
-- 验证：`mvp/validate_camp.py` OK（days=14, questions=91）；`mvp/test_smoke.py` → **SMOKE OK 424 checks，ERRORS=[]**。详见 `docs/10-v0.7-14天成长营交付记录.md`。
+- v0.7 锁版产物（2026-12-30）：`mvp/dist/index.html`（1,668,108 B，sha256 `2592561f…ae3d2`）、`mvp/dist-single/index.html`（54,621,157 B，sha256 `896a2895…de298`）、`mvp/dist/ai-family-lab-v07-offline.zip`（42,209,475 B，26 文件，sha256 `e0176e43…366ee`）；局域网 `D:/SH-Phonics/dist/ai-family-lab/index.html` 已同步（与 dist 一致）。
+- 老师评审与锁版（2026-12-29/30，webdive 驱动）：主评 ChatGPT 5 轮（R1 故事准确性、R2 53 题精修、R3 五维全量复核 A类6＋B类8 全落地、R4 回归干净、R5「没有值得再优化的空间」）＋ Gemini 另 1 站复核（必须改 0、建议 4→采纳 3 处措辞轻改、1 条按设计意图拒绝）＋ R6 最终回归「正式锁版，停止优化，不再修改」。91 题＝锁版内容版本。
+- 验证（锁版最终，2026-12-30）：`mvp/validate_camp.py` OK（days=14, questions=91）；`mvp/test_smoke.py` → **SMOKE OK 424 checks，ERRORS=[]**。详见 `docs/10-v0.7-14天成长营交付记录.md`。
 
-## 当前状态（2026-12-18 · v0.6.1 八阶段、H3 电影感动画、减字高级视觉）
+## 当前状态（v0.6.1 基线记录，2026-12-18；v0.7 锁版见上方——8 站探索线全部保留）
 
 - **v0.6.1 已构建**：`mvp/dist/index.html` 1,570,289 字节（Web 外置版，配 `mvp/dist/v06/web/` 使用）；`mvp/dist/v06/web/` 8 条 720p 动画合计 37.87MB（39,714,751 字节）（≤45MB 硬限额）；`mvp/dist-single/index.html` 54,523,338 字节（`--video-mode single`，8 条 base64 内嵌，≤60MB 上限，HTML ≤90MB，仅备选）；离线包 `ai-family-lab-v061-offline.zip` 42,180,256 字节，含 index.html + A4 PDF + `v06/web/` 全部视频/海报/VTT，解压后双击 index.html 即离线运行。
 - **v0.6.1 两处更新**：第 8 站答对后显示「下一集：第 N 集 →」按钮（末集不显示，点击后滚回小剧场并聚焦该集页签）；局域网 HTTPS 首次打开时首页底部出现可折叠「局域网证书」安装引导（仅 `https://` 且本机/局域网主机名下显示，GitHub Pages 公网版与 `file://` 不显示，证书文件位于服务根 `/lan-cert.crt`）；`build.py --video-mode single` 现在写入 `mvp/dist-single/index.html`。
@@ -120,6 +121,6 @@ D:/Python311/python.exe test_smoke.py
 1. 家庭试用反馈后的交互微调（孩子/长辈卡点）。
 2. L1 真 AI 演示的可选引导与风险提示完善；L2 不在首版。
 3. 内容池按月扩充（灵感签/每日小侦探/新关卡/新小剧场）；按真实打印机微调 4 页 A4。
-4. v0.6.1 已发布到 GitHub Pages / Releases；后续版本按同流程更新在线版、离线包、单文件版与 A4 卡包。
+4. v0.7 锁版已发布到 GitHub Pages / Releases（2026-12-30）；后续版本按同流程更新在线版、离线包、单文件版与 A4 卡包。
 
 > v0.5.2 及更早历史：成果卡童趣化、移动 toast 避让、旧 6 条 Pillow 动画（12.31MB）等记录保留在 `docs/01-60分钟流程.md` 与 `direction-approved.md`；v0.6 已整体替换为 H3 8 集动画与八阶段页面。
