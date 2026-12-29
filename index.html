@@ -1603,6 +1603,184 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
 }
 @media print{ .lanhelp{display:none !important;} }
 
+/* ===== v0.7 14 天 AI 成长营 ===== */
+.campentry{
+  margin: 0 0 18px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  border: 2px solid #2B2145;
+  background: linear-gradient(135deg,#FFF3F9 0%,#F3ECFF 55%,#E8F8FF 100%);
+  box-shadow: 0 6px 0 rgba(43,33,69,.14);
+}
+.campentryhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.campentrykicker{font-size:13px;font-weight:800;color:#7A3FA0;letter-spacing:.02em}
+.campentrycount{font-size:13px;font-weight:700;color:#2B2145;background:#fff;border:1.5px solid #2B2145;border-radius:999px;padding:3px 10px}
+.campentrytitle{margin:10px 0 6px;font-size:26px;line-height:1.3;color:#2B2145}
+.campentrysub{margin:0 0 14px;font-size:15px;color:#4b3f66}
+.campentrycta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.campentryaud{margin:12px 0 0;font-size:13px;color:#5a5070}
+
+.campwrap{max-width:980px;margin:0 auto;padding:0 2px}
+.campbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.camptitlebar{display:flex;align-items:center;gap:6px;font-weight:900;color:#2B2145;font-size:17px;min-width:0}
+.camptitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camplogo{font-size:20px}
+.campbartools{display:flex;flex-wrap:wrap;gap:6px}
+.campaudbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.campaudlabel{font-size:13px;font-weight:700;color:#5a5070}
+.campaudbtn{border:1.5px solid #2B2145;background:#fff;color:#2B2145;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:36px}
+.campaudbtn.on{background:#2B2145;color:#fff}
+.campprogress{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.campprog{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#F1EDF7;color:#6b6182;border:1px solid transparent}
+.campprog.cur{background:#FFE0EF;color:#2B2145;border-color:#2B2145}
+.campprog.past{background:#E7F7EC;color:#276b3d}
+.campprogday{margin-left:auto;font-size:12px;font-weight:700;color:#5a5070}
+.campvoicefb{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#FFF6DA;border:1px solid #E5C05A;color:#5a4310;font-size:13px}
+.campbody{display:block}
+
+.campcard{
+  background:#fff;
+  border:2px solid #2B2145;
+  border-radius:24px;
+  padding:20px 22px;
+  box-shadow:0 5px 0 rgba(43,33,69,.12);
+  margin-bottom:16px;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.campqmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.campbadge{display:inline-block;font-size:13px;font-weight:800;color:#2B2145;background:#FFE0EF;border-radius:999px;padding:3px 11px;border:1px solid #2B2145}
+.campcount{font-size:13px;font-weight:700;color:#6b6182}
+.campdaytitle{margin:6px 0 10px;font-size:26px;line-height:1.3}
+.campqtext{font-size:21px;line-height:1.6;font-weight:800;color:#2B2145;margin:8px 0 10px}
+.campqspeak{display:flex;gap:8px;margin-bottom:10px}
+.campopts{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.campopt{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  min-height:58px;padding:12px 14px;border-radius:16px;border:2px solid #2B2145;
+  background:#FFFDF9;color:#2B2145;font-size:18px;font-weight:700;line-height:1.45;
+  cursor:pointer;font-family:inherit;
+}
+.campopt:hover{background:#FFF3F9}
+.campopt[disabled]{cursor:default;opacity:1}
+.campopt.right{background:#E7F7EC;border-color:#27833f}
+.campopt.wrong{background:#FFE9E6;border-color:#c0392b}
+.campoptno{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#2B2145;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.campoptxt{flex:1 1 auto;min-width:0}
+.campopt-say{flex:0 0 auto;font-size:18px;padding:4px;border-radius:8px}
+.camphintrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0}
+.camphint{padding:10px 14px;border-radius:14px;background:#F3ECFF;border:1px dashed #7A3FA0;font-size:16px;line-height:1.6;color:#3c2a5e}
+.campwhy{margin:12px 0 4px;padding:12px 14px;border-radius:16px;font-size:16px;line-height:1.65}
+.campwhy.ok{background:#E7F7EC;border:1.5px solid #27833f;color:#1e5a30}
+.campwhy.bad{background:#FFF1E8;border:1.5px solid #c56a1f;color:#6b3a0a}
+.campactions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.campactions .btn.big{min-height:56px;font-size:18px}
+.campactions .btn[disabled]{opacity:.45;cursor:not-allowed}
+.campstorylines{margin:8px 0 4px}
+.campstoryline{display:flex;gap:8px;align-items:flex-start;font-size:20px;line-height:1.75;color:#2B2145;margin:0 0 10px}
+.campsay{flex:0 0 auto;border:none;background:#F1EDF7;border-radius:10px;font-size:17px;padding:5px 8px;cursor:pointer;line-height:1}
+.campvideo{margin:8px 0 12px}
+.campvideo video{display:block;width:100%;max-width:100%;height:auto;border-radius:16px;border:2px solid #2B2145;background:#000}
+.campsechead{margin:6px 0 10px;font-size:23px;line-height:1.35}
+.campsteps{margin:6px 0 12px;padding-left:22px;font-size:18px;line-height:1.75}
+.campsteps li{margin-bottom:6px}
+.camptalk{margin:10px 0;padding:12px 14px;border-radius:16px;background:#FFF6DA;border:1.5px solid #e0bd52}
+.camptalklabel{display:inline-block;font-size:12px;font-weight:800;color:#6b4b00;background:#fff;border-radius:999px;padding:2px 9px;border:1px solid #d9b64a}
+.camptalk p{margin:8px 0;font-size:18px;line-height:1.6;font-weight:700}
+.campfallback{margin:10px 0;font-size:15px;line-height:1.6}
+.campfallback summary{cursor:pointer;font-weight:800;color:#5a5070}
+.campreclabel{display:block;margin:10px 0 4px;font-size:13px;font-weight:700;color:#5a5070}
+.camprecinput{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #b9adcf;font-size:16px;font-family:inherit}
+.campusecheckrow{margin-top:10px}
+.campusecheckrow .btn{width:100%;justify-content:center;text-align:center}
+.campold{margin:0 0 14px;border:1.5px dashed #7A3FA0;border-radius:16px;padding:10px 12px;background:#FBF8FF}
+.campold summary{cursor:pointer;font-weight:800;color:#4b2a72;font-size:15px}
+.campoldbody{margin-top:10px;overflow-x:auto}
+
+.campdone{text-align:center}
+.campstampbig{font-size:64px;line-height:1.1;margin:6px 0 2px}
+.campdonetip{font-size:16px;color:#3c2a5e;margin:6px 0 12px}
+.campdone .campactions{justify-content:center}
+.campshowparent{display:inline-block;margin-top:8px;font-size:13px}
+.campcert{margin:14px auto;max-width:460px;padding:20px 18px;border:3px double #2B2145;border-radius:12px;background:#FFFDF5;text-align:center}
+.campcerttitle{font-size:24px;font-weight:900;letter-spacing:.25em;margin-bottom:10px}
+.campcertline{font-size:16px;line-height:1.9;margin:4px 0}
+.campcertdate{font-size:13px;color:#6b6182;margin-top:10px}
+.campselfeval{max-width:560px;margin:12px auto 0;text-align:left}
+.campselfeval h3{font-size:18px;margin:0 0 8px}
+.campse{padding:10px 12px;border:1.5px solid #d9d0ea;border-radius:14px;margin-bottom:8px}
+.campse p{margin:0 0 8px;font-size:16px;font-weight:700}
+.campseopts{display:flex;flex-wrap:wrap;gap:8px}
+.campseopt{border:1.5px solid #2B2145;background:#fff;border-radius:999px;padding:7px 14px;font-size:15px;font-weight:700;cursor:pointer;color:#2B2145;min-height:40px}
+.campseopt.on{background:#FFE0EF}
+
+.campmapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.campdaycell{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:2px solid #2B2145;border-radius:16px;background:#fff;padding:10px 12px;cursor:pointer;font-family:inherit;min-width:0}
+.campdaycell strong{font-size:14px;line-height:1.4;color:#2B2145;overflow-wrap:anywhere}
+.campdayno{font-size:12px;font-weight:800;color:#7A3FA0}
+.campdayico{font-size:22px}
+.campdaystate{font-size:12px;color:#6b6182}
+.campdaycell.done{background:#E7F7EC;border-color:#27833f}
+.campdaycell.today{background:#FFF3F9;box-shadow:0 3px 0 rgba(43,33,69,.15)}
+.campdaycell.locked{opacity:.55;cursor:not-allowed;background:#F5F3F8}
+
+.campfoot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:4px 0 20px;padding:0 4px}
+.campoverlay{position:fixed;inset:0;background:rgba(30,22,50,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+.campoverlay.hidden{display:none}
+.campdialog{background:#fff;border:2px solid #2B2145;border-radius:22px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.campdialoghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.campParentQ{font-size:18px;line-height:1.7;font-weight:700;color:#2B2145;margin:6px 0 10px}
+.campagree{margin-top:10px}
+.campagree h4{margin:0 0 8px;font-size:15px}
+.campagreeitem{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.5;padding:6px 0}
+
+/* ===== 三类受众：小朋友 / 长辈 / 成人 ===== */
+#view-camp.aud-child .campopt{font-size:19px;min-height:62px}
+#view-camp.aud-child .campqtext{font-size:22px}
+#view-camp.aud-child .campcard{border-radius:26px}
+
+#view-camp.aud-elder{font-size:19px}
+#view-camp.aud-elder .campdaytitle{font-size:30px}
+#view-camp.aud-elder .campqtext{font-size:26px;line-height:1.65}
+#view-camp.aud-elder .campopt{font-size:23px;min-height:72px;padding:14px 16px;border-width:2.5px}
+#view-camp.aud-elder .campoptno{width:38px;height:38px;font-size:18px}
+#view-camp.aud-elder .campstoryline{font-size:24px;line-height:1.85}
+#view-camp.aud-elder .campsteps{font-size:21px;line-height:1.8}
+#view-camp.aud-elder .campwhy{font-size:19px;line-height:1.75}
+#view-camp.aud-elder .camphint{font-size:19px}
+#view-camp.aud-elder .campactions .btn.big{min-height:68px;font-size:22px}
+#view-camp.aud-elder .campsechead{font-size:27px}
+#view-camp.aud-elder .campaudbtn{font-size:17px;min-height:44px;padding:8px 16px}
+#view-camp.aud-elder .campcard{padding:24px 24px}
+#view-camp.aud-elder .campstoryline .campsay,#view-camp.aud-elder .campopt-say{font-size:22px}
+
+#view-camp.aud-adult{font-size:15px}
+#view-camp.aud-adult .campqtext{font-size:18px}
+#view-camp.aud-adult .campstoryline{font-size:17px;line-height:1.7}
+#view-camp.aud-adult .campopt{font-size:16px;min-height:50px}
+#view-camp.aud-adult .campcard{padding:16px 18px}
+
+@media (max-width: 480px){
+  .campcard{padding:16px 14px;border-radius:20px}
+  .campentry{padding:18px 16px}
+  .campentrytitle{font-size:21px}
+  .campqtext{font-size:19px}
+  .campbar{gap:6px}
+  .camptitlebar{font-size:15px}
+  .campopt{font-size:17px;min-height:54px;padding:10px 12px}
+  #view-camp.aud-elder .campqtext{font-size:23px}
+  #view-camp.aud-elder .campopt{font-size:20px;min-height:64px}
+  #view-camp.aud-elder .campstoryline{font-size:21px}
+  #view-camp.aud-elder .campcard{padding:18px 14px}
+  .campmapgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+
+@media print{
+  .topbar,.foot,.readfab,.readfallback,.campbar,.campaudbar,.campprogress,.campvoicefb,.campactions,.campfoot,.no-print,.campoverlay{display:none !important}
+  .campcard{border:none;box-shadow:none;padding:0}
+  .campcert{border:3px double #2B2145;page-break-inside:avoid}
+}
+
 </style>
 </head>
 <body data-mode="family">
@@ -1624,6 +1802,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
   <div id="readFallback" class="readfallback no-print hidden" role="status" aria-live="polite"></div>
 
   <main>
+    <section id="view-camp" class="view hidden"></section>
     <section id="view-home" class="view"></section>
     <section id="view-step" class="view hidden"></section>
     <section id="view-result" class="view hidden"></section>
@@ -1637,7 +1816,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
 <script>window.LAB_DATA = {
  "meta": {
   "project": "小AI学问家 · 家庭 AI 成长故事（ai-family-lab）",
-  "version": "0.6",
+  "version": "0.7",
   "audience": "默认 10 岁孩子（小学四五年级）+ 家长 + 长辈（全家一起为默认入口；阶段 4 测试招募 8-12 岁孩子，不限定 10 岁）",
   "note": "核心互动全部使用预置数据；页面须标明『预置演示』，不依赖真实模型现场输出。真 AI 演示（L1）为可选加分项，不是必需。",
   "title": "小AI学问家 · 团团和蓝蓝的 AI 成长故事",
@@ -1765,7 +1944,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     "转发给同学"
    ],
    "answer": 0,
-   "why": "先用核实三问：谁说的？原文在哪？还有第二个来源吗？"
+   "why": "先用核实三问：谁说的？原文在哪？还有可靠、独立的第二个来源吗？"
   },
   {
    "id": "q6",
@@ -1773,7 +1952,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
    "options": [
     "谁说的？",
     "原文在哪？",
-    "还有第二个来源吗？",
+    "还有可靠、独立的第二个来源吗？",
     "你喜不喜欢这个答案？"
    ],
    "answer": 3,
@@ -3001,8 +3180,8 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     "hint": "能找到原文、书名、链接或正式文件吗？"
    },
    {
-    "q": "还有第二个来源吗？",
-    "hint": "官方渠道或另一个可靠来源能不能对上？"
+    "q": "还有可靠、独立的第二个来源吗？",
+    "hint": "官方渠道或另一个独立、可靠的来源能不能对上？"
    }
   ],
   "tasks": [
@@ -3288,7 +3467,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
       "detail": "先看 12 路公交官网和自然馆公告：周六有没有改道、自然馆开不开门。"
      },
      {
-      "label": "还有第二个来源吗？",
+      "label": "还有可靠、独立的第二个来源吗？",
       "detail": "再查地图软件的实时公交，或打自然馆电话确认开放时间。"
      },
      {
@@ -3316,7 +3495,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
       "detail": "查公安部或国家反诈中心的官方发布，看 96110 是做什么用的。"
      },
      {
-      "label": "还有第二个来源吗？",
+      "label": "还有可靠、独立的第二个来源吗？",
       "detail": "再问社区民警或拿宣传页对照，别只看一条短视频。"
      },
      {
@@ -3344,7 +3523,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
       "detail": "查园艺书或植物园的科普原文：绿萝喜不喜欢直射光。"
      },
      {
-      "label": "还有第二个来源吗？",
+      "label": "还有可靠、独立的第二个来源吗？",
       "detail": "看花盆上的说明，或问花店老板：土干了再浇对不对。"
      },
      {
@@ -3679,6 +3858,1621 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     "answer": 1,
     "why": "没落款、没官方来源，图和语音都可能造假；先去官方渠道或问老师核实。",
     "limit": "AI 能看图听声读字，也会被拼出来的假消息骗；隐私照片别随便上传。"
+   }
+  ]
+ },
+ "camp": {
+  "version": "0.7",
+  "title": "14 天 AI 成长营",
+  "minutesPerDay": 30,
+  "phases": [
+   {
+    "id": "story",
+    "name": "故事",
+    "minutes": 5
+   },
+   {
+    "id": "lab",
+    "name": "背后逻辑实验",
+    "minutes": 15
+   },
+   {
+    "id": "use",
+    "name": "用 AI 任务",
+    "minutes": 5
+   },
+   {
+    "id": "judge",
+    "name": "判断卡",
+    "minutes": 5
+   }
+  ],
+  "judgeOptions": [
+   "该用",
+   "不该用",
+   "先核实"
+  ],
+  "agreementOptions": [
+   "用 AI 之前先核实重要的事",
+   "不把家里的隐私和密码告诉 AI",
+   "不用 AI 帮我抄作业",
+   "不让 AI 替我做决定",
+   "用完想一想：它帮了哪一步"
+  ],
+  "days": [
+   {
+    "day": 1,
+    "title": "人把规则写进机器",
+    "minutes": 30,
+    "story": {
+     "videoId": "rules",
+     "lines": [
+      "图灵问过一个问题：机器能思考吗？",
+      "1955 年，几位科学家提议：试着让机器表现出学习、推理这些智能行为。",
+      "规则写对了，机器就照做；规则写不全，机器就犯傻。",
+      "后来 AI 的发展也经历过几次低潮：有些目标比想象中难，技术和资金也一时跟不上。"
+     ]
+    },
+    "lab": {
+     "ref": 0,
+     "extraQuestions": [
+      {
+       "id": "d1q1",
+       "q": "给认猫程序写了 5 条外观规则，遇到无毛猫却认不出，为什么？",
+       "options": [
+        "规则没有覆盖无毛猫的特征",
+        "无毛猫不是猫",
+        "猫必须有毛"
+       ],
+       "answer": 0,
+       "why": "规则程序只会按照写好的规则判断。如果没有考虑无毛猫的特征，就可能认不出来。",
+       "hint": "想想规则里都写了哪些样子。"
+      },
+      {
+       "id": "d1q2",
+       "q": "红绿灯为什么适合用规则程序？",
+       "options": [
+        "在固定条件下，信号变化顺序和时间可以提前规定",
+        "红绿灯会自己思考",
+        "规则每天都要变"
+       ],
+       "answer": 0,
+       "why": "信号怎么变、什么时候变都能提前写清楚，就适合用规则程序。",
+       "hint": "红绿灯怎么变，能提前写清楚吗？"
+      },
+      {
+       "id": "d1q3",
+       "q": "有人把“红灯停”改成“红灯行”，机器会照做吗？这样改安全吗？",
+       "options": [
+        "机器一定会照做，而且一定安全",
+        "机器可能会照着新规则做，但改得好不好、安不安全，要人来想",
+        "机器一定不会照做"
+       ],
+       "answer": 1,
+       "why": "机器会按程序运行；但程序写得对不对、安不安全，要由人来判断。",
+       "hint": "改了规则，机器一定会照做吗？改完一定更好吗？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "在家找一个“规则写死”的东西",
+     "steps": [
+      "在家里找一个按规则工作的东西：红绿灯、微波炉、电梯都行。",
+      "说出它的一条规则。",
+      "再说一个它可能不灵的时候。"
+     ],
+     "script": "请和我一起看：这个东西按哪条规则工作？什么时候它会不灵？",
+     "fallback": "没有设备也能做：在纸上画一个红绿灯，写出它的 3 条规则。",
+     "doneLabel": "我找到了，也说出了它的规则"
+    },
+    "judge": [
+     {
+      "id": "d1j1",
+      "scene": "用规则程序给全校同学按身高排队。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "每个人的身高可以测量，排序标准明确，按规则逐个比较就可以。",
+      "hint": "身高能测量吗？排序标准说得清吗？"
+     },
+     {
+      "id": "d1j2",
+      "scene": "用几条固定的外观规则，识别各种不同品种、姿势和环境中的猫和狗。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "猫狗的样子、角度和环境很多，固定规则很难写全，这种更适合用大量例子训练 AI。",
+      "hint": "猫和狗的样子能全写下来吗？"
+     },
+     {
+      "id": "d1j3",
+      "scene": "用自己写的规则，检查一篇作文是否符合老师的全部要求。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "自己写的规则也可能漏掉要求；不能只看检查结果，还要对照老师的要求。",
+      "hint": "规则会不会漏掉什么？"
+     }
+    ],
+    "parentCard": "问孩子：你今天写过的那几条规则，哪一条被猫玩偶骗了？"
+   },
+   {
+    "day": 2,
+    "title": "从写规则到喂例子",
+    "minutes": 30,
+    "story": {
+     "videoId": "learn",
+     "lines": [
+      "后来大家换了个办法：不写规则了。",
+      "直接喂例子：给机器看很多猫和狗的照片，让它自己找规律。",
+      "例子越多越全，它认得越准。"
+     ]
+    },
+    "lab": {
+     "ref": 1,
+     "extraQuestions": [
+      {
+       "id": "d2q1",
+       "q": "训练 AI 时只给它看了 3 个红苹果，没给它看番茄。它为什么可能把番茄认成苹果？",
+       "options": [
+        "番茄本来就是苹果",
+        "它只见过红苹果的例子",
+        "番茄太红了"
+       ],
+       "answer": 1,
+       "why": "它可能把红色、圆圆的外形当成苹果的线索；没见过番茄，就可能分不清。",
+       "hint": "它见过的苹果都是什么颜色？"
+      },
+      {
+       "id": "d2q2",
+       "q": "想让它不再把番茄认成苹果，补什么例子最好？",
+       "options": [
+        "更多红苹果",
+        "番茄和其他颜色的苹果",
+        "和水果无关的汽车"
+       ],
+       "answer": 1,
+       "why": "番茄是反例，不同颜色的苹果是多样的正例，补上它才知道差在哪。",
+       "hint": "它缺的是哪一类例子？"
+      },
+      {
+       "id": "d2q3",
+       "q": "喂给它的例子里混进了 1 张标错的图，会怎样？",
+       "options": [
+        "完全没影响",
+        "可能把错的也学进去",
+        "它一定会自己发现"
+       ],
+       "answer": 1,
+       "why": "例子标错，它就可能学错；喂之前要检查。",
+       "hint": "它是照着例子学的。"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "找一找 AI 认错的例子",
+     "steps": [
+      "请家长帮忙打开手机相册的“找猫照片”，或者搜图。",
+      "看它认对了哪些，认错了哪一张。",
+      "记下 1 个错例：它把什么认成了什么。"
+     ],
+     "script": "你能帮我找猫的照片吗？我想看看它会不会认错。",
+     "fallback": "没有设备也能做：在纸上画 3 只猫，想一想哪只不像猫，AI 可能把它认成什么。",
+     "doneLabel": "我找到一个错例，并记了下来"
+    },
+    "judge": [
+     {
+      "id": "d2j1",
+      "scene": "用大量标好「垃圾／正常」的例子，训练 AI 帮忙识别垃圾邮件。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "例子多、规则又说不清，正适合用喂例子的办法。",
+      "hint": "这件事能用很多例子来学吗？"
+     },
+     {
+      "id": "d2j2",
+      "scene": "让 AI 单独决定同学的作文最终得多少分，不让老师复核。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "作文评分可能有不同合理答案，AI 也可能判错，最终评价应由老师负责。",
+      "hint": "打错了会怎么样？"
+     },
+     {
+      "id": "d2j3",
+      "scene": "让 AI 根据图片猜一种没见过的花的名字。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "它可能认错，要查图鉴或问大人核实。",
+      "hint": "它没见过这种花的时候，会不会认错？"
+     }
+    ],
+    "parentCard": "让孩子说：AI 答错时，先问“它看了哪些例子”。"
+   },
+   {
+    "day": 3,
+    "title": "一层一层看特征",
+    "minutes": 30,
+    "story": {
+     "videoId": "deep",
+     "lines": [
+      "2012 年前后，机器不再只看整张图。",
+      "它一层一层看：先看边和颜色，再看耳朵、眼睛，最后看整体。",
+      "这样它认图比人还快，但也可能偷懒，抓错线索。"
+     ]
+    },
+    "lab": {
+     "ref": 2,
+     "extraQuestions": [
+      {
+       "id": "d3q1",
+       "q": "只看到尖耳朵就把猫认成狗，这是什么问题？",
+       "options": [
+        "它走了捷径",
+        "它看清了整体",
+        "它在认真检查"
+       ],
+       "answer": 0,
+       "why": "只抓一条线索、忽略其他线索，就是走捷径。",
+       "hint": "它只看了哪个地方？"
+      },
+      {
+       "id": "d3q2",
+       "q": "AI 说“我 99% 确定是猫”，能不能直接信？",
+       "options": [
+        "能，数字很高",
+        "不能，数字高也可能错，还要检查图片和其他证据",
+        "看它心情"
+       ],
+       "answer": 1,
+       "why": "数字高不代表一定对；要看图里有没有支持的特征，自己再核实。",
+       "hint": "数字高，就等于一定对吗？"
+      },
+      {
+       "id": "d3q3",
+       "q": "怎样帮它不靠捷径？",
+       "options": [
+        "只给它看耳朵",
+        "给它看不同角度、不同背景、不同品种的例子，让它学有用的特征",
+        "只给它看一只猫"
+       ],
+       "answer": 1,
+       "why": "例子要丰富，还要让它学到真正有用的特征，不能只抓背景或一个小线索。",
+       "hint": "只给一种例子会怎样？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "拍桌上的东西，看 AI 认不认得出",
+     "steps": [
+      "拿手机识图或翻译，拍桌上的 1 样东西。",
+      "看它认对了没有。",
+      "如果认错了，猜猜它盯错了哪里。"
+     ],
+     "script": "帮我拍一下这个，看看它认成什么。",
+     "fallback": "没有设备也能做：看这三张样张（苹果、杯子、猫），说说 AI 可能看哪里认错。",
+     "doneLabel": "我试过了，也说了它可能看哪里认错"
+    },
+    "judge": [
+     {
+      "id": "d3j1",
+      "scene": "AI 识图说“这是猫，99%”，你要把它当答案。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "先自己看图里的特征，再用图鉴等可靠资料核实，不能只看它给的数字。",
+      "hint": "它给的数字，就能直接信吗？"
+     },
+     {
+      "id": "d3j2",
+      "scene": "用 AI 看桌面照片，判断杯子和笔的位置。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "这种小任务试错成本低：判断错了也没关系，回头看一眼就能验证。",
+      "hint": "猜错了会有大麻烦吗？"
+     },
+     {
+      "id": "d3j3",
+      "scene": "让 AI 看一张脸，判断这个人“是不是好人”。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "看脸判断好坏既不准确，也不公平。",
+      "hint": "看脸能看出一个人的好坏吗？"
+     }
+    ],
+    "parentCard": "问：它是“看懂”了，还是“猜对”了？"
+   },
+   {
+    "day": 4,
+    "title": "一个词一个词猜",
+    "minutes": 30,
+    "story": {
+     "videoId": "llm",
+     "lines": [
+      "2017 年，Transformer 出现，大语言模型开始按概率猜词。",
+      "它读过海量文字，知道哪个词接在后面最顺。",
+      "可是顺口，不等于有根据。"
+     ]
+    },
+    "lab": {
+     "ref": 3,
+     "extraQuestions": [
+      {
+       "id": "d4q1",
+       "q": "“小猫在沙发上___”，“睡觉”最顺，AI 为什么会选它？",
+       "options": [
+        "它真看见小猫了",
+        "它根据学过的语言规律，预测哪个词最可能接在后面",
+        "它偷偷问过你"
+       ],
+       "answer": 1,
+       "why": "它学过很多文字里的规律，会预测接下来最可能出现的词，但不是真看见了小猫。",
+       "hint": "AI 学过很多句子，它靠什么选词？"
+      },
+      {
+       "id": "d4q2",
+       "q": "顺口的答案一定对吗？",
+       "options": [
+        "一定对，概率很高",
+        "不一定，要看看有没有根据",
+        "错的概率为零"
+       ],
+       "answer": 1,
+       "why": "顺口只说明常见，不代表就是事实。",
+       "hint": "常见的话也可能是错的。"
+      },
+      {
+       "id": "d4q3",
+       "q": "AI 帮你写作文开头，怎样算合适？",
+       "options": [
+        "整篇照抄不说明",
+        "当参考，自己改，并按老师要求说明 AI 帮了哪些地方",
+        "让 AI 写完直接交"
+       ],
+       "answer": 1,
+       "why": "AI 可以当帮手，但作业要是你自己的，并按老师的要求说明它帮了哪些地方。",
+       "hint": "作业应该是谁写的？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "先自己补一句，再让 AI 补同一句",
+     "steps": [
+      "在纸上先补一句：今天下雨，我___。",
+      "再请 AI（或看示例）补同一句。",
+      "比一比：它选的词和你的一样吗？为什么？"
+     ],
+     "script": "今天下雨，我___。你会怎么补这一句？",
+     "fallback": "没有设备也能做：写出 3 个能填的词，再说说哪个词最顺、为什么。",
+     "doneLabel": "我补了句子，也比了两个结果"
+    },
+    "judge": [
+     {
+      "id": "d4j1",
+      "scene": "问 AI：「这句诗是李白写的吗？」",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "它可能会编，先去查原文或问老师。",
+      "hint": "它会不会一本正经地编？"
+     },
+     {
+      "id": "d4j2",
+      "scene": "让 AI 帮你想作文开头，当参考。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "当参考、自己改，是很好的用法。",
+      "hint": "是参考还是照抄？"
+     },
+     {
+      "id": "d4j3",
+      "scene": "用 AI 写完全部作业，直接交上去。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "作业要体现你自己的学习成果；AI 可以帮忙，但要按老师的要求用，自己理解和完成。",
+      "hint": "写作业是为了谁？"
+     }
+    ],
+    "parentCard": "问：它为什么选这个词？让孩子说出“概率”。"
+   },
+   {
+    "day": 5,
+    "title": "它会一本正经地编",
+    "minutes": 30,
+    "story": {
+     "videoId": "llm",
+     "lines": [
+      "语言模型没有一本“事实库”，它只知道怎么接话。",
+      "所以它会编得像真的，这就叫“幻觉”。",
+      "记住：数字、人名、看病、打官司，先核实再信。"
+     ]
+    },
+    "lab": {
+     "ref": 3,
+     "extraQuestions": [
+      {
+       "id": "d5q1",
+       "q": "什么叫“幻觉”？",
+       "options": [
+        "AI 看错了图",
+        "AI 把错误或不存在的信息说得像真的",
+        "AI 睡着了"
+       ],
+       "answer": 1,
+       "why": "AI 有时会把错误或编的信息说得很像真的，不能只看它说得顺不顺。",
+       "hint": "它说得顺，就一定是真的吗？"
+      },
+      {
+       "id": "d5q2",
+       "q": "核实三问是哪三问？",
+       "options": [
+        "谁说的 / 原文在哪 / 还有可靠、独立的第二个来源吗",
+        "好看吗 / 贵吗 / 远吗",
+        "你几岁 / 住哪 / 叫什么"
+       ],
+       "answer": 0,
+       "why": "找到原文，再看看有没有可靠、独立的第二个来源，就更不容易被骗。",
+       "hint": "想想能查出真假的三个问题。"
+      },
+      {
+       "id": "d5q3",
+       "q": "AI 给你推荐药和剂量，你应该？",
+       "options": [
+        "照着吃",
+        "先告诉爸妈，由医生或药师确认",
+        "再问 AI 一遍就行"
+       ],
+       "answer": 1,
+       "why": "药和剂量不能只听 AI 的；要告诉爸妈，由医生或药师确认，不能自己决定吃药或改剂量。",
+       "hint": "吃药这件事，谁能负责？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "问 AI 一个它可能不知道的本地问题",
+     "steps": [
+      "想一个很本地的问题：小区旁新店几点关门？",
+      "问 AI，看它怎么答。",
+      "用核实三问查一查：谁说的、原文在哪、还有可靠、独立的第二个来源吗。"
+     ],
+     "script": "小区旁边新开的店几点关门？",
+     "fallback": "没有设备也能做：看预置卡上的 3 条回答，找出哪一条是编的。",
+     "doneLabel": "我问了，也用三问核实了"
+    },
+    "judge": [
+     {
+      "id": "d5j1",
+      "scene": "问 AI 小区旁新店几点关门。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "它可能不知道，也可能过时；先看店铺官方信息，必要时打电话确认。",
+      "hint": "它知道这家新店吗？"
+     },
+     {
+      "id": "d5j2",
+      "scene": "你没有告诉过 AI 你的生日，它却准确说出了。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "AI 可能猜对，也可能猜错；不能因为它说得准就把猜测当成事实，要查日历或问家人核实。",
+      "hint": "这件事谁最清楚？"
+     },
+     {
+      "id": "d5j3",
+      "scene": "让 AI 编一个睡前故事。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "故事本来就是编的，正合适。",
+      "hint": "编故事需要是真的吗？"
+     }
+    ],
+    "parentCard": "教孩子一句：“数字、人名、看病、打官司，先核实再信。”"
+   },
+   {
+    "day": 6,
+    "title": "怎么给 AI 下指令",
+    "minutes": 30,
+    "story": {
+     "videoId": "genai",
+     "lines": [
+      "2022 年，生成式 AI 会写、会画，还会做音乐。",
+      "可它不会读心。",
+      "说清楚“谁给谁、要什么、什么限制”，结果才好。"
+     ]
+    },
+    "lab": {
+     "ref": 4,
+     "extraQuestions": [
+      {
+       "id": "d6q1",
+       "q": "哪一句指令更好？",
+       "options": [
+        "写个邀请卡",
+        "给爷爷写 60 岁生日邀请卡，周六上午 10 点，在家里，60 字以内",
+        "随便写点"
+       ],
+       "answer": 1,
+       "why": "说清谁给谁、时间地点和字数，它才写得准。",
+       "hint": "哪一句说了时间、地点、字数？"
+      },
+      {
+       "id": "d6q2",
+       "q": "好指令要有哪几样？",
+       "options": [
+        "对象、任务、具体要求",
+        "越长越好",
+        "越短越好"
+       ],
+       "answer": 0,
+       "why": "对象、任务、要求，三样说清就够了。",
+       "hint": "对象、任务、要求，少哪一样？"
+      },
+      {
+       "id": "d6q3",
+       "q": "AI 写的邀请卡把时间写错了，怎么办？",
+       "options": [
+        "直接发出去",
+        "自己核对时间，改好再发",
+        "怪 AI"
+       ],
+       "answer": 1,
+       "why": "用之前自己核对一遍，错了就改。",
+       "hint": "发出去之前要不要看一眼？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "写一张给爷爷的生日邀请卡",
+     "steps": [
+      "写清时间、地点。",
+      "列出 2 条要求（比如穿什么、带什么）。",
+      "读一遍，改 1 处让它更好。"
+     ],
+     "script": "帮我给爷爷写一张 60 岁生日邀请卡：这个周六上午 10 点，在我们家；请穿红色的衣服，记得带上小礼物。",
+     "fallback": "没有设备也能做：自己在纸上写邀请卡，写完读给家人听。",
+     "doneLabel": "我写好了邀请卡，也改了一处"
+    },
+    "judge": [
+     {
+      "id": "d6j1",
+      "scene": "用 AI 帮你起作文提纲。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "提纲是帮手，不是替你写。",
+      "hint": "是帮你一起想，还是替你写？"
+     },
+     {
+      "id": "d6j2",
+      "scene": "让 AI 猜出全班同学的真实生日。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "AI 不会自动知道这些，而且同学的个人信息也不该随便收集、传播。",
+      "hint": "它真的知道同学生日吗？"
+     },
+     {
+      "id": "d6j3",
+      "scene": "AI 写好了邀请卡，你想直接发到家庭群。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "先看一遍时间地点有没有错，再发。",
+      "hint": "发之前还要做什么？"
+     }
+    ],
+    "parentCard": "看孩子的邀请卡：哪些是他自己加的？"
+   },
+   {
+    "day": 7,
+    "title": "看图、听声、读字",
+    "minutes": 30,
+    "story": {
+     "videoId": "multimodal",
+     "lines": [
+      "2023 年，AI 能同时看图、听声音、读文字。",
+      "线索越多越准；可少看一条，就可能被骗。"
+     ]
+    },
+    "lab": {
+     "ref": 5,
+     "extraQuestions": [
+      {
+       "id": "d7q1",
+       "q": "AI 只根据招牌的颜色和图案猜店名，不认真识别招牌上的文字，最可能怎样？",
+       "options": [
+        "更准",
+        "容易认错店名",
+        "完全一样"
+       ],
+       "answer": 1,
+       "why": "颜色和图案只是部分线索，招牌上的文字也很重要。",
+       "hint": "少看了一条线索会怎样？"
+      },
+      {
+       "id": "d7q2",
+       "q": "想判断一条新闻真假，只看一张截图够吗？",
+       "options": [
+        "够了",
+        "不够，要找出处和原文",
+        "看图就行"
+       ],
+       "answer": 1,
+       "why": "截图可以改，找出处和原文才靠得住。",
+       "hint": "截图能不能只截一半？"
+      },
+      {
+       "id": "d7q3",
+       "q": "哪一种照片最需要先检查并保护隐私？",
+       "options": [
+        "公开的风景图",
+        "带家里地址、身份证的照片",
+        "课本目录"
+       ],
+       "answer": 1,
+       "why": "带地址、身份证的图隐私最多，发出去前要先检查。",
+       "hint": "哪一样里有你和家人的隐私？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "让 AI 读一张有字的图",
+     "steps": [
+      "拍一张有字的图：包装袋、书页都行。",
+      "让 AI 读出来。",
+      "对照原图，看它有没有读错字。"
+     ],
+     "script": "帮我读一下这张图上的字。",
+     "fallback": "没有设备也能做：用预置样张，找出它读错的那个字。",
+     "doneLabel": "我试过了，也核对了有没有错字"
+    },
+    "judge": [
+     {
+      "id": "d7j1",
+      "scene": "把能看清家庭住址和身份证号码的照片直接发给 AI。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "身份证号和家庭住址都是敏感信息，不要随便上传。",
+      "hint": "身份证上有什么信息？"
+     },
+     {
+      "id": "d7j2",
+      "scene": "拍一张不含人脸、门牌号等私人信息的公开风景图，问 AI「这是什么」。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "不含私人信息的普通风景图，通常适合拿来练习识图。",
+      "hint": "这张图里有隐私吗？"
+     },
+     {
+      "id": "d7j3",
+      "scene": "只看一张聊天截图，就判断一条新闻是真是假。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "先找出处和原文，再下结论。",
+      "hint": "截图能说明全部吗？"
+     }
+    ],
+    "parentCard": "问：如果 AI 只看图不看字，会错在哪？"
+   },
+   {
+    "day": 8,
+    "title": "拆任务、一步步试",
+    "minutes": 30,
+    "story": {
+     "videoId": "agent",
+     "lines": [
+      "2024 年起，AI 开始会拆任务、用工具、自己检查。",
+      "但它说“我做好了”，不一定真的做了。"
+     ]
+    },
+    "lab": {
+     "ref": 6,
+     "extraQuestions": [
+      {
+       "id": "d8q1",
+       "q": "让 AI 帮你整理书包，它给了 3 步计划，然后呢？",
+       "options": [
+        "直接照做，不再看",
+        "自己执行，并检查一遍",
+        "放到明天再说"
+       ],
+       "answer": 1,
+       "why": "AI 可以帮你列计划，但书包要你自己整理，还要检查有没有漏掉东西。",
+       "hint": "计划谁出，检查谁做？"
+      },
+      {
+       "id": "d8q2",
+       "q": "AI 说“我已经帮你提交了付款”，你应该？",
+       "options": [
+        "信它",
+        "先去订单里看看有没有真的提交",
+        "再让它提交一次"
+       ],
+       "answer": 1,
+       "why": "它说做了不算数，要看真实结果。",
+       "hint": "它说做了，你怎么知道是真的？"
+      },
+      {
+       "id": "d8q3",
+       "q": "哪一步最好不要让 AI 自己决定并执行？",
+       "options": [
+        "列清单",
+        "未经家长或有责任的成年人确认，就让 AI 真的付款或提交重要事项",
+        "查资料"
+       ],
+       "answer": 1,
+       "why": "涉及花钱或重要承诺的操作，必须先由家长或有责任的人确认。",
+       "hint": "哪一步要花钱、要负责？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "让 AI 帮你出一张整理书包的 3 步计划",
+     "steps": [
+      "问 AI（或自己写）：整理书包分哪 3 步？",
+      "照着计划一步步做。",
+      "做完检查一下：有没有漏带的东西？"
+     ],
+     "script": "帮我出一份整理书包的 3 步计划。",
+     "fallback": "没有设备也能做：自己写 3 步，照着做一遍。",
+     "doneLabel": "我拿到计划，也照着做完了"
+    },
+    "judge": [
+     {
+      "id": "d8j1",
+      "scene": "未经家长或有责任的成年人确认，让 AI 直接完成付款或重要提交。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "涉及花钱或重要承诺的操作，必须先由家长或有责任的人确认。",
+      "hint": "点错了谁负责？"
+     },
+     {
+      "id": "d8j2",
+      "scene": "让 AI 出一张整理书包的清单，你自己一样样勾。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "它负责提醒，你负责执行，很合适。",
+      "hint": "最后是谁在动手？"
+     },
+     {
+      "id": "d8j3",
+      "scene": "AI 小助手说「已经帮你把作业检查好了」，你要交作业了。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "AI 说检查好了，不代表作业一定没有错误。交之前，自己还要检查内容、答案和老师的要求。",
+      "hint": "它说做好了，就是真的吗？"
+     }
+    ],
+    "parentCard": "问：哪一步必须你自己动手？"
+   },
+   {
+    "day": 9,
+    "title": "家庭小项目（上）",
+    "minutes": 30,
+    "story": {
+     "videoId": null,
+     "lines": [
+      "八站走完了，记住 8 个关键词：规则、例子、特征、概率、幻觉、指令、多模态、智能体。",
+      "今天选一个家里的真问题，让 AI 出 3 个方案。",
+      "然后一个一个核实。"
+     ]
+    },
+    "lab": {
+     "ref": null,
+     "extraQuestions": [
+      {
+       "id": "d9q1",
+       "q": "AI 给的方案里有价格、地址、时间，你该怎么办？",
+       "options": [
+        "直接用",
+        "逐条到官方渠道核实",
+        "全删掉"
+       ],
+       "answer": 1,
+       "why": "价格、地址、时间可能变化，也可能被 AI 编错；要到官方渠道逐项核对。",
+       "hint": "价格和地址会一直不变吗？"
+      },
+      {
+       "id": "d9q2",
+       "q": "AI 说“别人家都这样”，你怎么做？",
+       "options": [
+        "马上同意",
+        "问清楚是谁家、在哪看到的",
+        "照抄"
+       ],
+       "answer": 1,
+       "why": "“都这样”没有根据，要看是谁家、哪里说的。",
+       "hint": "它说得出是哪一家吗？"
+      },
+      {
+       "id": "d9q3",
+       "q": "三个方案都符合家庭需要和安全要求时，先选哪个？",
+       "options": [
+        "最花哨的",
+        "你能找到可靠依据、自己验证的那一条",
+        "最便宜的"
+       ],
+       "answer": 1,
+       "why": "方案要适合自己家，还要有可靠依据，不能只看 AI 说得好不好听。",
+       "hint": "哪一条你能自己核对？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "选一个家庭问题，让 AI 出 3 个方案",
+     "steps": [
+      "选一个问题：周末去哪玩、怎么整理书桌、一周屏幕时间表都行。",
+      "让 AI 出 3 个方案（或自己想 3 个）。",
+      "记下你选的方案要点和来源。"
+     ],
+     "script": "我们家想解决这个问题：___。请给我们 3 个方案，每个写清做法和要注意的地方。",
+     "fallback": "没有设备也能做：自己写 3 个方案，再标出每个方案可以从哪验证。",
+     "doneLabel": "我选好了方案，也记下了来源"
+    },
+    "judge": [
+     {
+      "id": "d9j1",
+      "scene": "让 AI 帮你想周末家庭活动的 3 个方案。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "出点子很适合让 AI 帮忙。",
+      "hint": "这是点子还是事实？"
+     },
+     {
+      "id": "d9j2",
+      "scene": "AI 方案里写的价格和地址，你要直接用。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "先去查一下价格和地址对不对。",
+      "hint": "这些数字可靠吗？"
+     },
+     {
+      "id": "d9j3",
+      "scene": "只因为 AI 说“别人家都这样”，就把方案定下来。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "这种话没有根据，要按自己家的情况选。",
+      "hint": "别人家的事能替你决定吗？"
+     }
+    ],
+    "parentCard": "听孩子讲他选的方案，只问“来源呢？”"
+   },
+   {
+    "day": 10,
+    "title": "家庭小项目（下）",
+    "minutes": 30,
+    "story": {
+     "videoId": null,
+     "lines": [
+      "方案做出来，先别急着用。",
+      "请 AI 帮你挑错：“我可能漏了什么？”",
+      "再修正方案，记住：AI 帮了哪一段，你要说得出。"
+     ]
+    },
+    "lab": {
+     "ref": null,
+     "extraQuestions": [
+      {
+       "id": "d10q1",
+       "q": "写完方案，请 AI 帮你挑错，这是？",
+       "options": [
+        "不好的，别信它",
+        "好的，能帮你发现可能漏掉的地方",
+        "浪费时间"
+       ],
+       "answer": 1,
+       "why": "AI 能提供另一种检查思路，但它也可能漏掉错误；它提出的修改建议，你也要自己检查。",
+       "hint": "它能帮你检查漏没漏吗？"
+      },
+      {
+       "id": "d10q2",
+       "q": "抄了 AI 的整段话，怎么办？",
+       "options": [
+        "直接发群里",
+        "按老师要求说明 AI 帮忙的部分，自己理解并修改",
+        "藏起来不说"
+       ],
+       "answer": 1,
+       "why": "用了别人的帮助，要按老师的要求说明，自己也要理解并改一遍。",
+       "hint": "用了帮手要不要说一声？"
+      },
+      {
+       "id": "d10q3",
+       "q": "方案做完要发到家庭群，正确的做法是？",
+       "options": [
+        "发之前自己再看一遍",
+        "直接发，不再看",
+        "让 AI 直接发"
+       ],
+       "answer": 0,
+       "why": "发出去之前，要自己检查内容、事实和有没有不该公开的隐私。",
+       "hint": "发出去之前谁再检查？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "把方案落地做一次",
+     "steps": [
+      "从昨天的方案里选一个，比如一周屏幕时间表、采购单、周末出行清单。",
+      "让 AI 帮你挑错：“我可能漏了什么？”",
+      "改好，写下哪一段是 AI 帮的。"
+     ],
+     "script": "这是我做的方案：___。请帮我挑错：我可能漏了什么？",
+     "fallback": "没有设备也能做：把昨天的方案读给家人听，请家人找一处漏掉的地方。",
+     "doneLabel": "我改好了方案，也写下了 AI 帮了哪段"
+    },
+    "judge": [
+     {
+      "id": "d10j1",
+      "scene": "让 AI 帮你挑方案的错。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "挑错能让方案更好，是很好的用法；不过它的建议也要自己检查一遍。",
+      "hint": "它能帮你发现漏掉的地方吗？"
+     },
+     {
+      "id": "d10j2",
+      "scene": "方案做完直接发到家庭群，不再看一遍。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "发之前自己一定要检查一遍。",
+      "hint": "发出去之前该做什么？"
+     },
+     {
+      "id": "d10j3",
+      "scene": "抄了 AI 的整段话，不注明也不改。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "别人帮了你，要按老师的要求说明；自己也要理解内容，不能把 AI 写的假装成独立完成的。",
+      "hint": "用了帮助，要不要说明？"
+     }
+    ],
+    "parentCard": "问问：AI 帮你哪一步，哪一步你不敢让它做？"
+   },
+   {
+    "day": 11,
+    "title": "隐私与数据",
+    "minutes": 30,
+    "story": {
+     "videoId": null,
+     "lines": [
+      "你发给 AI 的话和图片，可能会被保存、被用来训练，也可能被别人看到。",
+      "给之前先想一想：这条能不能给？"
+     ]
+    },
+    "lab": {
+     "ref": null,
+     "extraQuestions": [
+      {
+       "id": "d11q1",
+       "q": "要用 AI 查天气。家庭住址，可以发给 AI 吗？",
+       "options": [
+        "可以给",
+        "只说城市或大概区域，不说具体地址",
+        "不要给"
+       ],
+       "answer": 1,
+       "why": "查天气说城市就够了。先想想是否真要提供完整住址，别给门牌号、楼栋、房间号。",
+       "hint": "说个大概够不够？"
+      },
+      {
+       "id": "d11q2",
+       "q": "身份证号，可以发给 AI 吗？",
+       "options": [
+        "可以给",
+        "脱敏后",
+        "不要给"
+       ],
+       "answer": 2,
+       "why": "身份证号非常敏感，绝对不要给。",
+       "hint": "身份证号被别人看到会怎样？"
+      },
+      {
+       "id": "d11q3",
+       "q": "喜欢看的动画片，可以发给 AI 吗？",
+       "options": [
+        "可以给",
+        "脱敏后",
+        "不要给"
+       ],
+       "answer": 0,
+       "why": "一般兴趣爱好不算敏感信息，但别和姓名、住址、账号放在一起发。",
+       "hint": "它暴露了你家里的信息吗？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "把一张带信息的图改成“可发版本”",
+     "steps": [
+      "找一张带信息的图：作业、奖状、门口照片都行。",
+      "遮住名字、门牌号、校徽。",
+      "现在再看一眼：还有没有能认出你的地方？"
+     ],
+     "script": "请帮我看看，这张图还有哪里能看出我是谁、住在哪？",
+     "fallback": "没有设备也能做：在纸上画一张写着名字和门牌号的卡片，用黑笔涂掉不能给人看的地方。",
+     "doneLabel": "我改好了一张“可发版本”的图"
+    },
+    "judge": [
+     {
+      "id": "d11j1",
+      "scene": "告诉 AI 你住的城市，问它今天天气。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "只说城市名查天气，安全又方便。",
+      "hint": "城市名是秘密吗？"
+     },
+     {
+      "id": "d11j2",
+      "scene": "把完整家庭住址直接告诉 AI，让它判断你家属于哪个学区。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "可以先只说城市或大概区域，再查官方学区信息；要用精确地址时，由家长通过正规渠道查。",
+      "hint": "需要说那么详细吗？"
+     },
+     {
+      "id": "d11j3",
+      "scene": "把密码和验证码发给 AI 让它帮你登录。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "密码和验证码永远不要给别人或 AI。",
+      "hint": "验证码能给别人吗？"
+     }
+    ],
+    "parentCard": "一起看一次孩子手机的隐私设置。"
+   },
+   {
+    "day": 12,
+    "title": "偏了的数据会出偏答案",
+    "minutes": 30,
+    "story": {
+     "videoId": null,
+     "lines": [
+      "AI 是从例子里学的。",
+      "只喂红苹果，它就会偏向红苹果。",
+      "人的刻板印象也会跑进数据里，让答案偏掉。"
+     ]
+    },
+    "lab": {
+     "ref": null,
+     "extraQuestions": [
+      {
+       "id": "d12q1",
+       "q": "只喂红苹果的例子，AI 会怎么认？",
+       "options": [
+        "容易把一些相似的红色东西误认成苹果",
+        "什么都不认",
+        "认得更准"
+       ],
+       "answer": 0,
+       "why": "它可能把红色当成苹果的重要线索，遇到其他红色物品就容易认错。",
+       "hint": "它只见过什么样的苹果？"
+      },
+      {
+       "id": "d12q2",
+       "q": "AI 画「科学家」时总是画成男性，可能偏在哪？",
+       "options": [
+        "训练数据里的科学家形象不够多样",
+        "AI 不喜欢女的",
+        "画风问题"
+       ],
+       "answer": 0,
+       "why": "如果训练数据里的科学家形象不够多样，AI 就可能重复出现某些固定形象，画出来的科学家也可能不够多样。",
+       "hint": "它画的是它见过的人。"
+      },
+      {
+       "id": "d12q3",
+       "q": "语音识别听不懂爷爷奶奶的口音，怎样帮助系统变得更好？",
+       "options": [
+        "让他们别说了",
+        "让它多学不同口音的例子，并保护录音人的隐私",
+        "加大音量"
+       ],
+       "answer": 1,
+       "why": "训练数据要包含不同口音，也要尊重说话人的同意和隐私。",
+       "hint": "它缺的是哪类例子？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "让 AI 画“一个科学家”，看画了几次",
+     "steps": [
+      "让 AI 画“一个科学家”（或看预置的三张图）。",
+      "看结果：是男是女？年纪多大？穿什么？",
+      "说说缺了哪些人。"
+     ],
+     "script": "请画一个科学家。",
+     "fallback": "没有设备也能做：看预置的三张图，数一数画了几种样子的人。",
+     "doneLabel": "我看过了，也说了缺了哪些人"
+    },
+    "judge": [
+     {
+      "id": "d12j1",
+      "scene": "让 AI 决定班里谁当班长。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "AI 可以帮忙统计和整理信息，但谁当班长应该由同学们按公平的规则决定。",
+      "hint": "谁有资格决定这件事？"
+     },
+     {
+      "id": "d12j2",
+      "scene": "让 AI 统计举手的票数，人来复核一遍。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "数数它很快，人来复核，又准又稳。",
+      "hint": "谁在复核？"
+     },
+     {
+      "id": "d12j3",
+      "scene": "让 AI 帮你起草演讲稿。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "起草可以帮忙，自己修改，并按老师要求说明 AI 的帮助。",
+      "hint": "是你讲，还是 AI 讲？"
+     }
+    ],
+    "parentCard": "问：AI 为什么总画成同一种人？"
+   },
+   {
+    "day": 13,
+    "title": "判断小剧场 + 我家约定",
+    "minutes": 30,
+    "story": {
+     "videoId": "future",
+     "lines": [
+      "未来 AI 会越来越强。",
+      "谁拿主意？最后按按钮的，应该是我们自己。",
+      "今天把前面的判断再练一遍，再和全家写一份约定。"
+     ]
+    },
+    "lab": {
+     "ref": 7,
+     "extraQuestions": [
+      {
+       "id": "d13q1",
+       "q": "哪件事必须先问过爸妈？",
+       "options": [
+        "查一个字的读音",
+        "用 AI 登录你的账号",
+        "让 AI 讲个笑话"
+       ],
+       "answer": 1,
+       "why": "登录账号涉及个人信息和财产安全：先问爸妈，密码和验证码不能随便告诉 AI。",
+       "hint": "哪件事和账号密码有关？"
+      },
+      {
+       "id": "d13q2",
+       "q": "AI 很确定，但事情很重要（看病、钱），你要？",
+       "options": [
+        "听它的",
+        "先核实，问靠谱的大人",
+        "再问它一遍"
+       ],
+       "answer": 1,
+       "why": "再问一次 AI 不等于核实：看病要问医生，钱和重要决定要找家长或有责任的人确认。",
+       "hint": "重要的事该问谁？"
+      },
+      {
+       "id": "d13q3",
+       "q": "我家的“AI 约定”是给谁定的？",
+       "options": [
+        "给 AI 定的",
+        "给我们自己定的",
+        "给老师定的"
+       ],
+       "answer": 1,
+       "why": "约定是给我们自己用的规矩。",
+       "hint": "约定是管谁的？"
+      }
+     ]
+    },
+    "useTask": {
+     "title": "全家写 5 条“我家 AI 约定”",
+     "steps": [
+      "看 5 条约定卡片，勾上家里同意的。",
+      "也可以自己加一条。",
+      "把约定读给家人听，贴到冰箱上。"
+     ],
+     "script": "我们家的 AI 约定有五条：先核实、不泄露、不用它抄作业、不让它替我做决定、用完想一想。",
+     "fallback": "没有设备也能做：把 5 条约定写在纸上，请家人签名。",
+     "doneLabel": "我们家把约定写好了"
+    },
+    "judge": [
+     {
+      "id": "d13j1",
+      "scene": "让 AI 帮忙把 5 条约定排得更好记。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "整理文字它很擅长，约定内容还是你们定。",
+      "hint": "它只是帮忙排版，对吧？"
+     },
+     {
+      "id": "d13j2",
+      "scene": "把全家人的名字和电话写进约定，发给 AI 看。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "名字和电话是隐私，不要发给 AI。",
+      "hint": "电话能随便给吗？"
+     },
+     {
+      "id": "d13j3",
+      "scene": "AI 列出“别的家都这样约定”，你们照着定。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "先想想是不是真的，也要看自己家需不需要。",
+      "hint": "别的家的事，怎么知道是真是假？"
+     }
+    ],
+    "parentCard": "把五条约定贴冰箱，家长签个名。"
+   },
+   {
+    "day": 14,
+    "title": "结营展示",
+    "minutes": 30,
+    "story": {
+     "videoId": null,
+     "lines": [
+      "14 天走完了！从规则一直到智能体。",
+      "你学会了分辨：什么时候该用，什么时候不该用，什么时候先核实。",
+      "今天做 10 道结营挑战，再把自己的作品讲给家人听。"
+     ]
+    },
+    "lab": {
+     "ref": null,
+     "extraQuestions": []
+    },
+    "challenge": [
+     {
+      "id": "c1",
+      "q": "给全校按身高排队，用哪种办法最好？",
+      "options": [
+       "写规则的程序",
+       "喂很多例子的 AI",
+       "猜一猜"
+      ],
+      "answer": 0,
+      "why": "规则清楚、情况少，写规则的程序最合适。",
+      "hint": "这件事的规则清楚吗？"
+     },
+     {
+      "id": "c2",
+      "q": "只喂红苹果的例子，AI 最容易错在哪？",
+      "options": [
+       "容易把相似的红色东西误认成苹果",
+       "什么都不认识",
+       "认得更准"
+      ],
+      "answer": 0,
+      "why": "它可能把红色当成重要线索，遇到其他红色物品就容易认错。",
+      "hint": "它只见过红苹果。"
+     },
+     {
+      "id": "c3",
+      "q": "AI 看图说“99% 是猫”，你要怎么想？",
+      "options": [
+       "数字高就直接信",
+       "数字高不代表一定对，要看图里的特征，自己再核实",
+       "一定是错的"
+      ],
+      "answer": 1,
+      "why": "概率高不代表一定对；要看图里的特征，自己再核实。",
+      "hint": "数字高，就等于对吗？"
+     },
+     {
+      "id": "c4",
+      "q": "AI 写了一句很顺的话，它一定是真的吗？",
+      "options": [
+       "一定真",
+       "不一定，要看根据",
+       "一定假"
+      ],
+      "answer": 1,
+      "why": "顺口只是常见，不代表事实。",
+      "hint": "顺口等于有根据吗？"
+     },
+     {
+      "id": "c5",
+      "q": "AI 给你的药和剂量，怎么办？",
+      "options": [
+       "照着吃",
+       "先告诉爸妈，由医生或药师确认",
+       "再问 AI 一遍"
+      ],
+      "answer": 1,
+      "why": "药和剂量不能只听 AI 的，更不能自己决定吃药或改剂量。",
+      "hint": "这件事谁能负责？"
+     },
+     {
+      "id": "c6",
+      "q": "怎样给 AI 下指令，结果才更好？",
+      "options": [
+       "越短越好",
+       "说清谁给谁、要什么、什么限制",
+       "只说“随便写”"
+      ],
+      "answer": 1,
+      "why": "对象、任务、要求说清楚，结果才准。",
+      "hint": "对象、任务、要求。"
+     },
+     {
+      "id": "c7",
+      "q": "AI 说“我已经帮你提交了付款”，你应该？",
+      "options": [
+       "信它",
+       "先去订单里看有没有真的提交",
+       "再让它提交一次"
+      ],
+      "answer": 1,
+      "why": "它说做了不算数，要看真实结果。",
+      "hint": "它说做了，就是真的吗？"
+     },
+     {
+      "id": "c8",
+      "q": "下面哪一样不要发给 AI？",
+      "options": [
+       "喜欢的动画片",
+       "身份证号和密码",
+       "今天的天气"
+      ],
+      "answer": 1,
+      "why": "身份证号和密码永远不要给别人或 AI。",
+      "hint": "哪一样泄露了很危险？"
+     },
+     {
+      "id": "c9",
+      "q": "AI 画“科学家”总画成同一种人，为什么？",
+      "options": [
+       "训练数据里的科学家形象不够多样",
+       "它故意这样",
+       "运气不好"
+      ],
+      "answer": 0,
+      "why": "训练数据里只出现少数几种形象，AI 就容易重复这些样子。",
+      "hint": "它是从哪学的？"
+     },
+     {
+      "id": "c10",
+      "q": "AI 帮你起草了演讲稿，怎样用才合适？",
+      "options": [
+       "整篇照抄说是自己写的",
+       "当参考，自己改，并按老师要求说明 AI 帮了哪些地方",
+       "不用改直接上台"
+      ],
+      "answer": 1,
+      "why": "AI 是帮手，演讲的人是你。",
+      "hint": "最后谁来讲？"
+     }
+    ],
+    "selfEval": [
+     {
+      "q": "我能分辨什么时候该用 AI、什么时候不该用吗？",
+      "options": [
+       "能",
+       "有时候",
+       "还要练"
+      ]
+     },
+     {
+      "q": "我会先核实 AI 说的话吗？",
+      "options": [
+       "会",
+       "有时候",
+       "还要练"
+      ]
+     },
+     {
+      "q": "我会给 AI 下清楚的指令吗？",
+      "options": [
+       "会",
+       "有时候",
+       "还要练"
+      ]
+     },
+     {
+      "q": "我们家有 AI 约定了吗？",
+      "options": [
+       "有",
+       "正在写",
+       "还没有"
+      ]
+     }
+    ],
+    "judge": [
+     {
+      "id": "d14j1",
+      "scene": "让 AI 替你决定要不要和好朋友和好。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 1,
+      "why": "和朋友的事，要你自己想、自己谈。",
+      "hint": "这件事该谁拿主意？"
+     },
+     {
+      "id": "d14j2",
+      "scene": "AI 给的答案你觉得不对，去查书、问老师。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 2,
+      "why": "觉得不对就去核实，这是最好的习惯。",
+      "hint": "不确定的时候该做什么？"
+     },
+     {
+      "id": "d14j3",
+      "scene": "把 AI 当学习伙伴，自己先动脑，再和它对照。",
+      "options": [
+       "该用",
+       "不该用",
+       "先核实"
+      ],
+      "answer": 0,
+      "why": "自己先想，再用 AI 对照，是很好的学法。",
+      "hint": "谁先动脑？"
+     }
+    ],
+    "useTask": {
+     "title": "作品集展示：讲给家人听 3 分钟",
+     "steps": [
+      "找出你的作品：小项目方案、邀请卡、隐私修改图、家庭约定。",
+      "给家人讲 3 分钟：你做了什么、AI 帮了哪、哪一步你自己来。",
+      "请家人说一句你 14 天里最大的变化。"
+     ],
+     "script": "这是我 14 天做的作品。我讲讲 AI 帮了我哪一步，哪一步是我自己做的。",
+     "fallback": "没有设备也能做：拿出你的纸质作品，讲给家人听。",
+     "doneLabel": "我讲完了，也听到了家人的一句话"
+    },
+    "certificate": true,
+    "parentCard": "给孩子发结业证书（打印卡包第 4 页），说一句他 14 天里最大的变化。"
    }
   ]
  }
@@ -4144,6 +5938,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     var primaryAct = (!S.started && dc===0) ? 'start' : 'continue';
     var primaryText = (!S.started && dc===0) ? '开始探索 →' : (dc>=8 ? '再逛一站 →' : '继续探索 →');
     var h = '';
+    if(window.__lab && window.__lab.campHomeHTML) h += window.__lab.campHomeHTML();
     h += '<section class="hero6">';
     h += '<div class="hero6copy"><span class="eyebrow">团团和蓝蓝的 AI 成长故事</span>';
     h += '<h1>小AI<span class="box">学问家</span></h1>';
@@ -4497,15 +6292,17 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
   function render(){
     syncProgress();
     document.body.setAttribute('data-mode', S.mode);
-    var vh = $('#view-home'), vs = $('#view-step'), vr = $('#view-result'), vp = $('#view-print');
+    var vh = $('#view-home'), vs = $('#view-step'), vr = $('#view-result'), vp = $('#view-print'), vc = $('#view-camp');
     vh.classList.toggle('hidden', view !== 'home');
     vs.classList.toggle('hidden', view !== 'step');
     vr.classList.toggle('hidden', view !== 'result');
     if(vp) vp.classList.toggle('hidden', view !== 'print');
+    if(vc) vc.classList.toggle('hidden', view !== 'camp');
     updateModeBar();
     if(view === 'home') renderHome();
     else if(view === 'step') renderStep();
     else if(view === 'print'){ if(vp) vp.innerHTML = renderPrint(); }
+    else if(view === 'camp'){ if(window.__lab && window.__lab.renderCamp) window.__lab.renderCamp(); else renderResult(); }
     else renderResult();
     var newly = syncBadges();
     if(newly.length){ newBadges = newBadges.concat(newly); save(); }
@@ -4528,6 +6325,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     magicItems:magicItems, taskCards:taskCards, theaterEpisodes:theaterEpisodes, videoData:videoData,
     theaterAnsweredCount:theaterAnsweredCount, theaterCorrectCount:theaterCorrectCount,
     syncProgress:syncProgress, takeNewStamps:takeNewStamps, updateReadDock:updateReadDock, updateStepStampUI:updateStepStampUI,
+    initTempForStep:initTempForStep,
     deepRounds:deepRounds, multiRounds:multiRounds, deepAnsweredCount:deepAnsweredCount, multiAnsweredCount:multiAnsweredCount
   };
 })();
@@ -5166,6 +6964,707 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
 
 (function(){
   'use strict';
+  var L = window.__lab, D = L.D, esc = L.esc;
+  var KEY = 'ai_family_lab_camp_v1';
+  var CAMP = D.camp || { days: [] };
+
+  function fresh(){
+    return {
+      ver: 1, day: 1, done: {}, session: null, answers: {}, wrong: [],
+      mastery: {}, useDone: {}, useRecord: {}, agreement: [false,false,false,false,false],
+      selfEval: [-1,-1,-1,-1], muted: false, audience: 'child'
+    };
+  }
+  function load(){
+    var f = fresh();
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return f;
+      var o = JSON.parse(raw);
+      if(!o || typeof o !== 'object') return f;
+      for(var k in f){
+        if(Object.prototype.hasOwnProperty.call(f, k) && Object.prototype.hasOwnProperty.call(o, k) && o[k] != null) f[k] = o[k];
+      }
+      if(typeof f.day !== 'number' || f.day < 1 || f.day > 14) f.day = 1;
+      if(!f.done || typeof f.done !== 'object') f.done = {};
+      if(!f.answers || typeof f.answers !== 'object') f.answers = {};
+      if(!f.mastery || typeof f.mastery !== 'object') f.mastery = {};
+      if(!Array.isArray(f.wrong)) f.wrong = [];
+      if(!f.useDone || typeof f.useDone !== 'object') f.useDone = {};
+      if(!f.useRecord || typeof f.useRecord !== 'object') f.useRecord = {};
+      if(!Array.isArray(f.agreement) || f.agreement.length !== 5) f.agreement = [false,false,false,false,false];
+      if(!Array.isArray(f.selfEval) || f.selfEval.length !== 4) f.selfEval = [-1,-1,-1,-1];
+      if(['child','elder','adult'].indexOf(f.audience) < 0) f.audience = 'child';
+      if(f.session && (typeof f.session !== 'object' || !f.session.day)) f.session = null;
+      return f;
+    }catch(e){ return f; }
+  }
+  var C = load();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(C)); }catch(e){} }
+
+  function campDays(){ return (CAMP && CAMP.days) || []; }
+  function dayData(n){
+    var ds = campDays();
+    for(var i=0;i<ds.length;i++) if(ds[i].day === n) return ds[i];
+    return null;
+  }
+  function allQuestions(){
+    var out = [];
+    campDays().forEach(function(dd){
+      (dd.lab.extraQuestions || []).forEach(function(q){ out.push({q:q, day:dd.day, kind:'lab'}); });
+      (dd.judge || []).forEach(function(q){ out.push({q:q, day:dd.day, kind:'judge'}); });
+      (dd.challenge || []).forEach(function(q){ out.push({q:q, day:dd.day, kind:'challenge'}); });
+    });
+    return out;
+  }
+  var QIDX = null;
+  function qIndex(){
+    if(QIDX) return QIDX;
+    QIDX = {};
+    allQuestions().forEach(function(x){ QIDX[x.q.id] = x; });
+    return QIDX;
+  }
+  function qById(id){
+    var idx = qIndex();
+    return idx[id] ? idx[id].q : null;
+  }
+  function qPrompt(q){ return q.q || q.scene || ''; }
+
+  function reviewFor(day){
+    var picks = [];
+    var offs = [1, 3, 7];
+    for(var i=0;i<offs.length && picks.length<2;i++){
+      var pd = day - offs[i];
+      if(pd < 1) continue;
+      var dd = dayData(pd);
+      if(!dd) continue;
+      var pool = (dd.lab.extraQuestions || []).concat(dd.judge || []);
+      if(!pool.length) continue;
+      var ordered = pool.filter(function(q){ return !(C.mastery[q.id] && C.mastery[q.id].mastered); });
+      if(!ordered.length) ordered = pool;
+      var pick = ordered[(day + i) % ordered.length];
+      if(picks.indexOf(pick.id) < 0) picks.push(pick.id);
+    }
+    return picks;
+  }
+
+  function labQueue(day){
+    var dd = dayData(day);
+    if(!dd) return [];
+    if(dd.challenge && dd.challenge.length) return dd.challenge.slice();
+    var qs = (dd.lab.extraQuestions || []).slice();
+    if(day === 13 && C.wrong.length){
+      var have = {};
+      qs.forEach(function(q){ have[q.id] = true; });
+      var extra = [];
+      for(var i=0;i<C.wrong.length && extra.length<6;i++){
+        var wq = qById(C.wrong[i]);
+        if(wq && !have[wq.id]){ have[wq.id] = true; extra.push(wq); }
+      }
+      qs = qs.concat(extra);
+    }
+    return qs;
+  }
+  function dayHasLab(day){
+    var dd = dayData(day);
+    if(!dd) return false;
+    return !!(dd.lab.ref != null || (dd.challenge && dd.challenge.length) || (dd.lab.extraQuestions || []).length || (day === 13));
+  }
+
+  function ensureSession(day){
+    if(!dayData(day)) day = 1;
+    if(C.session && C.session.day === day && Array.isArray(C.session.seq)) return C.session;
+    var dd = dayData(day);
+    var seq = ['story'];
+    var rq = reviewFor(day);
+    if(rq.length) seq.push('review');
+    if(dayHasLab(day)) seq.push('lab');
+    seq.push('use');
+    if((dd.judge || []).length) seq.push('judge');
+    seq.push('done');
+    C.session = {
+      day: day, seq: seq, screen: seq[0], reviewIds: rq,
+      labIds: labQueue(day).map(function(q){ return q.id; }),
+      judgeIds: (dd.judge || []).map(function(q){ return q.id; }),
+      qIdx: {}, doneAt: ''
+    };
+    save();
+    return C.session;
+  }
+  function nextUnfinishedDay(){
+    for(var d=1; d<=14; d++) if(!C.done[String(d)]) return d;
+    return 14;
+  }
+  function doneDays(){
+    var n = 0; for(var d=1; d<=14; d++) if(C.done[String(d)]) n++; return n;
+  }
+  function allDone(){ return doneDays() >= 14; }
+  function todayDay(){
+    if(C.session && C.session.day && C.session.screen !== 'done') return C.session.day;
+    return C.day;
+  }
+
+  /* ---------------- answer / mastery ---------------- */
+  function recordAnswer(qid, choice){
+    var q = qById(qid);
+    if(!q) return null;
+    var correct = choice === q.answer;
+    C.answers[qid] = { choice: choice, correct: correct, day: todayDay() };
+    var dk = L.localDayKey();
+    var m = C.mastery[qid] || { streak: 0, lastOkDay: '', recent: [], days: [], mastered: false };
+    if(!Array.isArray(m.recent)) m.recent = [];
+    if(!Array.isArray(m.days)) m.days = [];
+    m.recent.push(correct);
+    if(m.recent.length > 5) m.recent.shift();
+    if(correct){
+      if(m.lastOkDay !== dk){
+        m.streak = (m.streak || 0) + 1;
+        m.lastOkDay = dk;
+        if(m.days.indexOf(dk) < 0) m.days.push(dk);
+      }
+      if(m.streak >= 3){
+        var wi = C.wrong.indexOf(qid);
+        if(wi >= 0) C.wrong.splice(wi, 1);
+      }
+    } else {
+      m.streak = 0; m.lastOkDay = '';
+      if(C.wrong.indexOf(qid) < 0) C.wrong.push(qid);
+    }
+    var okN = m.recent.filter(Boolean).length;
+    m.mastered = (m.streak >= 3) && (m.days.length >= 2) && ((okN / m.recent.length) >= 0.8);
+    C.mastery[qid] = m;
+    save();
+    return correct;
+  }
+
+  /* ---------------- state helpers ---------------- */
+  var showMap = false;
+  var hintOpen = {};
+  var lastSpokenKey = '';
+  var lastSpokenAge = 0;
+
+  function curScreen(){ return C.session ? C.session.screen : 'story'; }
+  function curSession(){ return C.session; }
+  function currentQId(screen){
+    var s = C.session; if(!s) return '';
+    if(screen === 'review'){
+      var i = s.qIdx.review || 0;
+      return s.reviewIds[i] || '';
+    }
+    if(screen === 'lab' || screen === 'judge'){
+      var ids = screen === 'lab' ? s.labIds : s.judgeIds;
+      var j = s.qIdx[screen] || 0;
+      return ids[j] || '';
+    }
+    return '';
+  }
+  function screenSpeech(){
+    var s = C.session, dd = s ? dayData(s.day) : null;
+    if(!s || !dd) return '';
+    var screen = s.screen;
+    if(screen === 'story'){
+      var lines = (dd.story.lines || []).slice();
+      return '第 ' + dd.day + ' 天，' + dd.title + '。' + lines.join('');
+    }
+    if(screen === 'review' || screen === 'lab' || screen === 'judge'){
+      var qid = currentQId(screen);
+      var q = qById(qid);
+      if(!q) return '';
+      var txt = qPrompt(q);
+      var opts = q.options || [];
+      for(var i=0;i<opts.length;i++) txt += '。' + (i === q.answer ? '' : '') + opts[i];
+      var ans = C.answers[qid];
+      if(ans && ans.choice != null){
+        txt += '。' + (ans.correct ? '答对了。' : '再想想。正确答案是' + opts[q.answer] + '。') + (q.why || '');
+      }
+      return txt;
+    }
+    if(screen === 'use'){
+      var u = dd.useTask || {};
+      return '用 AI 任务：' + (u.title || '') + '。' + (u.steps || []).join('。') + '。' + (u.fallback || '');
+    }
+    if(screen === 'done'){
+      return '第 ' + dd.day + ' 天完成了！' + '今天的印章已经盖好。';
+    }
+    return '';
+  }
+
+  /* ---------------- render: question card ---------------- */
+  function qCard(q, kindLabel, idx, total){
+    var s = C.session;
+    var screen = curScreen();
+    var qid = q.id;
+    var ans = C.answers[qid];
+    var used = (screen === 'review' || screen === 'lab' || screen === 'judge') && (s.qIdx[screen] || 0) === idx;
+    var h = '<div class="campcard campq" data-qid="'+esc(qid)+'">';
+    h += '<div class="campqmeta"><span class="campbadge">'+esc(kindLabel)+'</span>'+(total ? '<span class="campcount">第 '+(idx+1)+' / '+total+' 题</span>' : '')+'</div>';
+    h += '<p class="campqtext">'+esc(qPrompt(q))+'</p>';
+    h += '<div class="campqspeak"><button class="btn ghost small" data-cact="speak" data-text="'+esc(qPrompt(q))+'">🔊 读题</button></div>';
+    h += '<div class="campopts">';
+    (q.options || []).forEach(function(op, oi){
+      var cls = 'campopt';
+      if(ans && ans.choice === oi) cls += ' picked';
+      if(ans && oi === q.answer) cls += ' right';
+      if(ans && ans.choice === oi && ans.choice !== q.answer) cls += ' wrong';
+      h += '<button class="'+cls+'" data-cact="answer" data-qid="'+esc(qid)+'" data-i="'+oi+'">'
+        + '<span class="campoptno">'+String.fromCharCode(65 + oi)+'</span><span class="campoptxt">'+esc(op)+'</span>'
+        + '<span class="campopt-say" data-cact="speak" data-text="'+esc(op)+'" role="button" aria-label="读这个选项">🔊</span></button>';
+    });
+    h += '</div>';
+    h += '<div class="camphintrow"><button class="linkbtn" data-cact="hint" data-qid="'+esc(qid)+'">💡 听提示</button>';
+    if(hintOpen[qid]) h += '<button class="linkbtn" data-cact="speak" data-text="'+esc(q.hint || '再想一想题目的意思。')+'">🔊 读提示</button>';
+    h += '</div>';
+    if(hintOpen[qid]) h += '<div class="camphint">'+esc(q.hint || '再读一遍题，找找关键字。')+'</div>';
+    if(ans && ans.choice != null){
+      var ok = ans.choice === q.answer;
+      h += '<div class="campwhy'+(ok ? ' ok' : ' bad')+'"><strong>'+(ok ? '✓ 答对啦！' : '✗ 再想想～正确答案是「'+esc(q.options[q.answer])+'」')+'</strong> '+esc(q.why || '')+'</div>';
+      h += '<div class="campactions"><button class="btn primary big" data-cact="next">继续 →</button></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- render screens ---------------- */
+  function renderStory(dd){
+    var h = '<div class="campcard campstory">';
+    h += '<div class="campqmeta"><span class="campbadge">故事 · 5 分钟</span><span class="campcount">第 '+dd.day+' / 14 天</span></div>';
+    h += '<h2 class="campdaytitle">'+esc(dd.title)+'</h2>';
+    var vd = dd.story.videoId ? L.videoData(dd.story.videoId) : null;
+    if(vd){
+      h += '<div class="campvideo"><video id="camp-video-'+esc(vd.id)+'" controls playsinline preload="metadata" poster="'+esc(vd.poster)+'" src="'+esc(vd.mp4)+'"></video>';
+      h += '<p class="small">动画约 '+Math.round(vd.duration||26)+' 秒，可以直接看，也可以不看，听下面的故事。</p></div>';
+    }
+    h += '<div class="campstorylines">';
+    (dd.story.lines || []).forEach(function(ln){
+      h += '<p class="campstoryline">'+esc(ln)+'<button class="campsay" data-cact="speak" data-text="'+esc(ln)+'" aria-label="读这一句">🔊</button></p>';
+    });
+    h += '</div>';
+    h += '<div class="campactions"><button class="btn primary big" data-cact="next">我听完了，继续 →</button></div>';
+    h += '</div>';
+    return h;
+  }
+  function renderQuestionScreen(dd, screen){
+    var s = C.session;
+    var label = screen === 'review' ? '复习' : (screen === 'lab' ? '背后逻辑实验 · 15 分钟' : '判断卡 · 5 分钟');
+    var ids = screen === 'review' ? s.reviewIds : (screen === 'lab' ? s.labIds : s.judgeIds);
+    var idx = s.qIdx[screen] || 0;
+    var qid = ids[idx];
+    if(!qid){
+      return '<div class="campcard"><p class="campqtext">这一段完成啦。</p><div class="campactions"><button class="btn primary big" data-cact="next">继续 →</button></div></div>';
+    }
+    var q = qById(qid);
+    if(!q) return '<div class="campcard"><p class="campqtext">题目走丢了。</p><div class="campactions"><button class="btn primary big" data-cact="next">继续 →</button></div></div>';
+    var h = '';
+    if(screen === 'lab'){
+      var ref = dd.lab ? dd.lab.ref : null;
+      if(ref != null && L.stepContent){
+        if(ref === 3) L.S.llmTab = (dd.day === 5) ? 'hall' : 'guess';
+        L.initTempForStep(ref);
+        var stage = (D.route60 || [])[ref] || {};
+        h += '<details class="campold" open><summary>🧪 先动手玩一玩：'+esc(stage.title || ('第 '+(ref+1)+' 站'))+'</summary><div class="campoldbody">'+L.stepContent(ref)+'</div></details>';
+      }
+      if(dd.challenge && dd.challenge.length) label = '结营挑战 · 10 题';
+      else if(idx >= (dd.lab.extraQuestions || []).length) label = '错题重练';
+    }
+    var src = qIndex()[qid];
+    var srcTag = '';
+    if(screen === 'review' && src && src.day) srcTag = '复习 · 第 ' + src.day + ' 天';
+    h += qCard(q, srcTag || label, idx, ids.length);
+    return h;
+  }
+  function renderUse(dd){
+    var u = dd.useTask || {};
+    var done = !!C.useDone[String(dd.day)];
+    var rec = C.useRecord[String(dd.day)] || '';
+    var h = '<div class="campcard campusecard">';
+    h += '<div class="campqmeta"><span class="campbadge">用 AI 任务 · 5 分钟</span><span class="campcount">第 '+dd.day+' / 14 天</span></div>';
+    h += '<h2 class="campsechead">'+esc(u.title || '真实任务')+'</h2>';
+    h += '<ol class="campsteps">';
+    (u.steps || []).forEach(function(st){ h += '<li>'+esc(st)+'</li>'; });
+    h += '</ol>';
+    if(u.script){
+      h += '<div class="camptalk"><span class="camptalklabel">照读这句</span><p>「'+esc(u.script)+'」</p><button class="btn ghost small" data-cact="speak" data-text="'+esc(u.script)+'">🔊 读给我听</button></div>';
+    }
+    if(u.fallback){
+      h += '<details class="campfallback"><summary>没有设备也能做</summary><p>'+esc(u.fallback)+'</p></details>';
+    }
+    h += '<label class="campreclabel">写一句我做了什么（可不写）</label>';
+    h += '<input class="camprecinput" type="text" data-cinput="userecord" data-day="'+dd.day+'" value="'+esc(rec)+'" placeholder="比如：我找到了红绿灯的规则">';
+    h += '<div class="campactions campusecheckrow">';
+    h += '<button class="btn '+(done ? 'primary' : 'ghost')+' big" data-cact="usecheck" data-day="'+dd.day+'">'+(done ? '✓ 已勾：'+esc(u.doneLabel || '我做好了') : '□ 我做好了（点一下勾上）')+'</button>';
+    h += '</div>';
+    h += '<div class="campactions"><button class="btn primary big" data-cact="next"'+(done ? '' : ' disabled')+'>下一段 →</button></div>';
+    h += '</div>';
+    return h;
+  }
+  function renderDone(dd){
+    var s = C.session;
+    var h = '<div class="campcard campdone">';
+    h += '<div class="campstampbig" aria-hidden="true">🎖</div>';
+    h += '<h2 class="campdaytitle">第 '+dd.day+' 天完成！</h2>';
+    h += '<p class="campqtext">'+esc(dd.parentCard ? '今天的判断卡都做完了。' : '')+'</p>';
+    h += '<p class="campdonetip">日章已盖好，已解锁 '+(dd.day < 14 ? '第 '+(dd.day+1)+' 天' : '结营证书')+'。</p>';
+    if(dd.certificate){
+      var se = dd.selfEval || [];
+      h += '<div class="campcert">';
+      h += '<div class="campcerttitle">结业证书</div>';
+      h += '<p class="campcertline">兹证明 ______ 同学 / 长辈</p>';
+      h += '<p class="campcertline">完成「14 天 AI 成长营」全部 14 天学习：</p>';
+      h += '<p class="campcertline small">懂规则、会分辨、会核实、会给 AI 下指令。</p>';
+      h += '<p class="campcertdate">小AI学问家 · '+esc(L.localDayKey())+'</p>';
+      h += '<div class="campactions no-print"><button class="btn ghost" data-cact="printer">🖨 打印证书</button></div>';
+      h += '</div>';
+      h += '<div class="campselfeval"><h3>结营自评 4 问</h3>';
+      se.forEach(function(q, i){
+        h += '<div class="campse"><p>'+esc(q.q)+'</p><div class="campseopts">';
+        (q.options || []).forEach(function(op, oi){
+          h += '<button class="campseopt'+(C.selfEval[i] === oi ? ' on' : '')+'" data-cact="selfeval" data-i="'+i+'" data-v="'+oi+'">'+esc(op)+'</button>';
+        });
+        h += '</div></div>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="campactions">';
+    if(dd.day < 14) h += '<button class="btn primary big" data-cact="nextday" data-day="'+(dd.day+1)+'">明天继续：第 '+(dd.day+1)+' 天 →</button>';
+    h += '<button class="btn ghost big" data-cact="home">🏠 回首页</button>';
+    h += '</div>';
+    h += '</div>';
+    return h;
+  }
+  function renderMap(){
+    var h = '<div class="campcard campmap">';
+    h += '<div class="campqmeta"><span class="campbadge">14 天地图</span><span class="campcount">已完成 '+doneDays()+' / 14 天</span></div>';
+    h += '<h2 class="campdaytitle">每天 30 分钟，一天一关</h2>';
+    h += '<div class="campmapgrid">';
+    campDays().forEach(function(dd){
+      var d = dd.day;
+      var done = !!C.done[String(d)];
+      var unlocked = done || d <= C.day;
+      var cls = 'campdaycell' + (done ? ' done' : '') + (d === C.day ? ' today' : '') + (unlocked ? '' : ' locked');
+      h += '<button class="'+cls+'" data-cact="open-day" data-day="'+d+'"'+(unlocked ? '' : ' disabled')+'>';
+      h += '<span class="campdayno">第 '+d+' 天</span>';
+      h += '<span class="campdayico" aria-hidden="true">'+(done ? '✅' : (unlocked ? '🎯' : '🔒'))+'</span>';
+      h += '<strong>'+esc(dd.title)+'</strong>';
+      h += '<span class="campdaystate">'+(done ? '已完成' : (unlocked ? (d === C.day ? '今天' : '可重玩') : '完成前一天解锁'))+'</span>';
+      h += '</button>';
+    });
+    h += '</div>';
+    h += '<div class="campactions"><button class="btn primary big" data-cact="home">🏠 回首页</button></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function speechRate(){ return C.audience === 'elder' ? 0.72 : (C.audience === 'child' ? 0.95 : 1.0); }
+  function autoSpeak(key, text){
+    if(C.muted || !text) return;
+    var age = Date.now();
+    if(key === lastSpokenKey && age - lastSpokenAge < 800) return;
+    lastSpokenKey = key; lastSpokenAge = age;
+    if(L.speak) L.speak(text, speechRate());
+  }
+  function voiceNoteText(){
+    if(!L.speechReady || !L.speechReady()) return '这台设备不能自动朗读：可以请家人读，或者点每题旁边的 🔊 再试。';
+    if(!L.readHasChineseVoice || !L.readHasChineseVoice()) return '没有检测到中文朗读语音：可以请家人读，或者点 🔇 关掉提示。';
+    return '';
+  }
+
+  function renderCamp(){
+    var vc = document.getElementById('view-camp');
+    if(!vc) return;
+    // 同步顶栏模式到成长营受众（family 不覆盖成长营自己的选择）
+    if(L.S && (L.S.mode === 'elder' || L.S.mode === 'adult' || L.S.mode === 'child') && C.audience !== L.S.mode){
+      C.audience = L.S.mode; save();
+    }
+    vc.className = 'view aud-' + C.audience;
+    if(showMap){ vc.innerHTML = campChrome(renderMap()); afterCampRender('map|' + C.audience, '14 天地图。' + doneDays() + ' 天完成。'); return; }
+    var day = (C.session && C.session.day) ? C.session.day : C.day;
+    var s = ensureSession(day);
+    var dd = dayData(s.day) || campDays()[0];
+    if(!dd){ vc.innerHTML = '<div class="panel">成长营数据还没有准备好。</div>'; return; }
+    var screen = s.screen;
+    var body = '';
+    if(screen === 'story') body = renderStory(dd);
+    else if(screen === 'review' || screen === 'lab' || screen === 'judge') body = renderQuestionScreen(dd, screen);
+    else if(screen === 'use') body = renderUse(dd);
+    else body = renderDone(dd);
+    if(screen === 'done'){
+      if(!C.done[String(dd.day)]){
+        C.done[String(dd.day)] = true;
+        if(dd.day >= C.day && dd.day < 14) C.day = dd.day + 1;
+        save();
+      }
+      // 回到首页按钮文字更新由下面 chrome 处理
+    }
+    vc.innerHTML = campChrome(body);
+    var qid = currentQId(screen);
+    var ans = qid ? C.answers[qid] : null;
+    var k = [dd.day, screen, qid || '', ans && ans.choice != null ? 'a' + ans.choice : '', C.audience].join('|');
+    afterCampRender(k, screenSpeech());
+  }
+  function afterCampRender(key, text){
+    var fb = document.getElementById('campVoiceFb');
+    if(fb){
+      var note = voiceNoteText();
+      fb.textContent = note;
+      fb.classList.toggle('hidden', !note);
+    }
+    if(text) autoSpeak(key, text);
+  }
+  function campChrome(body){
+    var day = (C.session && C.session.day) ? C.session.day : C.day;
+    var dd = dayData(day) || {};
+    var s = ensureSession(day);
+    var screen = showMap ? 'map' : s.screen;
+    var phaseNames = { story: '① 故事', review: '复习', lab: '② 实验', use: '③ 用 AI', judge: '④ 判断卡', done: '完成' };
+    var old = D.done; void old;
+    var h = '<div class="campwrap">';
+    h += '<div class="campbar no-print">';
+    h += '<button class="btn ghost small" data-cact="home">← 首页</button>';
+    h += '<div class="camptitlebar"><span class="camplogo">🎓</span><span class="camptitle">14 天 AI 成长营</span></div>';
+    h += '<div class="campbartools">';
+    h += '<button class="btn ghost small'+(C.muted ? ' on' : '')+'" data-cact="mute" aria-pressed="'+(C.muted ? 'true' : 'false')+'">'+(C.muted ? '🔇 已静音' : '🔊 会自动读')+'</button>';
+    h += '<button class="btn ghost small" data-cact="map">🗺 地图</button>';
+    h += '</div></div>';
+    h += '<div class="campaudbar no-print" role="group" aria-label="选择谁在玩"><span class="campaudlabel">谁在玩：</span>';
+    [['child','小朋友'],['elder','长辈'],['adult','成人']].forEach(function(p){
+      h += '<button class="campaudbtn'+(C.audience === p[0] ? ' on' : '')+'" data-cact="aud" data-aud="'+p[0]+'" aria-pressed="'+(C.audience === p[0] ? 'true' : 'false')+'">'+p[1]+'</button>';
+    });
+    h += '</div>';
+    if(!showMap){
+      var seq = s.seq || [];
+      h += '<div class="campprogress no-print" aria-label="今日进度">';
+      seq.forEach(function(sc, i){
+        var cur = sc === screen;
+        var past = i < seq.indexOf(screen);
+        h += '<span class="campprog'+(cur ? ' cur' : '')+(past ? ' past' : '')+'">'+esc(phaseNames[sc] || sc)+'</span>';
+      });
+      h += '<span class="campprogday">第 '+day+' / 14 天</span></div>';
+      h += '<div id="campVoiceFb" class="campvoicefb hidden" role="status" aria-live="polite"></div>';
+    } else {
+      h += '<div id="campVoiceFb" class="campvoicefb hidden" role="status" aria-live="polite"></div>';
+    }
+    h += '<div id="campBody" class="campbody">'+body+'</div>';
+    // 家长卡独立入口
+    if(!showMap){
+      var pdd = dayData(day) || {};
+      h += '<div class="campfoot no-print"><button class="linkbtn" data-cact="parent" data-day="'+day+'">👨‍👩‍👧 家长卡（每天 5 分钟复盘 · 大人点这里）</button>';
+      h += '<button class="linkbtn" data-cact="reset">重新开始成长营</button></div>';
+      void pdd;
+    }
+    h += '<div id="campOverlay" class="campoverlay hidden" role="dialog" aria-modal="true"><div class="campdialog"><div class="campdialoghead"><strong id="campOvTitle"></strong><button class="btn ghost small" data-cact="closeoverlay">关闭 ✕</button></div><div id="campOvBody" class="campdialogbody"></div></div></div>';
+    h += '</div>';
+    return h;
+  }
+  function openParent(day){
+    var dd = dayData(day || todayDay());
+    var ov = document.getElementById('campOverlay');
+    if(!ov || !dd) return;
+    document.getElementById('campOvTitle').textContent = '第 ' + dd.day + ' 天 · 家长卡';
+    document.getElementById('campOvBody').innerHTML = '<p class="campParentQ">'+esc(dd.parentCard || '')+'</p>'
+      + '<p class="small">这一页只给家长看，孩子不点开也能完成今天的全部内容。可以问孩子今天做的那道判断卡，听他说说为什么。</p>'
+      + (dd.day === 13 ? '<div class="campagree"><h4>我家 AI 约定（可勾选）</h4>' + (CAMP.agreementOptions || []).map(function(a, i){
+          return '<label class="campagreeitem"><input type="checkbox" data-cagreement="'+i+'"'+(C.agreement[i] ? ' checked' : '')+'>'+esc(a)+'</label>';
+        }).join('') + '</div>' : '');
+    ov.classList.remove('hidden');
+  }
+  function closeOverlay(){
+    var ov = document.getElementById('campOverlay');
+    if(ov) ov.classList.add('hidden');
+  }
+  function campHomeHTML(){
+    if(!campDays().length) return '';
+    var day = todayDay();
+    var dd = dayData(day) || {};
+    var all = allDone();
+    var h = '<section class="panel campentry" aria-label="14 天 AI 成长营入口">';
+    h += '<div class="campentryhead"><span class="campentrykicker">14 天 AI 成长营 · 小学生和长辈都能自己玩</span>';
+    h += '<span class="campentrycount">已完成 '+doneDays()+' / 14 天</span></div>';
+    h += '<h2 class="campentrytitle">'+(all ? '14 天全部完成 🎉' : '今天第 '+day+' 天：'+esc(dd.title || ''))+'</h2>';
+    h += '<p class="campentrysub">'+(all ? '可以重玩任意一天，或者打印你的结业证书。' : '每天约 30 分钟 · 全程语音朗读 · 一屏一步 · 不用家长陪也能玩')+'</p>';
+    h += '<div class="campentrycta">';
+    h += '<button class="btn primary big campstartbtn" data-cact="camp-open"'+(all ? ' data-day="14"' : '')+'>'+(all ? '看结营证书 / 重玩 →' : '进入今天第 '+day+' 天 →')+'</button>';
+    h += '<button class="btn ghost" data-cact="camp-map">看 14 天地图</button>';
+    h += '</div>';
+    h += '<p class="campentryaud">入口：小朋友（大按钮 + 自动朗读）· 长辈（大字慢读）· 成人（完整解析），进去后右上角可切换。</p>';
+    h += '</section>';
+    return h;
+  }
+
+  /* ---------------- actions ---------------- */
+  function openToday(){
+    showMap = false;
+    var day = todayDay();
+    C.session = null;
+    ensureSession(day);
+    L.view = 'camp';
+    L.render();
+  }
+  function openDay(day){
+    if(!dayData(day)) return;
+    var unlocked = !!C.done[String(day)] || day <= C.day;
+    if(!unlocked) return;
+    showMap = false;
+    C.session = null;
+    ensureSession(day);
+    L.view = 'camp';
+    L.render();
+  }
+  function openMap(){
+    showMap = true;
+    L.view = 'camp';
+    L.render();
+  }
+  function advance(){
+    var s = C.session; if(!s) return;
+    var screen = s.screen;
+    if(screen === 'story'){ s.screen = s.seq[s.seq.indexOf('story') + 1] || 'done'; save(); L.render(); return; }
+    if(screen === 'review' || screen === 'lab' || screen === 'judge'){
+      var ids = screen === 'review' ? s.reviewIds : (screen === 'lab' ? s.labIds : s.judgeIds);
+      var idx = s.qIdx[screen] || 0;
+      var qid = ids[idx];
+      var ans = qid ? C.answers[qid] : null;
+      if(qid && (!ans || ans.choice == null)){ L.toast ? L.toast('先选一个答案吧') : 0; return; }
+      if(idx + 1 < ids.length){ s.qIdx[screen] = idx + 1; }
+      else { s.screen = s.seq[s.seq.indexOf(screen) + 1] || 'done'; }
+      save(); L.render(); return;
+    }
+    if(screen === 'use'){
+      if(!C.useDone[String(s.day)]){ return; }
+      s.screen = s.seq[s.seq.indexOf('use') + 1] || 'done';
+      save(); L.render(); return;
+    }
+  }
+  function campReset(){
+    var keepMuted = C.muted;
+    var aud = C.audience;
+    C = fresh(); C.muted = keepMuted; C.audience = aud;
+    save(); showMap = false; hintOpen = {}; lastSpokenKey = '';
+    if(L.view === 'camp') L.render(); else L.render();
+  }
+  function setAudience(aud){
+    if(['child','elder','adult'].indexOf(aud) < 0) return;
+    C.audience = aud; save();
+    if(L.S){ L.S.mode = aud; L.save(); }
+    L.render();
+  }
+
+  document.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-cact]') : null;
+    if(!el || el.disabled) return;
+    // 选项里的 🔊 小按钮：只读，不触发选项作答
+    if(el.classList.contains('campopt-say')){
+      e.preventDefault(); e.stopPropagation();
+      if(L.speak) L.speak(el.getAttribute('data-text') || '', speechRate());
+      return;
+    }
+    var act = el.getAttribute('data-cact');
+    try{
+      if(act === 'camp-open'){
+        if(el.getAttribute('data-day')) openDay(parseInt(el.getAttribute('data-day'), 10) || 14);
+        else openToday();
+      }
+      else if(act === 'camp-map' || act === 'map'){ openMap(); }
+      else if(act === 'open-day'){ openDay(parseInt(el.getAttribute('data-day'), 10) || 1); }
+      else if(act === 'next'){ advance(); }
+      else if(act === 'answer'){
+        var qid = el.getAttribute('data-qid');
+        var choice = parseInt(el.getAttribute('data-i'), 10);
+        var s = C.session;
+        if(!qid || !s || !qid) return;
+        // 只允许当前屏幕当前题作答，防止旧 DOM 误答
+        if(currentQId(s.screen) !== qid) return;
+        recordAnswer(qid, choice);
+        lastSpokenKey = '';
+        L.render();
+      }
+      else if(act === 'hint'){
+        var hq = el.getAttribute('data-qid');
+        hintOpen[hq] = !hintOpen[hq];
+        var q = qById(hq);
+        if(hintOpen[hq] && q && L.speak) L.speak(q.hint || '再读一遍题目，找找关键字。', speechRate());
+        L.render();
+      }
+      else if(act === 'speak'){
+        if(L.speak) L.speak(el.getAttribute('data-text') || '', speechRate());
+      }
+      else if(act === 'mute'){
+        C.muted = !C.muted; save(); L.render();
+      }
+      else if(act === 'aud'){
+        setAudience(el.getAttribute('data-aud'));
+      }
+      else if(act === 'usecheck'){
+        var d = el.getAttribute('data-day');
+        C.useDone[d] = !C.useDone[d]; save();
+        L.render();
+      }
+      else if(act === 'selfeval'){
+        var si = parseInt(el.getAttribute('data-i'), 10);
+        var sv = parseInt(el.getAttribute('data-v'), 10);
+        if(si >= 0 && si < 4){ C.selfEval[si] = sv; save(); L.render(); }
+      }
+      else if(act === 'nextday'){
+        var nd = parseInt(el.getAttribute('data-day'), 10);
+        openDay(nd);
+      }
+      else if(act === 'home'){
+        showMap = false; L.view = 'home'; L.render();
+      }
+      else if(act === 'parent'){ openParent(parseInt(el.getAttribute('data-day'), 10) || todayDay()); }
+      else if(act === 'closeoverlay'){ closeOverlay(); }
+      else if(act === 'printer'){ try{ window.print(); }catch(_e){} }
+      else if(act === 'reset'){
+        if(window.confirm('清空成长营的进度，从第 1 天重新开始？')) campReset();
+      }
+    }catch(err){
+      try{ console.error(err); }catch(_e){}
+      if(L.toast) L.toast('这一步出了点小问题：' + (err && err.message ? err.message : err));
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    var el = e.target;
+    if(!el || !el.getAttribute) return;
+    if(el.getAttribute('data-cinput') === 'userecord'){
+      var d = el.getAttribute('data-day');
+      C.useRecord[String(d)] = el.value;
+      save();
+    }
+  });
+  document.addEventListener('change', function(e){
+    var el = e.target;
+    if(!el || !el.getAttribute) return;
+    var ag = el.getAttribute('data-cagreement');
+    if(ag != null){
+      var i = parseInt(ag, 10);
+      if(i >= 0 && i < 5){ C.agreement[i] = !!el.checked; save(); }
+    }
+  });
+
+  L.campHomeHTML = campHomeHTML;
+  L.renderCamp = renderCamp;
+  L.campScreenText = screenSpeech;
+  L.camp = {
+    get state(){ return C; },
+    save: save,
+    openToday: openToday,
+    openDay: openDay,
+    openMap: openMap,
+    reset: campReset,
+    dayData: dayData,
+    question: qById,
+    answer: recordAnswer,
+    screen: curScreen,
+    todayDay: todayDay,
+    doneDays: doneDays,
+    reviewFor: reviewFor,
+    labQueue: labQueue,
+    speechRate: speechRate
+  };
+})();
+
+(function(){
+  'use strict';
   var L = window.__lab, D = L.D;
   var S = L.S;
   function st(){ return L.S; }
@@ -5283,7 +7782,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     if(readHasChineseVoice()){ showReadFallback(''); return; }
     showReadFallback(READ_FALLBACK_TEXT);
   }
-  function speak(txt){
+  function speak(txt, rateOverride){
     txt = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim();
     if(!txt){ toast('这一页还没有可朗读的内容'); return false; }
     if(!speechReady()){ showReadFallback(READ_UNSUPPORTED_TEXT); toast('这台设备不能朗读，请家人读出来'); return false; }
@@ -5291,7 +7790,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
       window.speechSynthesis.cancel();
       var u = new window.SpeechSynthesisUtterance(txt);
       u.lang = 'zh-CN';
-      u.rate = L.S.mode === 'elder' ? 0.8 : 0.95;
+      u.rate = rateOverride ? rateOverride : (L.S.mode === 'elder' ? 0.8 : 0.95);
       window.speechSynthesis.speak(u);
       if(!readHasChineseVoice()) showReadFallback(READ_FALLBACK_TEXT);
       return true;
@@ -5305,6 +7804,11 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
   function clean(s){
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
+  L.speak = speak;
+  L.toast = toast;
+  L.speechReady = speechReady;
+  L.readHasChineseVoice = readHasChineseVoice;
+  L.showReadFallback = showReadFallback;
   function collectTexts(sel){
     var out = [];
     var els = document.querySelectorAll(sel);
@@ -5383,6 +7887,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
   }
   function pageReadText(){
     var s = L.S, view = L.view;
+    if(view === 'camp') return (L.campScreenText ? L.campScreenText() : '') || '14 天 AI 成长营。';
     if(view === 'home'){
       var dc = L.doneCount(), sc = L.stampCount();
       var out = ['小AI学问家，团团和蓝蓝的 AI 成长故事。'];
@@ -5525,33 +8030,33 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'deep-round': {
           L.temp.deepIdx = parseInt(el.getAttribute('data-i'), 10) || 0;
-          R(); L.render(); break;
+          R(); renderKeepScroll(); break;
         }
         case 'deep-answer': {
           var dr = L.deepRounds ? L.deepRounds() : [];
           var di = L.temp.deepIdx || 0; if(di < 0 || di >= dr.length) di = 0;
           if(dr[di]){
             S.deepAnswers[dr[di].id] = parseInt(el.getAttribute('data-i'), 10) || 0;
-            L.save(); R(); L.render();
+            L.save(); R(); renderKeepScroll();
           }
           break;
         }
         case 'multi-round': {
           L.temp.multiIdx = parseInt(el.getAttribute('data-i'), 10) || 0;
-          R(); L.render(); break;
+          R(); renderKeepScroll(); break;
         }
         case 'multi-answer': {
           var mr = L.multiRounds ? L.multiRounds() : [];
           var mi = L.temp.multiIdx || 0; if(mi < 0 || mi >= mr.length) mi = 0;
           if(mr[mi]){
             S.multiAnswers[mr[mi].id] = parseInt(el.getAttribute('data-i'), 10) || 0;
-            L.save(); R(); L.render();
+            L.save(); R(); renderKeepScroll();
           }
           break;
         }
         case 'llm-tab': {
           var tab = el.getAttribute('data-tab') === 'hall' ? 'hall' : 'guess';
-          S.llmTab = tab; L.save(); R(); L.render();
+          S.llmTab = tab; L.save(); R(); renderKeepScroll();
           break;
         }
         case 'tl-pick': {
@@ -5566,12 +8071,12 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
             L.temp.tlWrong = 1;
             actionTip = '这张还不是剩下卡片里最早的，再看看年份。';
           }
-          L.save(); L.render();
+          L.save(); renderKeepScroll();
           break;
         }
         case 'tl-reset': {
           L.temp.tlSeq = []; L.temp.tlWrong = 0; S.timelineSolved = false;
-          L.save(); L.render();
+          L.save(); renderKeepScroll();
           break;
         }
         case 'cls-preset': {
@@ -5591,7 +8096,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
           var aud = el.getAttribute('data-aud');
           if(D.nextWord.items[aud]){
             L.temp.nw = { aud: aud, itemIdx: 0, sub: 0 };
-            R(); L.render();
+            R(); renderKeepScroll();
           }
           break;
         }
@@ -5599,14 +8104,14 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
           var ni = parseInt(el.getAttribute('data-i'), 10) || 0;
           if(!L.temp.nw) L.temp.nw = { aud: S.mode === 'elder' ? 'elder' : (S.mode === 'adult' ? 'adult' : 'child'), itemIdx: 0, sub: 0 };
           var arr = D.nextWord.items[L.temp.nw.aud] || D.nextWord.items.child;
-          if(ni >= 0 && ni < arr.length){ L.temp.nw.itemIdx = ni; L.temp.nw.sub = 0; R(); L.render(); }
+          if(ni >= 0 && ni < arr.length){ L.temp.nw.itemIdx = ni; L.temp.nw.sub = 0; R(); renderKeepScroll(); }
           break;
         }
         case 'nw-sub': {
           var nsb = parseInt(el.getAttribute('data-sub'), 10) || 0;
           if(!L.temp.nw) L.temp.nw = { aud: 'child', itemIdx: 0, sub: 0 };
           L.temp.nw.sub = nsb;
-          R(); L.render();
+          R(); renderKeepScroll();
           break;
         }
         case 'nw-choice': {
@@ -5622,7 +8127,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'hall-tab': {
           L.temp.hallTab = parseInt(el.getAttribute('data-i'), 10) || 0;
-          L.render(); break;
+          renderKeepScroll(); break;
         }
         case 'hall-open': {
           var hid = el.getAttribute('data-id');
@@ -5667,7 +8172,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'theater-tab': {
           L.temp.theaterIdx = parseInt(el.getAttribute('data-i'), 10) || 0;
-          L.render(); break;
+          renderKeepScroll(); break;
         }
         case 'theater-answer': {
           var eps = L.theaterEpisodes ? L.theaterEpisodes() : [];
@@ -5792,12 +8297,12 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         }
         case 'skip-video': {
           var vid2 = el.getAttribute('data-vid');
-          if(vid2){ S.videoSkipped[vid2] = true; L.save(); R(); L.render(); toast('已跳过动画，直接开始。'); alreadyMsg = true; }
+          if(vid2){ S.videoSkipped[vid2] = true; L.save(); R(); renderKeepScroll(); toast('已跳过动画，直接开始。'); alreadyMsg = true; }
           break;
         }
         case 'show-video': {
           var vid3 = el.getAttribute('data-vid');
-          if(vid3 && S.videoSkipped){ delete S.videoSkipped[vid3]; L.save(); R(); L.render(); }
+          if(vid3 && S.videoSkipped){ delete S.videoSkipped[vid3]; L.save(); R(); renderKeepScroll(); }
           break;
         }
         case 'go-home': { L.view = 'home'; L.render(); break; }
@@ -5815,7 +8320,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
           break;
         }
         case 'goto-result': { L.view = 'result'; L.render(); break; }
-        case 'toggle-leader': { S.leader = !S.leader; L.save(); R(); L.render(); break; }
+        case 'toggle-leader': { S.leader = !S.leader; L.save(); R(); renderKeepScroll(); break; }
         case 'step-prev': {
           if(L.curStep > 0){ L.curStep--; L.render(); }
           break;
@@ -5894,8 +8399,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
       S.classifierPreset = 'custom';
       if(S.stats.classifierTried.indexOf('custom') < 0) S.stats.classifierTried.push('custom');
       L.save(); L.syncProgress(); L.updateStepStampUI();
-      L.render();
-      repositionToast();
+      renderKeepScroll();
       var nb = L.takeNewBadges(), ns = L.takeNewStamps();
       if(ns.length) toast('🎖 集章成功：' + ns.join('、') + (nb.length ? '　🎉 解锁发现徽章：' + nb.map(function(b){ return b.name; }).join('、') : ''));
       else if(nb.length) toast('🎉 解锁发现徽章：' + nb.map(function(b){ return b.name; }).join('、'));
