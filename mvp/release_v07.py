@@ -7,8 +7,10 @@ LAN 硬闸（2026-12-30 加，持有人 B3 决定＋小迪派单）：
   谁批准/日期/原话）才执行同步；缺任一、只给了其中一个、或授权串为空白
   → 不碰 LAN，退出码 2，打印原因。
 - 真正同步且目标已存在时：先新建带时间戳备份 index.html.bak_YYYYMMDD-HHMMSS
-  （重名加 -1/-2 序号），备份字节校验一致后才覆盖目标；备份失败或不一致
-  → 退出码 3、目标不变。历史备份（含 .bak_20261219_before_v07）不删不改。
+  （重名加 -1/-2 序号），备份字节校验一致后才覆盖。
+- 覆盖目标为原子写：在 dst 同目录写唯一临时文件，字节校验通过才 os.replace；
+  任何失败（OSError/校验不一致/替换失败）→ 删临时文件、目标不变、
+  退出码 3（不抛 traceback）。历史备份（含 .bak_20261219_before_v07）不删不改；
   无旧目标时输出注明无旧文件可备份。
 - LAN 目标目录用 --lan-dir 参数化（默认 D:/SH-Phonics/dist/ai-family-lab）。
 
@@ -16,8 +18,10 @@ LAN 硬闸（2026-12-30 加，持有人 B3 决定＋小迪派单）：
 """
 import argparse
 import hashlib
+import os
 import shutil
 import sys
+import tempfile
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -50,6 +54,41 @@ def unique_backup_path(dst: Path) -> Path:
     return cand
 
 
+def _temp_verify_ok(tmp: Path, src_bytes: bytes) -> bool:
+    """临时文件字节校验（独立函数，便于测试注入坏字节）。"""
+    return tmp.read_bytes() == src_bytes
+
+
+def _atomic_write_to(src: Path, dst: Path) -> int:
+    """把 src 原子覆盖到 dst：同目录唯一临时文件→字节校验→os.replace。
+    任何失败（OSError/校验不一致/替换失败）→ 删临时文件、dst 不变、返回 3。"""
+    src_bytes = src.read_bytes()
+    tmp = None
+    try:
+        fd, tmpname = tempfile.mkstemp(prefix=dst.name + ".tmp_", dir=str(dst.parent))
+        tmp = Path(tmpname)
+        with os.fdopen(fd, "wb") as f:
+            f.write(src_bytes)
+            f.flush()
+            os.fsync(f.fileno())
+        if not _temp_verify_ok(tmp, src_bytes):
+            print("LAN FAIL temp byte mismatch, dst unchanged:", tmp)
+            return 3
+        os.replace(tmp, dst)
+        tmp = None
+    except OSError as e:
+        print("LAN FAIL atomic write:", e, "| dst unchanged")
+        return 3
+    finally:
+        if tmp is not None:
+            try:
+                if tmp.exists():
+                    tmp.unlink()
+            except OSError as e:
+                print("LAN WARN temp cleanup failed:", tmp, e)
+    return 0
+
+
 def sync_lan(lan_dir: Path, auth: str) -> int:
     src = dist / "index.html"
     dst = lan_dir / "index.html"
@@ -68,7 +107,9 @@ def sync_lan(lan_dir: Path, auth: str) -> int:
         print("LAN BACKUP", bak)
     else:
         print("LAN BACKUP none (无旧文件可备份)")
-    shutil.copy2(src, dst)
+    rc = _atomic_write_to(src, dst)
+    if rc:
+        return rc
     ok = dst.read_bytes() == src.read_bytes()
     print("LAN SYNC", dst.stat().st_size, "sha256",
           hashlib.sha256(dst.read_bytes()).hexdigest(), "match", ok)

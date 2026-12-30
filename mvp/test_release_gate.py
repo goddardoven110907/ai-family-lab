@@ -10,7 +10,9 @@ mtime 重建，内容相同但时间戳可能漂移）。
   2. 只传 --sync-lan / 只传 --lan-authorized / 授权串空白 → exit 非 0 且 LAN 不变；
   3. 授权同步、目标已存在 → 目标更新为源内容，生成新时间戳备份（内容=旧目标），旧备份保留；
   4. 连续两次授权同步 → 两个不同时间戳备份，各自内容正确；
-  5. （加测）无旧目标授权同步 → 输出注明无旧文件可备份，目标被创建。
+  5. （加测）无旧目标授权同步 → 输出注明无旧文件可备份，目标被创建；
+  6. 失败路径（B1，小迪复核 2026-12-30）：import release_v07 注入坏字节/
+     os.replace 失败/建临时文件失败 → rc=3、目标字节仍是旧值、无临时文件残留、旧备份完好。
 运行：D:/Python311/python.exe test_release_gate.py   （EXIT=0 全过）
 """
 import hashlib
@@ -99,6 +101,7 @@ def cases(td: Path) -> None:
         check("3e new backup content = old target", (lan / baks[0]).read_bytes() == old_content)
     check("3f output contains auth string", AUTH in r.stdout, r.stdout[-300:])
     check("3g output contains backup path", bool(baks) and baks[0] in r.stdout, r.stdout[-300:])
+    check("3h no temp leftover after success", not list(lan.glob("index.html.tmp_*")), str(list(lan.iterdir())))
 
     # 4. 连续两次授权同步：两个不同时间戳备份（sleep 保证跨秒）
     time.sleep(1.15)
@@ -123,6 +126,62 @@ def cases(td: Path) -> None:
     check("5d no backup made", not [f for f in lan2.iterdir() if ".bak_" in f.name])
 
 
+def failure_cases() -> None:
+    """B1 失败路径：import release_v07 注入故障，断言「失败不改目标、无临时残留」。"""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import release_v07 as rl
+    old = b"OLD-LAN-TARGET-MUST-SURVIVE"
+    with tempfile.TemporaryDirectory(prefix="release_gate_fail_") as td:
+        lan = Path(td) / "lan"
+        lan.mkdir()
+        dst = lan / "index.html"
+        dst.write_bytes(old)
+        (lan / OLD_BAK).write_bytes(b"OLD-HISTORY-BAK")
+
+        # F1 坏字节：临时文件字节校验不过 → rc 3、目标不变、无临时残留
+        orig_v = rl._temp_verify_ok
+        rl._temp_verify_ok = lambda t, s: False
+        try:
+            rc = rl.sync_lan(lan, AUTH)
+        finally:
+            rl._temp_verify_ok = orig_v
+        check("F1a bad-bytes rc=3", rc == 3, f"rc={rc}")
+        check("F1b bad-bytes target unchanged", dst.read_bytes() == old)
+        check("F1c bad-bytes no temp leftover", not list(lan.glob("index.html.tmp_*")), str(list(lan.iterdir())))
+        check("F1d bad-bytes old bak intact", (lan / OLD_BAK).read_bytes() == b"OLD-HISTORY-BAK")
+
+        # F2 os.replace 失败 → rc 3、目标不变、无临时残留
+        orig_r = rl.os.replace
+
+        def raiser(a, b):
+            raise OSError("injected replace failure")
+
+        rl.os.replace = raiser
+        try:
+            rc = rl.sync_lan(lan, AUTH)
+        finally:
+            rl.os.replace = orig_r
+        check("F2a replace-OSError rc=3", rc == 3, f"rc={rc}")
+        check("F2b replace-OSError target unchanged", dst.read_bytes() == old)
+        check("F2c replace-OSError no temp leftover", not list(lan.glob("index.html.tmp_*")))
+
+        # F3 建临时文件失败 → rc 3、目标不变、无临时残留
+        orig_m = rl.tempfile.mkstemp
+
+        def raiser_m(*a, **k):
+            raise OSError("injected mkstemp failure")
+
+        rl.tempfile.mkstemp = raiser_m
+        try:
+            rc = rl.sync_lan(lan, AUTH)
+        finally:
+            rl.tempfile.mkstemp = orig_m
+        check("F3a mkstemp-OSError rc=3", rc == 3, f"rc={rc}")
+        check("F3b mkstemp-OSError target unchanged", dst.read_bytes() == old)
+        check("F3c mkstemp-OSError no temp leftover", not list(lan.glob("index.html.tmp_*")))
+
+
 def main() -> int:
     zip_bytes_before = ZIP.read_bytes()
     zip_before = sha(zip_bytes_before)
@@ -130,6 +189,7 @@ def main() -> int:
     try:
         with tempfile.TemporaryDirectory(prefix="release_gate_") as td:
             cases(Path(td))
+            failure_cases()
         check("6a real LAN untouched", snapshot(REAL_LAN) == real_before)
     finally:
         ZIP.write_bytes(zip_bytes_before)   # 恢复受跟踪 zip，不留脏产物

@@ -17,7 +17,7 @@
 4. 测试不碰联网、不依赖外部服务；渲染检查用本地 Playwright 临时上下文。
 5. 体积硬上限：外部版 `dist/index.html` ≤45MB、单文件版 ≤60MB（`build.py` 内写明）；不得为过上限删动画或降质。
 6. 题量/题号一改就必须同步 `validate_camp.py` 与对应文档（成长营 91 题）；不悄悄改题量。
-7. 部署/同步到 `D:/SH-Phonics/dist/ai-family-lab/` 属发布动作，需明确授权，且先备份。
+7. 部署/同步到 `D:/SH-Phonics/dist/ai-family-lab/` 属发布动作，需明确授权，且先备份。`release_v07.py` 默认不碰 LAN，只有 `--sync-lan`＋非空 `--lan-authorized` 同时给出才同步（原子写、每次时间戳备份、失败不改目标）。
 
 ## 文档职责
 | 文件 | 主责 |
