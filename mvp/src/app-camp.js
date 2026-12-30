@@ -36,7 +36,7 @@
     }catch(e){ return f; }
   }
   var C = load();
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(C)); }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(C)); }catch(e){ if(!window.__saveWarned){ window.__saveWarned=1; if(L&&L.toast) L.toast('这台设备暂时存不了进度：这次照常能玩，但下次打开可能不保留记录。'); } } }
 
   function campDays(){ return (CAMP && CAMP.days) || []; }
   function dayData(n){
@@ -371,17 +371,18 @@
     var h = '<div class="campcard campmap">';
     h += '<div class="campqmeta"><span class="campbadge">14 天地图</span><span class="campcount">已完成 '+doneDays()+' / 14 天</span></div>';
     h += '<h2 class="campdaytitle">每天 30 分钟，一天一关</h2>';
+    h += '<p class="campentrysub">成长营是主线，营里的实验会带你玩对应的 8 站；8 站地图也可以单独自由逛。</p>';
     h += '<div class="campmapgrid">';
     campDays().forEach(function(dd){
       var d = dd.day;
       var done = !!C.done[String(d)];
-      var unlocked = done || d <= C.day;
+      var unlocked = done || d <= C.day + 1;
       var cls = 'campdaycell' + (done ? ' done' : '') + (d === C.day ? ' today' : '') + (unlocked ? '' : ' locked');
       h += '<button class="'+cls+'" data-cact="open-day" data-day="'+d+'"'+(unlocked ? '' : ' disabled')+'>';
       h += '<span class="campdayno">第 '+d+' 天</span>';
       h += '<span class="campdayico" aria-hidden="true">'+(done ? '✅' : (unlocked ? '🎯' : '🔒'))+'</span>';
       h += '<strong>'+esc(dd.title)+'</strong>';
-      h += '<span class="campdaystate">'+(done ? '已完成' : (unlocked ? (d === C.day ? '今天' : '可重玩') : '完成前一天解锁'))+'</span>';
+      h += '<span class="campdaystate">'+(done ? '已完成' : (d === C.day ? '今天' : (unlocked ? (d < C.day ? '可重玩' : '可提前玩下一天') : '完成前一天解锁')))+' </span>';
       h += '</button>';
     });
     h += '</div>';
@@ -537,7 +538,7 @@
   }
   function openDay(day){
     if(!dayData(day)) return;
-    var unlocked = !!C.done[String(day)] || day <= C.day;
+    var unlocked = !!C.done[String(day)] || day <= C.day + 1;
     if(!unlocked) return;
     showMap = false;
     C.session = null;

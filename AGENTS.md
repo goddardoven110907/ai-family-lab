@@ -11,7 +11,7 @@
 - 比例原则：没有具体失效模式，不引入加密、校验或依赖。
 
 ## 硬红线（逐条可测）
-1. 不手改产物：`mvp/dist/index.html`、`mvp/dist-single/`、`mvp/dist/ai-family-lab-v07-offline.zip` 一律由 `mvp/build.py` / `mvp/release_v07.py` 生成。
+1. 不手改产物：`mvp/dist/index.html`、`mvp/dist-single/`、`mvp/dist/ai-family-lab-v08-offline.zip` 一律由 `mvp/build.py` / `mvp/release_v07.py` 生成。
 2. 数据源单一：内容改动先进 `docs/camp-v07.json` 或 `docs/02-预置数据.json`，再 `apply_camp_data.py` 合并；改完必跑 `validate_camp.py`。
 3. 构建 + 冒烟全绿才算完成：`build.py` → `test_smoke.py`；失败不交付、不许删断言凑过。
 4. 测试不碰联网、不依赖外部服务；渲染检查用本地 Playwright 临时上下文。

@@ -70,7 +70,7 @@ def main():
             'theater', 'deepLearn', 'multimodal', 'camp']
     for k in need:
         assert k in data, 'missing data key: ' + k
-    assert data['meta'].get('version') == '0.7', 'data meta.version must be 0.7'
+    assert data['meta'].get('version') == '0.8', 'data meta.version must be 0.8'
     if ROOT not in sys.path: sys.path.insert(0, ROOT)
     import validate_camp
     camp_errs = validate_camp.validate(data['camp'])

@@ -1,13 +1,18 @@
 # -*- coding: utf-8 -*-
-"""小AI学问家 v0.6 冒烟：八阶段互动、8条动画（Web外置/单文件双轨）、打印卡包、迁移与兜底。"""
+"""小AI学问家 v0.6 冒烟：八阶段互动、8条动画（Web外置/单文件双轨）、打印卡包、迁移与兜底。
+
+SMOKE_TARGET=single → 整套冒烟跑单文件版（dist-single/index.html）；默认 external → dist/index.html。
+v0.7 旧账（2026-12-30）：单文件版此前从未跑过完整冒烟，本开关补上。
+"""
 import base64, json, os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
-DIST = ROOT / "dist" / "index.html"
+_TARGET = os.environ.get("SMOKE_TARGET", "external").strip().lower()
+DIST = (ROOT / "dist-single" / "index.html") if _TARGET == "single" else (ROOT / "dist" / "index.html")
 DATA = ROOT.parent / "docs" / "02-预置数据.json"
-PDF = ROOT / "dist" / "family-print-pack-A4.pdf"
+PDF = DIST.parent / "family-print-pack-A4.pdf"
 SHOT = ROOT / "screenshots"
 SHOT.mkdir(exist_ok=True)
 URL = DIST.as_uri()
@@ -69,8 +74,8 @@ def set_step(pg, i):
 def main():
     # ---------------- 1. 数据 ----------------
     d = json.loads(DATA.read_text(encoding="utf-8"))
-    ok(d["meta"]["version"] == "0.7", "data meta.version == 0.7")
-    ok(d.get("camp", {}).get("version") == "0.7" and len(d["camp"]["days"]) == 14, "camp v0.7 14 days present")
+    ok(d["meta"]["version"] == "0.8", "data meta.version == 0.8")
+    ok(d.get("camp", {}).get("version") == "0.8" and len(d["camp"]["days"]) == 14, "camp v0.8 14 days present")
     ids = [r["id"] for r in d["route60"]]
     ok(ids == ["rules","learn","deep","llm","genai","multimodal","agent","future"], "8 stage ids/order")
     ok(d["route60"][7].get("era") == "2025 至今" and all(x.get("era") and x["era"] != "Next" for x in d["route60"]), "no placeholder era; future 2025 至今")
@@ -507,6 +512,38 @@ def main():
             ok(len(reqs) == 0, f"no external requests mobile {tag}")
             ctx.close()
 
+        # ---------------- 7b. 390 真点 8 站旧路线（v0.7 旧账 2026-12-30：390 真点复审） ----------------
+        # 1440 真点全流程在第 2 节；本节在 390 用真实点击复审旧 8 站路线：
+        # 首页卡片真点进站 → 每站一个真实交互（验证可点、无错）→ 无横向溢出 → step-next 真点前进。
+        # console 0 错由 attach 收集、无外部请求由 reqs 收集，末尾统一断言。
+        ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "walk390")
+        pg.goto(URL); pg.wait_for_timeout(300)
+        ok(pg.locator(".stagecard").count() == 8, "390walk home 8 stage cards")
+        pg.locator('.stagecard[data-i="0"]').click(); pg.wait_for_timeout(160)
+        ok(pg.evaluate("window.__lab.view") == "step" and pg.evaluate("window.__lab.curStep") == 0, "390walk card click enters stage0")
+        walk_inter = {
+            0: lambda: pg.locator('.tlpoolitem [data-act="tl-pick"][data-i="0"]').click(),
+            1: lambda: pg.locator('[data-act="cls-preset"]').nth(0).click(),
+            2: lambda: pg.locator('[data-act="deep-answer"][data-i="0"]').click(),
+            3: lambda: pg.locator('[data-act="nw-choice"]').first.click(),
+            4: lambda: pg.locator('[data-act="magic-pick"][data-n="2"]').click(),
+            5: lambda: pg.locator('[data-act="multi-answer"][data-i="0"]').click(),
+            6: lambda: pg.locator('[data-act="task-ask"]').first.click(),
+            7: lambda: pg.locator('.theateropt[data-i="%d"]' % pg.evaluate("window.LAB_DATA.theater.episodes[0].options.findIndex(o=>o.ok)")).click(),
+        }
+        for i in range(8):
+            ok(pg.evaluate("window.__lab.view") == "step" and pg.evaluate("window.__lab.curStep") == i, f"390walk at stage{i}")
+            no_overflow(pg, f"390walk stage{i}")
+            walk_inter[i]()
+            pg.wait_for_timeout(140)
+            pg.locator('[data-act="step-next"]').click(); pg.wait_for_timeout(150)
+        ok(pg.evaluate("window.__lab.view") == "result", "390walk stage7 next -> result")
+        ok(len(reqs) == 0, "390walk no external requests")
+        shot(pg, "walk390-result.png")
+        ctx.close()
+
         # ---------------- 8. 独立：与宝藏徽章/约定不单独盖章 ----------------
         ctx = browser.new_context(viewport={"width":1440,"height":900})
         ctx.add_init_script(ZH_VOICE_STUB)
@@ -615,7 +652,7 @@ def main():
         pg.locator('[data-cact="camp-map"]').click(); pg.wait_for_timeout(180)
         ok(pg.locator(".campdaycell").count() == 14, "camp map has 14 days")
         ok(pg.locator(".campdaycell.done").count() == 2, "camp map marks 2 done days")
-        ok(pg.locator('.campdaycell[data-day="4"]').is_disabled(), "future day locked in map")
+        ok(pg.locator('.campdaycell[data-day="5"]').is_disabled(), "future day locked in map")
         pg.locator('[data-cact="home"]').first.click(); pg.wait_for_timeout(120)
         pg.locator('[data-cact="camp-open"]').click(); pg.wait_for_timeout(160)
         pg.locator('[data-cact="parent"]').first.click(); pg.wait_for_timeout(120)
@@ -634,6 +671,16 @@ def main():
         no_overflow(pg, "390 camp done")
         shot(pg, "camp-done-390.png")
         ok(len(reqs) == 0, "no external requests camp390")
+        ctx.close()
+
+        # v0.8 R2 P2-low：360 下成长营地图（含双线说明）无横向溢出＋截图
+        ctx = browser.new_context(viewport={"width":360,"height":800})
+        ctx.add_init_script(ZH_VOICE_STUB)
+        pg = ctx.new_page(); reqs = attach(pg, "camp360map"); pg.goto(URL); pg.wait_for_timeout(280)
+        pg.locator('[data-cact="camp-map"]').click(); pg.wait_for_timeout(200)
+        no_overflow(pg, "360 camp map")
+        shot(pg, "camp-map-360.png")
+        ok(len(reqs) == 0, "no external requests camp360map")
         ctx.close()
 
         ctx = browser.new_context(viewport={"width":1440,"height":900})
@@ -705,6 +752,7 @@ def main():
 
     # PDF pages report
     pages = len(re.findall(rb"/Type\s*/Page\b", PDF.read_bytes())) if PDF.exists() else 0
+    print("TARGET:", _TARGET, DIST)
     print("ERRORS:", ERR)
     print("PDF pages:", pages, "->", PDF)
     if ERR:

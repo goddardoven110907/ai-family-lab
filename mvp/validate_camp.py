@@ -12,7 +12,7 @@ def validate(camp):
     def need(cond, msg):
         if not cond:
             errs.append(msg)
-    need(camp.get("version") == "0.7", "camp.version must be 0.7")
+    need(camp.get("version") == "0.8", "camp.version must be 0.8")
     days = camp.get("days") or []
     need(len(days) == 14, f"need 14 days, got {len(days)}")
     need([d.get("day") for d in days] == list(range(1, 15)), "day numbers must be 1..14 in order")

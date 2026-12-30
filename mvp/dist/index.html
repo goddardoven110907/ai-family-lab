@@ -1816,7 +1816,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
 <script>window.LAB_DATA = {
  "meta": {
   "project": "小AI学问家 · 家庭 AI 成长故事（ai-family-lab）",
-  "version": "0.7",
+  "version": "0.8",
   "audience": "默认 10 岁孩子（小学四五年级）+ 家长 + 长辈（全家一起为默认入口；阶段 4 测试招募 8-12 岁孩子，不限定 10 岁）",
   "note": "核心互动全部使用预置数据；页面须标明『预置演示』，不依赖真实模型现场输出。真 AI 演示（L1）为可选加分项，不是必需。",
   "title": "小AI学问家 · 团团和蓝蓝的 AI 成长故事",
@@ -3862,7 +3862,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
   ]
  },
  "camp": {
-  "version": "0.7",
+  "version": "0.8",
   "title": "14 天 AI 成长营",
   "minutesPerDay": 30,
   "phases": [
@@ -3949,7 +3949,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
         "机器一定不会照做"
        ],
        "answer": 1,
-       "why": "机器会按程序运行；但程序写得对不对、安不安全，要由人来判断。",
+       "why": "机器会照着新规则跑，但它自己不懂“危险”；这样改安不安全，是交通规则和安全设计的问题，要人来把关。",
        "hint": "改了规则，机器一定会照做吗？改完一定更好吗？"
       }
      ]
@@ -5300,7 +5300,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
        "一定是错的"
       ],
       "answer": 1,
-      "why": "概率高不代表一定对；要看图里的特征，自己再核实。",
+      "why": "数字高，说明它看到的特征很像猫，线索有用；但也可能把相似的样子认错，关键的事要再看图里的细节、自己核实。",
       "hint": "数字高，就等于对吗？"
      },
      {
@@ -5472,7 +5472,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
      "doneLabel": "我讲完了，也听到了家人的一句话"
     },
     "certificate": true,
-    "parentCard": "给孩子发结业证书（打印卡包第 4 页），说一句他 14 天里最大的变化。"
+    "parentCard": "给孩子发结业证书（打印卡包第 4 页），说一句他 14 天里最大的变化；也可以问问爷爷奶奶或外公外婆，他们小时候怎么看这些新鲜事。"
    }
   ]
  }
@@ -5600,7 +5600,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
   }
 
   var S = load();
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ if(!window.__saveWarned){ window.__saveWarned=1; var _L=window.__lab; if(_L&&_L.toast) _L.toast('这台设备暂时存不了进度：这次照常能玩，但下次打开可能不保留记录。'); } } }
 
   function esc(v){
     return String(v==null?'':v).replace(/[&<>"']/g, function(c){
@@ -7000,7 +7000,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     }catch(e){ return f; }
   }
   var C = load();
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(C)); }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(C)); }catch(e){ if(!window.__saveWarned){ window.__saveWarned=1; if(L&&L.toast) L.toast('这台设备暂时存不了进度：这次照常能玩，但下次打开可能不保留记录。'); } } }
 
   function campDays(){ return (CAMP && CAMP.days) || []; }
   function dayData(n){
@@ -7335,17 +7335,18 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
     var h = '<div class="campcard campmap">';
     h += '<div class="campqmeta"><span class="campbadge">14 天地图</span><span class="campcount">已完成 '+doneDays()+' / 14 天</span></div>';
     h += '<h2 class="campdaytitle">每天 30 分钟，一天一关</h2>';
+    h += '<p class="campentrysub">成长营是主线，营里的实验会带你玩对应的 8 站；8 站地图也可以单独自由逛。</p>';
     h += '<div class="campmapgrid">';
     campDays().forEach(function(dd){
       var d = dd.day;
       var done = !!C.done[String(d)];
-      var unlocked = done || d <= C.day;
+      var unlocked = done || d <= C.day + 1;
       var cls = 'campdaycell' + (done ? ' done' : '') + (d === C.day ? ' today' : '') + (unlocked ? '' : ' locked');
       h += '<button class="'+cls+'" data-cact="open-day" data-day="'+d+'"'+(unlocked ? '' : ' disabled')+'>';
       h += '<span class="campdayno">第 '+d+' 天</span>';
       h += '<span class="campdayico" aria-hidden="true">'+(done ? '✅' : (unlocked ? '🎯' : '🔒'))+'</span>';
       h += '<strong>'+esc(dd.title)+'</strong>';
-      h += '<span class="campdaystate">'+(done ? '已完成' : (unlocked ? (d === C.day ? '今天' : '可重玩') : '完成前一天解锁'))+'</span>';
+      h += '<span class="campdaystate">'+(done ? '已完成' : (d === C.day ? '今天' : (unlocked ? (d < C.day ? '可重玩' : '可提前玩下一天') : '完成前一天解锁')))+' </span>';
       h += '</button>';
     });
     h += '</div>';
@@ -7501,7 +7502,7 @@ body[data-mode=elder] .lansteps{font-size:15px; line-height:1.7;}
   }
   function openDay(day){
     if(!dayData(day)) return;
-    var unlocked = !!C.done[String(day)] || day <= C.day;
+    var unlocked = !!C.done[String(day)] || day <= C.day + 1;
     if(!unlocked) return;
     showMap = false;
     C.session = null;

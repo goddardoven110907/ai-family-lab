@@ -120,7 +120,7 @@
   }
 
   var S = load();
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ if(!window.__saveWarned){ window.__saveWarned=1; var _L=window.__lab; if(_L&&_L.toast) _L.toast('这台设备暂时存不了进度：这次照常能玩，但下次打开可能不保留记录。'); } } }
 
   function esc(v){
     return String(v==null?'':v).replace(/[&<>"']/g, function(c){

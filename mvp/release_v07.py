@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""重建 v0.7 离线 zip 并打印 sha256 与校验结果；LAN 同步带硬闸。
+"""重建 v0.8 离线 zip 并打印 sha256 与校验结果；LAN 同步带硬闸。
 
 LAN 硬闸（2026-12-30 加，持有人 B3 决定＋小迪派单）：
 - 默认发布流程不碰 LAN，只打印 zip/dist/single 校验。
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 dist = ROOT / "dist"
-out = dist / "ai-family-lab-v07-offline.zip"
+out = dist / "ai-family-lab-v08-offline.zip"
 DEFAULT_LAN_DIR = "D:/SH-Phonics/dist/ai-family-lab"
 
 
@@ -118,7 +118,7 @@ def sync_lan(lan_dir: Path, auth: str) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        description="重建 v0.7 离线 zip；LAN 同步需 --sync-lan ＋ --lan-authorized 双闸")
+        description="重建 v0.8 离线 zip；LAN 同步需 --sync-lan ＋ --lan-authorized 双闸")
     ap.add_argument("--sync-lan", action="store_true",
                     help="请求同步 LAN（须与非空 --lan-authorized 同时给出）")
     ap.add_argument("--lan-authorized", metavar="授权依据",

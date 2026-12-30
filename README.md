@@ -4,12 +4,22 @@
 
 交付单位：**一条不规定时长的家庭探索路线**：8 个探索站，想从哪站开始、想玩几站都行，随时停、随时回来（响应式单页，纯前端离线可跑，保留 4 页 A4 打印卡包与 8 条 H3 动画）。
 
-> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（v0.7 锁版；历史版本见 [Releases](https://github.com/goddardoven110907/ai-family-lab/releases)）
+> **在线试玩**：<https://goddardoven110907.github.io/ai-family-lab/>（v0.8 收口版；历史版本见 [Releases](https://github.com/goddardoven110907/ai-family-lab/releases)）
 > 名称暂用工作名「小AI学问家」；候选与建议见 [docs/06-命名提案.md](docs/06-命名提案.md)（正式定名前需做商标/同名复核）
-> **下载**：[离线包 v0.7](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.7/ai-family-lab-v07-offline.zip)（42.2MB，解压双击 index.html 离线玩）· [单文件版 v0.7](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.7/ai-family-lab-v07-single.html)（54.6MB，内嵌 8 条动画）· 本地成品 `mvp/dist/index.html`（Web 外置版，配 `mvp/dist/v06/web/` 使用）
-> **A4 打印卡包**：[family-print-pack-A4.pdf](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.7/family-print-pack-A4.pdf)（4 页）· **许可**：MIT；不收集个人信息、无账号无后端，进度只存在本机 localStorage。
+> **下载**：[离线包 v0.8](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.8/ai-family-lab-v08-offline.zip)（42.2MB，解压双击 index.html 离线玩）· [单文件版 v0.8](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.8/ai-family-lab-v08-single.html)（54.6MB，内嵌 8 条动画）· 本地成品 `mvp/dist/index.html`（Web 外置版，配 `mvp/dist/v06/web/` 使用）
+> **A4 打印卡包**：[family-print-pack-A4.pdf](https://github.com/goddardoven110907/ai-family-lab/releases/download/v0.8/family-print-pack-A4.pdf)（4 页）· **许可**：MIT；不收集个人信息、无账号无后端，进度只存在本机 localStorage。
 
 ![首页截图](mvp/screenshots/home-1440.png)
+
+## v0.8 · 网页老师评审与收口（2026-12-30）
+
+- 定位：v0.7 锁版后持有人授权「继续优化 AI 实验室」，重点从题面精修转向**普通家庭的真实体验与教学效果**。主评站 Gemini（4 轮）、复核站千问（独立复核），两站一致收敛「可收口上线」；DeepSeek 账号禁言至 2027-01-05 未纳入。
+- v0.8 改动（5 项）：① 内容准确性——Day1「红灯行」why 拆两层（机器照新规则走／安全由人判断）、Day14「99% 是猫」why 补全（概率高＝有用线索＋可能认错，看细节核实）；② 双轨指引——14 天地图顶部加一句说明（成长营是主线、实验关联 8 站；8 站也可单独自由逛）；③ 节奏放宽——成长营解锁放宽为「可提前玩下一天」（漏一天不硬卡）；④ 长辈共读——Day14 家长卡加长辈钩子；⑤ 验证覆盖——冒烟新增 360px 成长营地图真点溢出检查＋localStorage 写失败一次性提示。
+- 朗读时长实测（v0.8 补）：14 天语料 9,669 字，Windows SAPI Huihui Desktop 实测总时长 2,512s ≈ **41.9 分钟**（每天约 3.0 分钟）；换算成人≈42 分／儿童 0.95×≈44 分／长辈 0.72×≈58 分；rate-3 抽测三天均≈1.38× 基线，与 0.72× 吻合。详见 docs/09。
+- 收敛判定（老师原话存档见 docs/10 §七）：Gemini R3「已收敛，无值得做的改进」、R4「确认收敛，可收口」；千问复核「同意已收敛、可收口上线，无阻塞 P1/P2」。
+- v0.8 锁版产物（2026-12-30）：`mvp/dist/index.html`（1,668,907 B，sha256 `3e16e531…2a47b`）、`mvp/dist-single/index.html`（54,621,956 B，sha256 `40f455f4…5d087`）、`mvp/dist/ai-family-lab-v08-offline.zip`（42,209,874 B，26 文件，sha256 `29795338…4407`）；局域网**未动**（保留 v0.7 锁版，B3 关闭）。
+- 验证（v0.8 最终，2026-12-30）：`validate_camp.py` OK（days=14, questions=91）；`test_smoke.py` 外置 **446 checks**／单文件 **438 checks**，ERRORS=[]；node --check／git diff --check／audit personal 全 exit 0。详见 `docs/10-v0.7-14天成长营交付记录.md` §七。
+- v0.9 第一优先（老师建议，记录在案）：导出/导入进度码（防丢档）。
 
 ## v0.7 · 14 天 AI 成长营（2026-12-19）
 
